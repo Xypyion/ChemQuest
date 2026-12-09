@@ -442,8 +442,35 @@ const PRIVATE_QUESTIONS = [
 
 const TUTOR_QUESTIONS = ['I do not understand where to start.', 'Is the mass in the electrons?', 'ทำไมนิวเคลียสหนัก', 'Do I add the electrons too?'];
 
+/* The Live Quiz the class played on the projector (scripts/demo-fill.js plays it). */
+const LIVE_QUIZ = {
+  title: 'Atoms warm-up',
+  questions: [
+    { question: 'Which particle has a negative charge?', choices: ['Proton', 'Neutron', 'Electron', 'Nucleus'], correctIndex: 2, timeLimit: 20 },
+    { question: 'What is in the nucleus of an atom?', choices: ['Protons and electrons', 'Protons and neutrons', 'Only electrons'], correctIndex: 1, timeLimit: 20 },
+    { question: 'Water boils and turns into…', choices: ['A solid', 'A liquid', 'A gas'], correctIndex: 2, timeLimit: 10 },
+    { question: 'Carbon has 6 protons. How many electrons does a carbon atom have?', choices: ['4', '6', '12', '8'], correctIndex: 1, timeLimit: 30, double: true },
+    { question: 'อนุภาคใดไม่มีประจุ', choices: ['โปรตอน', 'นิวตรอน', 'อิเล็กตรอน'], correctIndex: 1, timeLimit: 20 },
+  ],
+};
+
+/* The register: how often each persona turns up (the rest of the time: late, then absent). */
+const ATTENDANCE = {
+  days: 6,                 // registers on the last six school days, today's by check-in code
+  present: { star: 1, solid: 0.95, average: 0.88, struggling: 0.75, thai: 0.92, blanks: 0.85, rusher: 0.8, behind: 0.55, ghost: 0.2 },
+  lateShare: 0.4,          // of the times a student is not present, how many are "late" rather than absent
+  leaveShare: 0.15,        // and how many of the absences were excused
+  // Two students whose week is written out, oldest day first, so the gradebook shows มส:
+  // one who signed up and stopped coming, one who has been missing since Level 1.
+  scripted: {
+    'Bas Wongchai': ['present', 'absent', 'absent', 'late', 'absent', 'absent'],
+    'Fah Boonmee': ['present', 'present', 'absent', 'leave', 'present', 'absent'],
+  },
+};
+
 module.exports = {
   TEACHER, STUDENT_PASSWORD, PERSONAS, STUDENTS, ANSWERS, BOARDS,
   STORY_QUESTIONS, TESTS, CATEGORIES, CHALLENGES, QUESTS, BATTLE_BANKS, DUEL_QUESTIONS,
   ASSIGNMENTS, COMMENTS, CLASS_POSTS, PRIVATE_QUESTIONS, TUTOR_QUESTIONS,
+  LIVE_QUIZ, ATTENDANCE,
 };

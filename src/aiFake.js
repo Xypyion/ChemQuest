@@ -256,7 +256,7 @@ async function summarizeStudent({ dataText, lang }) {
   const nums = `pre ${pre == null ? '—' : pre + '%'}, post ${post == null ? '—' : post + '%'}, challenges ${chal == null ? '—' : chal + '%'}`;
   return {
     overview: avg == null
-      ? (th ? 'ยังมีข้อมูลน้อยเกินไปที่จะสรุป นักเรียนแทบไม่ได้ทำงานในระบบ' : 'Too little data to say much: this student has done almost nothing in StoiVenture yet.')
+      ? (th ? 'ยังมีข้อมูลน้อยเกินไปที่จะสรุป นักเรียนแทบไม่ได้ทำงานในระบบ' : 'Too little data to say much: this student has done almost nothing in BigBot Chem Arena yet.')
       : (th ? `คะแนนโดยรวม (${nums}) อยู่ในระดับ ${lvl === 'strong' ? 'ดี' : lvl === 'mixed' ? 'ปานกลาง' : 'ต้องช่วยเหลือ'}` : `Overall (${nums}) this student is ${lvl === 'strong' ? 'doing well' : lvl === 'mixed' ? 'partly there' : 'struggling'}.`),
     level: lvl,
     trend,

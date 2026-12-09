@@ -59,7 +59,9 @@ const API = {
       throw new Error((json && json.error) || 'Session expired');
     }
     if (!res.ok) {
-      if (json && json.error) throw new Error(json.error);
+      // The reply rides along: some carry more than the message (a list of
+      // what is missing from a form, say).
+      if (json && json.error) throw Object.assign(new Error(json.error), { status: res.status, data: json });
       if (res.status === 413) throw new Error('That upload is too large. Try smaller images, or fewer of them in one save.');
       if (res.status === 504 || res.status === 408) throw new Error('The server took too long to respond. Your change may not have been saved.');
       if (res.status >= 500) throw new Error(`The server could not complete that (error ${res.status}). Your change was not saved.`);
@@ -136,7 +138,7 @@ function toast(message, kind = '') {
 
 /* ---------- Confetti burst ---------- */
 function confetti(count = 130) {
-  const colors = ['#ff8a3d', '#36b9ff', '#a86bff', '#ffd23f', '#ef3e36', '#7ed957', '#ff6fb5'];
+  const colors = ['#ff4655', '#2bd8b0', '#f5c451', '#ece8e1', '#4f8dff', '#ff8a5c'];
   const host = document.createElement('div');
   host.className = 'confetti';
   for (let i = 0; i < count; i++) {
@@ -231,6 +233,10 @@ const NAV_ITEMS = [
   { page: 'lab',          href: '/lab.html',         key: 'nav.lab',          icon: 'flask' },
   { page: 'certificates', href: '/inventory.html',   key: 'nav.certificates', icon: 'certificates' },
   { page: 'leaderboard',  href: '/leaderboard.html', key: 'nav.leaderboard',  icon: 'leaderboard' },
+  // In class, on a phone: behind More on the dock, and in the lobby menu on a
+  // computer. The top bar has no room for them (bar: false).
+  { page: 'live',         href: '/live.html',        key: 'lobby.live',       icon: 'live',    bar: false },
+  { page: 'checkin',      href: '/checkin.html',     key: 'lobby.checkin',    icon: 'checkin', bar: false },
 ];
 
 function mountNav() {
@@ -270,7 +276,7 @@ function mountNav() {
   const back = flow ? `<a class="nav-back" id="navBack" href="${backHref}"
       aria-label="${escapeHtml(t('nav.back'))}">${ICON.back(20)}</a>` : '';
 
-  const links = NAV_ITEMS.map((item) => {
+  const links = NAV_ITEMS.filter((item) => item.bar !== false).map((item) => {
     const on = item.page === here;
     return `<a class="nav-link${on ? ' is-current' : ''}" href="${item.href}"
                ${on ? 'aria-current="page"' : ''}>${ICON[item.icon](19)}<span
@@ -279,7 +285,7 @@ function mountNav() {
 
   host.innerHTML = `${back}
     <a class="brand" href="/dashboard.html">${ICON.brand(26)}<span
-      class="wordmark">Stoi<b>Venture</b></span></a>
+      class="wordmark">BigBot<b>Chem Arena</b></span></a>
 
     <div class="nav-stats">${stats}</div>
 
@@ -325,12 +331,12 @@ function mountNav() {
    half the app was invisible unless you thought to swipe it.
 
    Below 640px the top bar keeps only "what you have" and the destinations move
-   to the bottom, where a thumb is. Four go in the bar; the two visited less
-   (Certificates, Leaderboard) go behind More, together with the account
+   to the bottom, where a thumb is. Four go in the bar; the rest (Live quiz
+   and Check in, used in class; Certificates, Leaderboard) go behind More, together with the account
    things the top bar no longer has room for: Settings, language, log out.
    Above 640px this markup is display:none and nothing changes. */
 const DOCK_MAIN = ['map', 'quests', 'battle', 'lab'];
-const DOCK_MORE = ['certificates', 'leaderboard'];
+const DOCK_MORE = ['live', 'checkin', 'certificates', 'leaderboard'];
 
 function mountDock(here, user) {
   const item = (p) => NAV_ITEMS.find((n) => n.page === p);
@@ -428,7 +434,7 @@ function mountBrandMarks() {
 
 /* ---------- Chemical formulas ---------- *
 
-   StoiVenture is a stoichiometry course, so formulas are everywhere: in the
+   BigBot Chem Arena is a stoichiometry course, so formulas are everywhere: in the
    level titles a teacher writes, in storyboard lines, in quiz questions and in
    the answer choices. Typed as plain text they read "H2O" and "Fe2(SO4)3",
    which is wrong on a chemistry site — the digits belong below the line.

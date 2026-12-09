@@ -1,6 +1,6 @@
 /* The icon set.
  *
- * StoiVenture used emoji as icons (🗺️ ⚔️ 🏆 🎖️ 🤺 🪙 ⭐ 🔒 🏁). Emoji are drawn
+ * BigBot Chem Arena used emoji as icons (🗺️ ⚔️ 🏆 🎖️ 🤺 🪙 ⭐ 🔒 🏁). Emoji are drawn
  * by the OS, so the same button was a different picture on Windows, on an
  * Android phone and on the school's machines — and several of them render as
  * flat monochrome glyphs on Windows, which is where most of this class will
@@ -25,16 +25,9 @@ const ICON = (() => {
 
   /* Brand colours for ICON.brand(). Token first so a future retheme has one
      place to change, literal second so the mark still renders standalone. */
-  const PINK = 'var(--brand-pink, #ec2a6b)';
-  const BLUE = 'var(--brand-blue, #1355d4)';
-  /* With the orbit gone the flask alone occupies about two thirds of the box,
-     which would hang it undersized next to the 24x24 icons it sits beside in
-     the topbar. Grow it back to the same optical weight instead of leaving a
-     ring of empty space where the orbit used to be. */
-  const BRAND_FILL = 'translate(16 16.05) scale(1.146) translate(-16 -16.05)';
-  const BRAND_ORBIT =
-    '<ellipse cx="16" cy="19" rx="14.6" ry="5.6" transform="rotate(-24 16 19)" ' +
-    `fill="none" stroke="${BLUE}" stroke-width="1.9" opacity=".5"/>`;
+  const PINK = 'var(--brand-pink, #ff4655)';
+  const BLUE = 'var(--brand-blue, #ece8e1)';
+  const INK = 'var(--bg, #0f1923)';
 
   return {
     /* A folded paper map. The alternating panel heights ARE the icon: with
@@ -206,35 +199,38 @@ const ICON = (() => {
     /* a clipboard of notes — Student Logs */
     logs: make('<path fill-rule="evenodd" d="M9 1.8h6a1.5 1.5 0 0 1 1.5 1.5v.7h2A2.5 2.5 0 0 1 21 6.5v13a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 19.5v-13A2.5 2.5 0 0 1 5.5 4h2v-.7A1.5 1.5 0 0 1 9 1.8Zm-1 8.2a1.1 1.1 0 0 0 0 2.2h8a1.1 1.1 0 0 0 0-2.2H8Zm0 4.2a1.1 1.1 0 0 0 0 2.2h5a1.1 1.1 0 0 0 0-2.2H8Z"/>'),
 
-    /* The StoiVenture mark: a flask of pink reagent inside an electron orbit.
-       Three deliberate breaks from the house style above.
+    /* a broadcast: a dot with signal arcs either side — Live Quiz */
+    live: make('<circle cx="12" cy="12" r="3.2"/>' +
+               '<path d="M6.3 6.3a1.2 1.2 0 0 1 0 1.7 5.7 5.7 0 0 0 0 8 1.2 1.2 0 1 1-1.7 1.7 8.1 8.1 0 0 1 0-11.4 1.2 1.2 0 0 1 1.7 0Zm11.4 0a1.2 1.2 0 0 1 1.7 0 8.1 8.1 0 0 1 0 11.4 1.2 1.2 0 1 1-1.7-1.7 5.7 5.7 0 0 0 0-8 1.2 1.2 0 0 1 0-1.7Z"/>' +
+               '<path d="M3.5 3.5a1.2 1.2 0 0 1 0 1.7 9.6 9.6 0 0 0 0 13.6 1.2 1.2 0 1 1-1.7 1.7 12 12 0 0 1 0-17 1.2 1.2 0 0 1 1.7 0Zm17 0a1.2 1.2 0 0 1 1.7 0 12 12 0 0 1 0 17 1.2 1.2 0 1 1-1.7-1.7 9.6 9.6 0 0 0 0-13.6 1.2 1.2 0 0 1 0-1.7Z" opacity=".55"/>'),
 
-       It is two-colour and ignores `currentColor`. Every other icon here is
-       tinted by whatever it sits next to; a logo is not allowed to be, and
-       pink-in-blue IS the brand. The colours come from the --brand-* tokens
-       with the hex inlined as a fallback, so the mark survives being dropped
-       into a context that never loaded theme.css (the favicon, an og:image).
+    /* a clipboard with a tick — attendance */
+    checkin: make('<path fill-rule="evenodd" d="M9 1.8h6a1.5 1.5 0 0 1 1.5 1.5v.7h2A2.5 2.5 0 0 1 21 6.5v13a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 19.5v-13A2.5 2.5 0 0 1 5.5 4h2v-.7A1.5 1.5 0 0 1 9 1.8Zm7.6 8.3a1.2 1.2 0 0 0-1.7.1l-4 4.5-1.8-1.9a1.2 1.2 0 1 0-1.7 1.7l2.7 2.8a1.2 1.2 0 0 0 1.7 0l4.9-5.5a1.2 1.2 0 0 0-.1-1.7Z"/>'),
 
-       The glass is an outline rather than a solid. A solid flask at topbar
-       size reads as a blue blob with no chemistry in it — the empty neck and
-       the liquid line are the whole silhouette.
+    /* The BigBot Chem Arena mark: BigBot's head inside a hexagon.
 
-       The orbit is dropped below 30px. A 1.9px ellipse crossing the flask
-       that small collapses into grey fringing on the non-retina monitors in
-       the school lab, and what is left is a smudge through the middle of the
-       mark. The flask on its own is still unmistakably the same logo, so the
-       small sizes simply do without. */
+       The hexagon is the benzene ring, the one shape the app already uses for
+       what a student collects (level markers, badges, the lobby stage); the
+       robot is BigBot. Red is the arena's accent, the head is the cream of
+       the text, and the visor is the ground colour, so the mark reads as one
+       piece on the dark bar and still survives on its own (the favicon in
+       assets/logo-mark.svg is the same drawing with the colours inlined).
+
+       Like every logo it ignores `currentColor`. Below 24px the antenna
+       ball is dropped: at that size it fills in to a smudge. */
     brand: (size = 26, cls = '') => `<svg class="ic brand-mark${cls ? ' ' + cls : ''}"
         width="${size}" height="${size}" viewBox="0 0 32 32" fill="none"
         aria-hidden="true" focusable="false">
-        ${size >= 30 ? BRAND_ORBIT : ''}
-        <g transform="${size >= 30 ? '' : BRAND_FILL}">
-        <path fill="${PINK}" d="M11 19h10l3.3 5.8a1 1 0 0 1-.9 1.5H8.6a1 1 0 0 1-.9-1.5L11 19Z"/>
-        <circle cx="16.9" cy="16.2" r="1.6" fill="${PINK}"/>
-        <circle cx="13.7" cy="17.4" r="1" fill="${PINK}"/>
-        <circle cx="16" cy="10.5" r=".9" fill="${PINK}"/>
-        <path fill="${BLUE}" fill-rule="evenodd" d="M11.7 3.4h8.7a1.5 1.5 0 0 1 0 3h-.9v6.2l6.9 12.2a2.6 2.6 0 0 1-2.3 3.9H8a2.6 2.6 0 0 1-2.3-3.9l6.9-12.2V6.4h-.9a1.5 1.5 0 0 1 0-3Zm2.6 3v6.7l-6.6 11.7a1 1 0 0 0 .9 1.5h14.8a1 1 0 0 0 .9-1.5l-6.6-11.7V6.4h-3.4Z"/>
-        </g>
+        <path fill="${PINK}" d="M16 1.2 29.2 8.8v14.4L16 30.8 2.8 23.2V8.8L16 1.2Z"/>
+        <path fill="${BLUE}" d="M9.6 12.4a2 2 0 0 1 2-2h8.8a2 2 0 0 1 2 2v8.4a2 2 0 0 1-2 2h-8.8a2 2 0 0 1-2-2v-8.4Z"/>
+        <rect x="15.1" y="6.6" width="1.8" height="4.2" fill="${BLUE}"/>
+        ${size >= 24 ? `<circle cx="16" cy="6.3" r="1.6" fill="${BLUE}"/>` : ''}
+        <rect x="7.4" y="14.4" width="2.4" height="4.6" fill="${BLUE}"/>
+        <rect x="22.2" y="14.4" width="2.4" height="4.6" fill="${BLUE}"/>
+        <path fill="${INK}" d="M11.4 14.2h9.2a.8.8 0 0 1 .8.8v2.8a.8.8 0 0 1-.8.8h-9.2a.8.8 0 0 1-.8-.8V15a.8.8 0 0 1 .8-.8Z"/>
+        <rect x="12.6" y="15.3" width="2.4" height="1.6" fill="${PINK}"/>
+        <rect x="17" y="15.3" width="2.4" height="1.6" fill="${PINK}"/>
+        <rect x="13" y="20" width="6" height="1.1" fill="${INK}"/>
       </svg>`,
   };
 })();

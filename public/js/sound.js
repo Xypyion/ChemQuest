@@ -346,8 +346,11 @@ const SFX = (() => {
     if (sheet && !document.querySelector('.more-sheet [data-snd-toggle]')) {
       sheet.insertAdjacentHTML('beforebegin', `<div class="sheet-lang sheet-snd"><span>${escapeHtml(t('snd.title'))}</span>${toggleMarkup('sheet-snd-btn')}</div>`);
     }
+    // a page with its own bar (the live quiz) marks where the button goes
+    const slot = document.querySelector('[data-snd-slot]');
+    if (slot && !slot.querySelector('[data-snd-toggle]')) slot.insertAdjacentHTML('afterbegin', toggleMarkup(slot.dataset.sndSlot || 'nav-snd'));
     // a page with no top bar (the login page) gets a small floating button
-    if (!document.querySelector('.topbar') && !document.querySelector('.snd-fab')) {
+    if (!slot && !document.querySelector('.topbar') && !document.querySelector('.snd-fab')) {
       document.body.insertAdjacentHTML('beforeend', toggleMarkup('snd-fab'));
     }
     document.querySelectorAll('[data-snd-toggle]').forEach((b) => {
@@ -392,21 +395,21 @@ const SFX = (() => {
   css.textContent = `
     .nav-snd { display: inline-grid; place-items: center; width: 38px; height: 38px; border: none; cursor: pointer;
       border-radius: 999px; background: none; color: var(--ink-soft); }
-    .nav-snd:hover { background: #fff; color: var(--ink); }
-    .topbar .nav-snd[aria-pressed="true"] { color: var(--secondary-dark); }
+    .nav-snd:hover { background: var(--surface-2); color: var(--ink); }
+    .topbar .nav-snd[aria-pressed="true"] { color: var(--ink); }
     .sheet-snd-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; border: none; border-radius: 50%;
-      background: #f1eef9; color: var(--ink); cursor: pointer; }
+      background: var(--surface-2); color: var(--ink); cursor: pointer; }
     .snd-fab { position: fixed; left: 14px; bottom: 14px; z-index: 50; width: 44px; height: 44px; border: none; border-radius: 50%;
-      display: grid; place-items: center; cursor: pointer; background: rgba(255,255,255,.9); color: var(--ink);
-      box-shadow: 0 6px 18px rgba(40,30,80,.2); }
+      display: grid; place-items: center; cursor: pointer; background: var(--surface-2); color: var(--ink);
+      box-shadow: inset 0 0 0 1px var(--line-2); border-radius: 2px; }
     .snd-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 12px 0; font-weight: 700; color: var(--ink); }
     .snd-switch { appearance: none; -webkit-appearance: none; width: 48px; height: 28px; padding: 0; flex: none; border: none;
-      border-radius: 999px; background: #d8d2ec; position: relative; cursor: pointer; transition: background .15s; }
-    .snd-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
-      background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.2); transition: transform .15s; }
-    .snd-switch:checked { background: var(--grass-dark); }
+      border-radius: 2px; background: var(--surface-3); position: relative; cursor: pointer; transition: background .15s; }
+    .snd-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 2px;
+      background: var(--ink); transition: transform .15s; }
+    .snd-switch:checked { background: var(--teal-deep); }
     .snd-switch:checked::after { transform: translateX(20px); }
-    .snd-switch:focus-visible { outline: 3px solid var(--secondary-dark); outline-offset: 2px; box-shadow: none; }
+    .snd-switch:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; box-shadow: none; }
     .snd-vol input[type=range] { width: 60%; padding: 0; border: none; background: none; accent-color: var(--brand-pink, #ec2a6b); }
   `;
   document.head.appendChild(css);

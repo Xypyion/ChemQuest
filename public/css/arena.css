@@ -1,46 +1,42 @@
-/* StoiVenture "Arena" skin: the student pages as a game lobby.
+/* BigBot Chem Arena — the arena skin: the student pages as a match lobby.
 
-   Loaded last on every student page, so it only restyles; the teacher console
-   does not load it. The direction and the reason for every choice below are in
-   DESIGN.md at the repo root. The short version:
+   Loaded last on every student page, so it only restyles. The direction and
+   the reason for every choice below are in DESIGN.md at the repo root. The
+   short version:
 
-   - ink for the HUD, sky for the ground, brand pink as the ONE accent
-     (the primary action, and "this is you / this is current")
+   - a dark ground with a faint tactical grid; the HUD bar darker still
+   - Valorant-style red as the ONE accent: the primary action, and
+     "this is you / this is current"; teal means right or done
    - the hexagon (a benzene ring) for what a student collects and moves through
-   - cut corner = an action; content cards stay square
+   - cut corner = an action; content panels stay square, on a 1px line
    - shadow only on things that float; no endless animation */
 
 :root {
-  --hud: #241e3a;
-  --hud-2: #332b55;
-  --hud-text: rgba(255, 255, 255, .78);
-  --arena: var(--brand-pink);             /* marks, lines and large display type */
-  --accent-fill: var(--brand-pink-dark);  /* behind white text: 5.5:1 */
-  --done: #1f7a2b;                        /* progress fill: 5.4:1 on white */
-  --line: rgba(36, 30, 58, .16);
-  /* The quiet text colour, a step darker than theme.css has it: small labels sit
-     straight on the sky, where the original measures 4.06:1. This one is 4.84. */
-  --ink-soft: #5f5880;
-  --cut: 12px;
-  --track: .04em;                         /* Thai is never letter-spaced, see the end */
-  --font-hud: 'Chakra Petch', 'Mitr', 'Rubik', system-ui, sans-serif;
-  --font-display: 'Bebas Neue', 'Chakra Petch', 'Mitr', system-ui, sans-serif;
-
-  /* Panels sit flat on a line. Anything that really floats sets its own shadow. */
-  --shadow-soft: none;
-  --float: 0 14px 30px -12px rgba(20, 14, 40, .45);
+  --hud: var(--bg-deep);                  /* the bar and the dark panels */
+  --hud-2: #14202b;
+  --hud-text: rgba(236, 232, 225, .72);
+  --arena: var(--red);                    /* marks, lines and large display type */
+  --accent-fill: var(--red-fill);         /* behind white text: 4.7:1 */
+  --done: var(--teal);                    /* progress fill */
+  --track: .06em;                         /* Thai is never letter-spaced, see the end */
 }
 
 /* ---------- ground ---------- */
+/* A dark match lobby: a faint 48px grid, a red slash and a teal glow at the
+   edges. Fixed, so the page scrolls over it like a menu over a scene. */
 body {
   background:
-    linear-gradient(115deg, transparent 0 63%, rgba(236, 42, 107, .09) 63% 70%, transparent 70%),
-    linear-gradient(115deg, transparent 0 73%, rgba(19, 85, 212, .07) 73% 78%, transparent 78%),
-    linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 40%, var(--sky-bottom) 100%);
+    radial-gradient(1100px 520px at 92% -8%, rgba(255, 70, 85, .16), transparent 62%),
+    radial-gradient(900px 520px at -8% 108%, rgba(43, 216, 176, .08), transparent 60%),
+    linear-gradient(118deg, transparent 0 64%, rgba(255, 70, 85, .06) 64% 67.5%, transparent 67.5%),
+    linear-gradient(118deg, transparent 0 69%, rgba(236, 232, 225, .03) 69% 70%, transparent 70%),
+    repeating-linear-gradient(0deg, rgba(236, 232, 225, .028) 0 1px, transparent 1px 48px),
+    repeating-linear-gradient(90deg, rgba(236, 232, 225, .028) 0 1px, transparent 1px 48px),
+    var(--bg);
   background-attachment: fixed;
 }
 .clouds { display: none; }
-::selection { background: var(--hud); color: #fff; }
+::selection { background: var(--red); color: #fff; }
 
 /* Everything that can be used says so. */
 a[href], button, summary, select, label[for], [role="button"], [role="tab"],
@@ -48,10 +44,10 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { cursor: point
 :disabled, [aria-disabled="true"] { cursor: not-allowed; }
 
 /* ---------- type ---------- */
-.page-title h1, .map-head h1, .title-xl {
+.page-title h1, .map-head h1, .title-xl, .lab-head h1 {
   font-family: var(--font-display); font-weight: 400;
   text-transform: uppercase; letter-spacing: .02em; line-height: .95;
-  color: var(--hud); font-size: clamp(2.4rem, 5vw, 3.6rem);
+  color: var(--ink); font-size: clamp(2.4rem, 5vw, 3.6rem);
 }
 /* Text that sits straight on the sky uses ink: the softer grey measures 4.06:1 there. */
 .page-sub, .progress-label, .tier-hint { color: var(--ink); font-weight: 600; }
@@ -64,8 +60,8 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { cursor: point
 }
 .topbar .brand { color: #fff; }
 /* the lighter pink on the dark bar: 6.3:1, where brand pink is 3.9 */
-.topbar .wordmark { color: var(--pink); }
-.topbar .wordmark b { color: var(--secondary); }
+.topbar .wordmark { color: var(--red); }
+.topbar .wordmark b { color: var(--ink); }
 
 .topbar .nav-link {
   position: relative; background: transparent; box-shadow: none; border-radius: 0;
@@ -77,7 +73,7 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { cursor: point
 .topbar .nav-link .ic { color: inherit; }
 .topbar .nav-link::after {
   content: ''; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px;
-  background: #fff; transform: scaleX(0); transform-origin: left;
+  background: var(--ink); transform: scaleX(0); transform-origin: left;
   transition: transform .2s ease;
 }
 .topbar .nav-link:hover { color: #fff; filter: none; }
@@ -88,32 +84,32 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { cursor: point
 .topbar .nav-link.is-current { background: transparent; color: #fff; box-shadow: none; }
 .topbar .nav-link.is-current .ic { color: #fff; opacity: 1; }
 .topbar .nav-link.is-current::after { transform: scaleX(1); background: var(--arena); }
-.topbar .nav-link:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.topbar .nav-link:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 
 .topbar .nav-stats .pill {
-  background: rgba(255, 255, 255, .1); color: #fff; border-radius: 2px;
+  background: rgba(236, 232, 225, 0.05); color: #fff; border-radius: 2px;
   font-family: var(--font-hud); font-weight: 700; padding: 7px 14px;
 }
 .topbar .nav-stats .pill.coins .ic { color: var(--sun); opacity: 1; }
 .topbar .nav-stats .pill.points .ic { color: var(--secondary); opacity: 1; }
 
 .topbar .nav-who {
-  background: rgba(255, 255, 255, .1); color: #fff; border-radius: 2px;
+  background: rgba(236, 232, 225, 0.05); color: #fff; border-radius: 2px;
   box-shadow: none; font-family: var(--font-hud);
 }
-.topbar .nav-who:hover, .topbar .nav-who.is-current { background: rgba(255, 255, 255, .2); color: #fff; }
-.topbar .nav-who:focus-visible, .topbar .nav-out:focus-visible, .topbar .nav-snd:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.topbar .nav-who .avatar-img { border-radius: 2px; background: rgba(255, 255, 255, .12); }
+.topbar .nav-who:hover, .topbar .nav-who.is-current { background: rgba(236, 232, 225, 0.1); color: #fff; }
+.topbar .nav-who:focus-visible, .topbar .nav-out:focus-visible, .topbar .nav-snd:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.topbar .nav-who .avatar-img { border-radius: 2px; background: rgba(236, 232, 225, 0.06); }
 .topbar .nav-out { color: var(--hud-text); font-family: var(--font-hud); border-radius: 2px; }
-.topbar .nav-out:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+.topbar .nav-out:hover { background: rgba(236, 232, 225, 0.06); color: #fff; }
 .topbar .nav-snd { color: var(--hud-text); border-radius: 2px; }
-.topbar .nav-snd:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+.topbar .nav-snd:hover { background: rgba(236, 232, 225, 0.06); color: #fff; }
 .topbar .nav-snd[aria-pressed="true"] { color: #fff; }
 
 .lang-switch { border-radius: 2px; padding: 2px; box-shadow: none; }
 .lang-switch button { border-radius: 2px; font-family: var(--font-hud); }
 .lang-switch button.on { background: var(--accent-fill); color: #fff; box-shadow: none; }
-.topbar .lang-switch { background: rgba(255, 255, 255, .1); }
+.topbar .lang-switch { background: rgba(236, 232, 225, 0.05); }
 .topbar .lang-switch button { color: var(--hud-text); }
 .topbar .lang-switch button.on { color: #fff; }
 
@@ -133,7 +129,7 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { cursor: point
 /* ---------- phones: the tab bar and the More sheet ---------- */
 @media (max-width: 640px) {
   .topbar { min-height: 54px; }
-  .nav-back { background: rgba(255, 255, 255, .12); color: #fff; box-shadow: none; border-radius: 2px; width: 44px; height: 44px; }
+  .nav-back { background: rgba(236, 232, 225, 0.06); color: #fff; box-shadow: none; border-radius: 2px; width: 44px; height: 44px; }
   .nav-back:active { transform: none; box-shadow: none; }
   .dock {
     background: var(--hud); border-top: none;
@@ -144,7 +140,7 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { cursor: point
   .dock-link.is-current { color: #fff; }
   .dock-ic { border-radius: 2px; }
   .dock-link.is-current .dock-ic { background: var(--accent-fill); color: #fff; }
-  .dock-link:focus-visible .dock-ic { outline: 2px solid #fff; outline-offset: 2px; }
+  .dock-link:focus-visible .dock-ic { outline: 2px solid var(--ink); outline-offset: 2px; }
   .more-sheet[open] { border-radius: 0; box-shadow: 0 -12px 40px rgba(20, 14, 40, .35); }
   .sheet-who, .sheet-link, .sheet-out, .sheet-close, .sheet-snd-btn { border-radius: 2px; }
   .sheet-lang .lang-switch button { min-height: 44px; }
@@ -166,18 +162,18 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { cursor: point
 .btn.btn:hover { filter: brightness(1.14); }
 .btn.btn:active { transform: translateY(2px); box-shadow: none; }
 .btn.btn:disabled { filter: none; opacity: .5; transform: none; }
-.btn.btn:focus-visible { clip-path: none; outline: 3px solid var(--hud); outline-offset: 3px; }
+.btn.btn:focus-visible { clip-path: none; outline: 2px solid var(--red); outline-offset: 3px; }
 /* The quiet action: an outline, no cut. */
 .btn.ghost.btn {
-  background: #fff; color: var(--hud); clip-path: none; border-radius: 2px;
-  box-shadow: inset 0 0 0 2px var(--hud);
+  background: var(--surface); color: var(--ink); clip-path: none; border-radius: 2px;
+  box-shadow: inset 0 0 0 1px var(--line-2);
 }
-.btn.ghost.btn:hover { background: #ece9f5; filter: none; }
-.btn.ghost.btn:active { box-shadow: inset 0 0 0 2px var(--hud); }
+.btn.ghost.btn:hover { background: #15202b; filter: none; }
+.btn.ghost.btn:active { box-shadow: inset 0 0 0 1px var(--line-2); }
 
 input, select, textarea { border-radius: 2px; border-width: 2px; }
 input:focus, select:focus, textarea:focus {
-  border-color: var(--hud); box-shadow: 0 0 0 3px rgba(36, 30, 58, .2);
+  border-color: var(--red); box-shadow: 0 0 0 3px rgba(255, 70, 85, .2);
 }
 
 .pill { border-radius: 2px; font-family: var(--font-hud); }
@@ -210,7 +206,7 @@ input:focus, select:focus, textarea:focus {
 .lobby-menu { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 2px; padding-top: 26px; }
 .lm-item {
   display: block; padding: 6px 12px;
-  color: var(--hud); text-decoration: none;
+  color: var(--ink); text-decoration: none;
   transition: transform .18s ease;
 }
 .lm-label {
@@ -222,10 +218,16 @@ input:focus, select:focus, textarea:focus {
 :lang(th) .lm-label { font-family: var(--font-hud); font-weight: 700; font-size: 1.7rem; line-height: 1.3; }
 .lm-item:hover { transform: translateX(6px); }
 .lm-item:hover .lm-label, .lm-item:focus-visible .lm-label { background-size: 100% 3px; }
-.lm-item:focus-visible { outline: 3px solid var(--hud); outline-offset: 2px; }
+.lm-item:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 .lm-item.is-play { color: var(--accent-fill); margin-bottom: 10px; }
 .lm-item.is-play .lm-label { font-size: 4.4rem; }
 :lang(th) .lm-item.is-play .lm-label { font-size: 2.8rem; }
+.lm-item.is-open { color: var(--teal); }
+.lm-flag {
+  display: inline-block; margin-left: 10px; padding: 2px 8px; vertical-align: middle; transform: translateY(-6px);
+  background: var(--teal); color: var(--bg); font-family: var(--font-hud); font-weight: 700; font-size: .72rem;
+  letter-spacing: .12em; text-transform: uppercase; border-radius: 2px;
+}
 
 /* The centre: your character on a hex stage (the same hex as a badge). */
 .lobby-hero {
@@ -254,7 +256,7 @@ input:focus, select:focus, textarea:focus {
 .hero-name {
   font-family: var(--font-display); font-weight: 400; text-transform: uppercase;
   font-size: clamp(2.6rem, 5vw, 3.8rem); line-height: .95; letter-spacing: .02em;
-  color: var(--hud); margin: 2px 0 12px; overflow-wrap: anywhere;
+  color: var(--ink); margin: 2px 0 12px; overflow-wrap: anywhere;
 }
 :lang(th) .hero-name { font-family: var(--font-hud); font-weight: 700; line-height: 1.2; font-size: clamp(1.9rem, 4vw, 2.6rem); }
 .hero-prog { width: min(420px, 100%); margin: 0 auto; }
@@ -269,7 +271,7 @@ input:focus, select:focus, textarea:focus {
 .hero-say {
   margin: 0; padding: 10px 14px; border-radius: 4px;
   font-weight: 600; font-size: .9rem; line-height: 1.4;
-  background: #fff; color: var(--ink); border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line);
 }
 
 /* The right column. The mission panel is the HUD's; the others are plain cards. */
@@ -278,7 +280,7 @@ input:focus, select:focus, textarea:focus {
   background: var(--hud); color: #fff; padding: 16px 18px 18px;
   clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
 }
-.hud-panel.light { background: #fff; color: var(--ink); clip-path: none; border: 1px solid var(--line); border-radius: 3px; }
+.hud-panel.light { background: var(--surface); color: var(--ink); clip-path: none; border: 1px solid var(--line); border-radius: 3px; }
 .hud-head { font-family: var(--font-hud); font-weight: 700; font-size: .85rem; color: var(--hud-text); margin-bottom: 10px; }
 .hud-panel.light .hud-head { color: var(--ink-soft); }
 .hud-mission-lv { font-family: var(--font-hud); font-weight: 700; font-size: .85rem; color: var(--sun); }
@@ -286,22 +288,22 @@ input:focus, select:focus, textarea:focus {
 .hud-mission-icon { font-size: 1.5rem; margin-right: 6px; }
 .hud-panel .btn { width: 100%; }
 /* PLAY in the menu is the accent on this screen; this one is the quieter way in. */
-.hud-panel .btn.btn { background: #fff; color: var(--hud); }
-.hud-panel .btn.btn:hover { background: #ece9f5; filter: none; }
-.hud-panel .btn.btn:focus-visible { outline-color: #fff; }
+.hud-panel .btn.btn { background: var(--ink); color: var(--bg); }
+.hud-panel .btn.btn:hover { background: #15202b; filter: none; }
+.hud-panel .btn.btn:focus-visible { outline-color: var(--ink); }
 
 .mission { padding: 10px 0; border-top: 1px solid var(--line); }
 .mission:first-of-type { border-top: none; padding-top: 2px; }
 .mission-row { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
 .mission-name { font-family: var(--font-hud); font-weight: 600; font-size: .92rem; }
 .mission-count { font-family: var(--font-hud); font-weight: 700; font-size: .85rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
-.mission-bar { height: 6px; margin: 7px 0 5px; background: #e4e0ef; overflow: hidden; }
-.mission-bar > span { display: block; height: 100%; width: 100%; transform-origin: left; background: var(--hud); }
+.mission-bar { height: 6px; margin: 7px 0 5px; background: rgba(236, 232, 225, .1); overflow: hidden; }
+.mission-bar > span { display: block; height: 100%; width: 100%; transform-origin: left; background: var(--red); }
 .mission.is-done .mission-bar > span { background: var(--done); }
 .mission-reward { font-size: .8rem; font-weight: 600; color: var(--ink-soft); }
 
 .hud-rank { display: flex; align-items: center; gap: 14px; }
-.hud-rank-num { font-family: var(--font-display); font-size: 3.4rem; line-height: .9; color: var(--hud); }
+.hud-rank-num { font-family: var(--font-display); font-size: 3.4rem; line-height: .9; color: var(--ink); }
 .hud-rank-meta { font-family: var(--font-hud); font-weight: 600; font-size: .85rem; color: var(--ink-soft); line-height: 1.4; }
 .hud-rank-meta b { color: var(--ink); font-size: 1rem; }
 .hud-link {
@@ -351,21 +353,21 @@ input:focus, select:focus, textarea:focus {
   transition: background-color .15s ease;
 }
 .map-back:hover { background: var(--hud-2); }
-.map-back:focus-visible { clip-path: none; outline: 3px solid var(--hud); outline-offset: 3px; }
+.map-back:focus-visible { clip-path: none; outline: 2px solid var(--red); outline-offset: 3px; }
 .map-back-ic { font-size: .75rem; }
 
 .map-head { margin-top: 26px; }
 .map-view .map-head { margin-top: 6px; }
-.progress-bar { height: 14px; border-radius: 0; border: 1px solid var(--line); background: #fff; }
+.progress-bar { height: 14px; border-radius: 0; border: 1px solid var(--line); background: var(--surface); }
 .progress-bar > span { background: var(--done); }
 
 /* The board the levels are plotted on. The only grid in the app. */
 .scene {
   border-radius: 4px; border: 1px solid var(--line);
   background:
-    repeating-linear-gradient(0deg, rgba(36, 30, 58, .05) 0 1px, transparent 1px 32px),
-    repeating-linear-gradient(90deg, rgba(36, 30, 58, .05) 0 1px, transparent 1px 32px),
-    #fff;
+    repeating-linear-gradient(0deg, rgba(236, 232, 225, .035) 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(90deg, rgba(236, 232, 225, .035) 0 1px, transparent 1px 32px),
+    var(--surface);
 }
 
 /* Levels are hexes. The 3D edge is painted inside the shape, because a clipped
@@ -380,7 +382,7 @@ input:focus, select:focus, textarea:focus {
 .node.is-now .node-disc { animation: none; }
 .node-n { font-family: var(--font-display); font-weight: 400; font-size: calc(var(--size) * .5); letter-spacing: 0; }
 .node:focus-visible .node-disc { outline: none; }
-.node:focus-visible .node-title { outline: 3px solid var(--hud); outline-offset: 3px; }
+.node:focus-visible .node-title { outline: 2px solid var(--red); outline-offset: 3px; }
 
 /* the level you are on: a still pink hex behind it, plus the tag and the figure */
 .node.is-now::before {
@@ -399,11 +401,11 @@ input:focus, select:focus, textarea:focus {
 }
 .node-title { background: var(--hud); color: #fff; padding: 5px 12px; }
 .node.is-now .node-title { background: var(--accent-fill); }
-.node.is-locked .node-title { background: #e6e1f2; color: #4b4468; }
+.node.is-locked .node-title { background: #16212c; color: #b6c1cc; }
 .node-when { background: var(--hud); color: #fff; }
 .node-when .ic { color: var(--sun); }
 .you-tag { background: var(--accent-fill); color: #fff; padding: 5px 14px; }
-.you.done .you-tag { background: var(--sun); color: var(--hud); box-shadow: none; }
+.you.done .you-tag { background: var(--sun); color: var(--bg); box-shadow: none; }
 .student-figure { filter: none; }
 
 /* =========================================================================
@@ -441,31 +443,31 @@ input:focus, select:focus, textarea:focus {
 .hub-node:active .hub-disc, .hub-node.is-locked:active .hub-disc, .hub-node.is-empty:active .hub-disc { box-shadow: none; }
 .hub-node.is-next .hub-disc { animation: none; }
 .hub-node:focus-visible .hub-disc { outline: none; }
-.hub-node:focus-visible .hub-name { outline: 3px solid var(--hud); outline-offset: 3px; }
+.hub-node:focus-visible .hub-name { outline: 2px solid var(--red); outline-offset: 3px; }
 .hub-name { background: var(--hud); color: #fff; }
 .hub-node.is-next .hub-name { background: var(--accent-fill); }
-.hub-node.is-locked .hub-name, .hub-node.is-empty .hub-name { background: #e6e1f2; color: #4b4468; }
-.hub-step + .hub-step::before { border-radius: 0; width: 3px; border: none; background: rgba(36, 30, 58, .28); }
-.board-tabs button.on { border-color: var(--hud); }
+.hub-node.is-locked .hub-name, .hub-node.is-empty .hub-name { background: #16212c; color: #b6c1cc; }
+.hub-step + .hub-step::before { border-radius: 0; width: 3px; border: none; background: rgba(236, 232, 225, .2); }
+.board-tabs button.on { border-color: var(--red); }
 
 /* ---------- quiz ---------- */
-.choice:hover:not(:disabled) { border-color: var(--hud); }
-.choice.picked { border-color: var(--hud); }
+.choice:hover:not(:disabled) { border-color: var(--line-2); background: var(--surface-2); }
+.choice.picked { border-color: var(--red); box-shadow: inset 4px 0 0 var(--red); }
 /* letter chips: ink on a tint (the grape original measures 2.86:1); the verdict
    colours are the dark green and red that carry white text */
-.choice .ltr { border-radius: 2px; font-family: var(--font-hud); background: #e9e5f5; color: var(--hud); }
+.choice .ltr { border-radius: 2px; font-family: var(--font-hud); background: var(--surface-3); color: var(--ink); }
 .choice.correct .ltr { background: var(--done); color: #fff; }
 .choice.wrong .ltr { background: #b01f3a; color: #fff; }
-.quiz-timer { font-family: var(--font-hud); background: #fff; border: 1px solid var(--line); color: var(--hud); }
-.quiz-timer.warn { background: #ffe9ee; color: #b01f3a; }
+.quiz-timer { font-family: var(--font-hud); background: var(--surface); border: 1px solid var(--line); color: var(--ink); }
+.quiz-timer.warn { background: #39111a; color: #e895a4; }
 .speaker { color: var(--ruby-dark); }
 
 /* ---------- battle ---------- */
-.b-diff-stake { color: #9a5600; }
+.b-diff-stake { color: #f4cfa1; }
 .cert-preview { border: 1px solid var(--line); }
 
 /* ---------- leaderboard ---------- */
-.lb-seg { border-radius: 2px; background: #fff; border: 1px solid var(--line); }
+.lb-seg { border-radius: 2px; background: var(--surface); border: 1px solid var(--line); }
 .lb-seg button { border-radius: 2px; font-family: var(--font-hud); }
 .lb-seg button.on { background: var(--hud); color: #fff; box-shadow: none; }
 .podium .pav, .podium .c1 .pav { border-radius: 3px; box-shadow: none; }
@@ -476,25 +478,25 @@ input:focus, select:focus, textarea:focus {
 .podium .c1 .stand { background: #f0a500; }
 .podium .c2 .stand { background: #9aa7b8; }
 .podium .c3 .stand { background: #c97f3e; }
-.podium .stand .stand-num { font-family: var(--font-display); font-weight: 400; font-size: 2.8rem; color: var(--hud); text-shadow: none; }
+.podium .stand .stand-num { font-family: var(--font-display); font-weight: 400; font-size: 2.8rem; color: var(--bg); text-shadow: none; }
 .lb-row .rank, .lb-row .pts { font-family: var(--font-hud); }
-.lb-row .pts { color: var(--hud); }
+.lb-row .pts { color: var(--ink); }
 /* your own row: an accent edge and the "You" tag */
-.lb-row.me { background: #fff; border-color: var(--hud); box-shadow: inset 5px 0 0 var(--arena); }
-.lb-row.me .av { background: #f1eef9; }
+.lb-row.me { background: var(--surface-2); border-color: var(--red); box-shadow: inset 5px 0 0 var(--arena); }
+.lb-row.me .av { background: #131d27; }
 .lb-row.lowest { border-color: var(--line); }
 .lb-row .you-tag { clip-path: none; border-radius: 2px; padding: 2px 8px; }
-.cheer-tag { border-radius: 2px; color: #b01f3a; }
+.cheer-tag { border-radius: 2px; color: #e895a4; }
 .your-rank { border-radius: 2px; background: var(--hud); font-family: var(--font-hud); box-shadow: var(--float); }
 .your-rank .yr-rank { font-family: var(--font-display); font-weight: 400; font-size: 1.8rem; }
 
 /* ---------- badge shelf ---------- */
-.shelf-progress .sp-bar { background: #fff; border: 1px solid var(--line); box-shadow: none; }
+.shelf-progress .sp-bar { background: var(--surface); border: 1px solid var(--line); box-shadow: none; }
 .shelf-progress .sp-bar > span { background: var(--done); }
 .shelf-progress .sp-label, .shelf-progress .sp-count { font-family: var(--font-hud); color: var(--ink); }
-.cert-featured { background: #fff; border: 1px solid var(--line); }
-.cert-featured .cf-label { font-family: var(--font-hud); color: #8a6400; letter-spacing: 0; }
-.badge.earned { background: #fff; border-color: var(--line); }
+.cert-featured { background: var(--surface); border: 1px solid var(--line); }
+.cert-featured .cf-label { font-family: var(--font-hud); color: #f5e0a7; letter-spacing: 0; }
+.badge.earned { background: var(--surface); border-color: var(--line); }
 .badge-meta.earned-meta { color: var(--ink); }
 
 /* ---------- login ---------- */
@@ -507,17 +509,17 @@ input:focus, select:focus, textarea:focus {
   clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
 }
 .login-cta:active { box-shadow: none; transform: translateY(2px); }
-.login-cta:focus-visible { clip-path: none; outline: 3px solid var(--hud); outline-offset: 3px; }
+.login-cta:focus-visible { clip-path: none; outline: 2px solid var(--red); outline-offset: 3px; }
 .login-mascot { animation: none; }
 /* the green these were measures 2.1:1 on white */
 .login-links a { color: var(--brand-blue); text-decoration: underline; text-underline-offset: 3px; }
-.login-error { color: #b01f3a; }
+.login-error { color: #e895a4; }
 .snd-fab { border-radius: 2px; background: var(--hud); color: #fff; box-shadow: var(--float); }
 
 /* ---------- profile ---------- */
 .prof-cover { border-radius: 4px 4px 0 0; }
 .prof-head { border-radius: 0 0 4px 4px; border: 1px solid var(--line); border-top: none; }
-.prof-avatar { border-radius: 4px; box-shadow: none; border: 5px solid #fff; outline: 1px solid var(--line); }
+.prof-avatar { border-radius: 4px; box-shadow: none; border: 5px solid var(--surface); outline: 1px solid var(--line); }
 .prof-name { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: .02em; font-size: 2.6rem; line-height: 1; }
 :lang(th) .prof-name { font-family: var(--font-hud); font-weight: 700; font-size: 1.9rem; line-height: 1.25; }
 .prof-cover .prof-rankbig { font-family: var(--font-display); font-weight: 400; font-size: 3.6rem; }
@@ -542,7 +544,7 @@ input:focus, select:focus, textarea:focus {
 /* Thai has no capitals, Bebas Neue has no Thai, and tracking pulls tone marks
    off their letters: titles use the HUD face, and nothing is letter-spaced. */
 :root:lang(th) { --track: 0em; }
-:lang(th) .page-title h1, :lang(th) .map-head h1, :lang(th) .title-xl {
+:lang(th) .page-title h1, :lang(th) .map-head h1, :lang(th) .title-xl, :lang(th) .lab-head h1 {
   font-family: var(--font-hud); font-weight: 700; line-height: 1.25; letter-spacing: 0;
   font-size: clamp(1.8rem, 4vw, 2.6rem);
 }

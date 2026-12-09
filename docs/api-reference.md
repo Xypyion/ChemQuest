@@ -317,7 +317,7 @@ All require a **teacher** token.
 | POST | `/api/teacher/battles/bank/:difficulty` | `{ questions }` | Replaces the bank. Question ids are preserved by the editor, so re-saving is a small diff. Returns `dropped` = how many were thrown away for having no answer key. |
 | POST | `/api/teacher/battles/settings` | settings | Stakes, time limits, questions per battle, cooldown, daily limit, on/off. Any field left out keeps its current value. |
 | GET | `/api/teacher/battles/log` | — | Every battle, newest first, both names, outcome and coins moved. |
-| GET | `/api/teacher/battles/duels` | — | Every duel, **with the question, its answer key and Kru CJ's verdict**. Duels are the only place in StoiVenture where one student's writing is put in front of another, and an AI reviewer is a filter rather than a guardian — the teacher has to be able to read what the class is actually sending. |
+| GET | `/api/teacher/battles/duels` | — | Every duel, **with the question, its answer key and Kru CJ's verdict**. Duels are the only place in BigBot Chem Arena where one student's writing is put in front of another, and an AI reviewer is a filter rather than a guardian — the teacher has to be able to read what the class is actually sending. |
 | DELETE | `/api/teacher/battles/duels/:id` | — | Take a duel down. A pending one is simply gone; a resolved one keeps the coins where they landed, because unwinding a transfer days later is a worse surprise than the question was. |
 
 ## AI question writing (teacher) — `/api/teacher/ai`
@@ -399,6 +399,77 @@ All require a **teacher** token.
 Error codes on the analyse routes: `AI_DISABLED`, `AI_DAILY_LIMIT`, `AI_BUSY`,
 `AI_BAD_KEY`, `AI_FAILED`, and `ANSWER_CHANGED` / `BOARD_CHANGED` when the
 student re-sent while the model was reading.
+
+## Gradebook (teacher) — `/api/teacher/gradebook`
+
+| Method | Path | Body | Notes |
+|--------|------|------|-------|
+| GET | `/api/teacher/gradebook` | — | `{ columns, rows, settings, attendance }`. `rows[].grades` maps column id → score; `attendance` maps student id → attendance totals (with `rate`). |
+| POST | `/api/teacher/gradebook/columns` | `{ columns: [{ id?, name, max, weight? }] }` | Saves the whole column list (add, rename, reorder, delete). `weight` is the column's share of the grade in percent; blank = raw points. A column keeps the `source` it was imported from. |
+| POST | `/api/teacher/gradebook/score` | `{ columnId, studentId, score }` | One cell; `score: null` clears it. |
+| POST | `/api/teacher/gradebook/import` | `{ lessonId, source: 'pre'\|'post' }` or `{ challengeId }` | A column filled from test or challenge scores. Importing again updates the same column. |
+| POST | `/api/teacher/gradebook/settings` | `{ scale: [{ grade, min }], attendanceRule, minAttendance }` | Grade cut-offs (percent) and the มส rule. An empty body resets to the Thai 4–0 scale at 80/75/…/50/0 with a minimum attendance of 80%. |
+
+The total and the grade are worked out in the console (`gbFinal` in
+`public/js/teacher.js`, rules in `src/gradeScale.js`): with no weights, total
+points over total maximums; with weights, the weighted average of the weighted
+columns only. An empty cell counts as 0 in the grade. With the attendance rule
+on, a student below the minimum is **มส** whatever the score.
+
+## Live Quiz (teacher) — `/api/teacher/live`
+
+| Method | Path | Body | Notes |
+|--------|------|------|-------|
+| GET | `/api/teacher/live/quizzes` | — | Quiz sets, plus the allowed `limits` (seconds) and `maxChoices`. |
+| GET | `/api/teacher/live/quizzes/:id` | — | One quiz set. |
+| POST / PUT | `/api/teacher/live/quizzes[/:id]` | `{ title, questions: [{ question, choices[2–4], correctIndex, timeLimit, double?, image? }] }` | `400 { problems: [...] }` lists what is missing. `image` is a URL only. |
+| POST | `/api/teacher/live/quizzes/:id/duplicate` | — | A copy titled "… (copy)". |
+| DELETE | `/api/teacher/live/quizzes/:id` | — | Saved results are kept. |
+| POST | `/api/teacher/live/import` | `{ lessonId, source: 'pre'\|'post' }` or `{ source: 'battle', difficulty? }` | The multiple-choice questions (2–4 choices) from a level's test or a battle bank, ready to add to a quiz. `skipped` counts the rest. |
+| POST | `/api/teacher/live/games` | `{ quizId }` | Starts hosting: `{ code, id }`, a six-digit game PIN. |
+| GET | `/api/teacher/live/games` | — | `{ running, results }`: games still going (to get back to a host screen) and saved results. |
+| DELETE | `/api/teacher/live/games/:code` | — | Throw away a running game. |
+| POST | `/api/teacher/live/games/:code/save` | `{ gradebook?: true }` | Ends the game if needed and saves its result; with `gradebook`, a column of correct answers per student (an empty cell for anyone who did not play). Saving again updates the same result and column. |
+| GET | `/api/teacher/live/results/:id` | — | The full result: questions with the key, and every player's answers (the answer matrix). |
+| POST | `/api/teacher/live/results/:id/gradebook` | — | Send (or update) a saved result's gradebook column. |
+| DELETE | `/api/teacher/live/results/:id` | — | The gradebook column, if any, stays. |
+
+## Live Quiz (game in progress) — `/api/live`
+
+Mounted before the per-request database reload, because thirty phones poll it
+every second. Running games live in `src/liveStore.js` (memory, or three
+Postgres tables), not in the document store.
+
+| Method | Path | Who | Notes |
+|--------|------|-----|-------|
+| GET | `/api/live/host/:code` | teacher | The host screen's poll. Moves a question to its reveal once time is up or everyone has answered. |
+| POST | `/api/live/host/:code/:action` | teacher | `start` · `reveal` · `ranking` · `next` · `end` · `lock` · `unlock` · `kick { userId }`. |
+| POST | `/api/live/join` | student | `{ code }`. `404` no such game, `403` removed by the host, `423` locked, `409` full. |
+| GET | `/api/live/play/:code` | student | The phone's poll: phase, the question without its key, and after a reveal the key, your result, points, streak and rank. |
+| POST | `/api/live/play/:code/answer` | student | `{ q, choice }`. The first answer counts (`changed: false` after that). `409` before answers open or after time is up. |
+
+The polls carry `now` (server time) so the phones and the projector count
+down from the same clock.
+
+## Attendance (teacher) — `/api/teacher/attendance`
+
+| Method | Path | Body | Notes |
+|--------|------|------|-------|
+| GET | `/api/teacher/attendance` | — | Registers (newest first) with counts, every student's totals and `rate`, and the minimum rate. |
+| POST | `/api/teacher/attendance/sessions` | `{ date: 'YYYY-MM-DD', note? }` | A new register (a class day; a note such as "Period 5" tells two apart). |
+| GET / PUT / DELETE | `/api/teacher/attendance/sessions/:id` | PUT: `{ date?, note? }` | One register with its marks. |
+| POST | `/api/teacher/attendance/sessions/:id/mark` | `{ studentId, status }` | `present` · `late` · `absent` · `leave`, or `null` to clear. |
+| POST | `/api/teacher/attendance/sessions/:id/mark-all` | `{ status, onlyUnmarked? }` | "Mark the rest". |
+| POST | `/api/teacher/attendance/sessions/:id/open` | `{ lateAfterMin }` | Opens a check-in with a four-digit code. Check-ins after `lateAfterMin` minutes are marked late. |
+| POST | `/api/teacher/attendance/sessions/:id/close` | — | Closes the check-in. |
+| POST | `/api/teacher/attendance/gradebook` | `{ max }` | An "Attendance" column: `max × (present + ½ late) / marked`. Sending again updates it. |
+
+## Attendance (student) — `/api/attendance`
+
+| Method | Path | Body | Notes |
+|--------|------|------|-------|
+| GET | `/api/attendance/me` | — | My registers and totals, the minimum rate, and `openNow` (a check-in is open that I have not used). |
+| POST | `/api/attendance/checkin` | `{ code }` | `{ status: 'present'\|'late', already }`. A check-in never overwrites the teacher's mark. Eight wrong codes in ten minutes → `429`. |
 
 ## Leaderboard — `/api/leaderboard`
 

@@ -1,5 +1,5 @@
 /**
- * StoiVenture document store.
+ * BigBot Chem Arena document store.
  *
  * Keeps the whole database in memory (so every read stays synchronous and the
  * route code reads exactly as it always has) and persists it to one of two
@@ -173,6 +173,12 @@ function makePgBackend(connectionString) {
       } finally {
         client.release();
       }
+    },
+
+    /** A raw query, for the few modules (the live quiz) that keep their own
+        small tables instead of going through the whole-document store. */
+    query(text, params) {
+      return pool.query(text, params);
     },
 
     async close() {
@@ -458,6 +464,11 @@ const db = {
 
   /** The data folder (see DATA_DIR above). */
   dataDir: DATA_DIR,
+
+  /** Raw SQL on the Postgres backend (null on the file backend). Used by
+      src/liveStore.js, whose live-game rows must not ride on the
+      whole-document reload every other request does. */
+  query: backend.query ? (text, params) => backend.query(text, params) : null,
 };
 
 module.exports = db;

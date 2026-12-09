@@ -1,7 +1,7 @@
-# StoiVenture — Developer Handoff
+# BigBot Chem Arena — Developer Handoff
 
 > **Read this first.** It is the single entry point for a developer taking over
-> **StoiVenture**, a chemistry learning game built for **Suankularb Wittayalai
+> **BigBot Chem Arena**, a chemistry learning game built for **Suankularb Wittayalai
 > Nonthaburi School (โรงเรียนสวนกุหลาบวิทยาลัย นนทบุรี)**. Deeper references live
 > alongside this file in `docs/` — see [§14](#14-where-to-read-more).
 
@@ -40,19 +40,23 @@
 
 ---
 
-## 1. What StoiVenture is
+## 1. What BigBot Chem Arena is
 
-A colorful, cartoony, **bilingual (ไทย / English)** web game that teaches
-chemistry. Students climb an adventure map through three biomes, learn from
+A **bilingual (ไทย / English)** web game that teaches chemistry, dressed like a
+tactical shooter's menus (dark slate, one red accent, condensed capitals: see
+[`DESIGN.md`](../DESIGN.md)). Students work through an adventure map, learn from
 storyboards narrated by the mascot **Kru CJ**, take pre-tests and teacher-gated
 post-tests, submit work on a class feed, rate each other's work, and earn
 certificates and leaderboard points. Teachers get a separate console to build
-levels, control access, grade written answers, keep a gradebook, and manage
-students.
+levels, control access, grade written answers, run a **Live Quiz** on the
+projector, take **attendance**, keep a **gradebook that cuts grades
+automatically**, and manage students.
 
 Two audiences, one server:
-- **Student game** — playful, animated (`public/*.html` + `js/`).
-- **Teacher console** — clean dashboard UI (`public/teacher.html` + `js/teacher.js`).
+- **Student game** — game-menu pages (`public/*.html` + `js/`), including the Live
+  Quiz phone screen (`live.html`) and check-in (`checkin.html`).
+- **Teacher console** — dashboard UI (`public/teacher.html` + `js/teacher*.js`), and
+  the full-screen projector view for a Live Quiz (`live-host.html`).
 
 ---
 
@@ -120,8 +124,32 @@ Implemented features:
   Scores can be imported into the gradebook.
 - **Peer + teacher rating**: teacher-defined **rating criteria** per level;
   students rate each other's works 1–5 stars per criterion; teacher rates too.
-- **Gradebook**: spreadsheet-style grid (rows = students, columns = grade items)
-  with editable cells, totals, and import of pre/post-test scores.
+- **Gradebook with automatic grades**: spreadsheet-style grid (rows = students,
+  columns = grade items) with editable cells, import of pre/post-test, challenge,
+  Live Quiz and attendance scores, a Total, and a **Grade** column cut
+  automatically (`src/gradeScale.js`): the Thai 4 / 3.5 / … / 0 scale at
+  80 / 75 / … / 0% by default, teacher-editable cut-offs, optional per-column
+  **weights** (weighted columns only, once any has a weight), empty cells count
+  as 0, and **มส** below the attendance minimum (80% by default). A grade
+  distribution sits above the table; the whole book exports to CSV.
+- **Live Quiz** (`src/live.js`, `src/liveStore.js`, `src/routes/live.routes.js`):
+  teacher-built quiz sets (2–4 choices, per-question time limit, double points),
+  or questions brought in from a level's tests or a battle bank. The projector
+  (`live-host.html`) shows a lobby with a six-digit PIN and QR code, each
+  question with a timer and live answer count, the reveal with per-choice counts,
+  and a ranking with podium, streaks and rank changes. Phones (`live.html`) answer
+  on coloured, shaped tiles. Scoring is server-timed (500–1000 by speed, streak
+  bonus, ×2 on double). Saving keeps an answer matrix (`liveResults`) and can add
+  a gradebook column. Running games are kept outside the document store (memory,
+  or three Postgres tables) because every phone polls about once a second; the
+  `/api/live` router is mounted before the per-request database reload.
+- **Attendance** (`src/routes/attendance.routes.js`): one register per class day;
+  the teacher marks present / late / absent / leave by hand or opens a four-digit
+  check-in code (with QR) that students type in `checkin.html`; check-ins after
+  the late time are marked late. The class record shows each student's rate
+  ((present + late) / marked) and flags anyone below the minimum; the rate feeds
+  the gradebook's มส rule, and an attendance score column can be sent to the
+  gradebook.
 - **Daily Quests + coins**: a global `quests.html` page of teacher-assigned
   side questions that pay an in-game currency. Auto-marked only (mcq /
   choose-many / short answer / fill-in-the-table, each needing an answer key),
@@ -143,8 +171,10 @@ Implemented features:
 - **Teacher console**: lesson CRUD + storyboard builder, quiz
   builder (MCQ + written, per-question points), post-test open/close, per-level
   **access gate** (auto / locked / scheduled), assignment board view, writing
-  grading, gradebook, student management incl. **password reset**, and a
-  read-only "Play as student" preview.
+  grading, Live Quiz, attendance, gradebook, student management incl.
+  **password reset**, and a read-only "Play as student" preview. The sidebar is
+  grouped Teach / Class / Check, and the URL hash remembers the section
+  (`teacher.html#gradebook`).
 - **Access gate & progression**: a level unlocks only when the teacher's gate is
   open **and** the previous level is "done" (its post-test passed, if it has one).
 - **i18n**: full Thai/English switch on every page.
@@ -239,6 +269,9 @@ chemquest/
 │   ├── challenges.js         # challenge model: normalising, sanitising, auto-marking
 │   ├── quests.js             # daily-quest model on top of challenges.js (auto-mark only)
 │   ├── grading.js            # finalizeAttempt() — applies a graded attempt to progress (MCQ+written points)
+│   ├── gradeScale.js         # gradebook grade cut-offs + the มส attendance rule (settings "grading")
+│   ├── live.js               # Live Quiz rules: quiz validation, phases, scoring, the saved result
+│   ├── liveStore.js          # running Live Quiz games: memory, or live_* Postgres tables
 │   ├── seed.js               # teacher account + 6 sample lessons (first run only)
 │   └── routes/
 │       ├── auth.routes.js         # signup, login, me
@@ -249,6 +282,8 @@ chemquest/
 │       ├── challenges.routes.js   # challenges: student router + teacher router (CRUD, assign, mark)
 │       ├── quests.routes.js       # daily quests: student router + teacher router, coin payouts
 │       ├── work.routes.js         # storyboard answers + whiteboards (student) and Student Logs (teacher)
+│       ├── live.routes.js         # Live Quiz: fast /api/live (host + phones) and /api/teacher/live
+│       ├── attendance.routes.js   # registers + check-in codes (teacher) and check-in (student)
 │       └── leaderboard.routes.js  # ranked students
 └── public/                   # front-end (served statically; no build)
     ├── index.html            # welcome / login / signup
@@ -261,6 +296,9 @@ chemquest/
     ├── inventory.html        # certificate collection
     ├── leaderboard.html
     ├── settings.html         # name, avatar, password
+    ├── live.html             # Live Quiz on a student's phone
+    ├── live-host.html        # Live Quiz on the projector (teacher)
+    ├── checkin.html          # check in with the teacher's code + my attendance
     ├── teacher.html          # teacher console shell
     ├── css/                  # theme, map, lesson, teacher, feed, pages, character,
     │                         #   challenge, quests, battle, tutor, login, settings
@@ -488,7 +526,7 @@ Collections in `data/db.json`: **`users`, `lessons`, `posts`, `submissions`,
 ## 11. Git & collaboration workflow
 
 - **Remote:** <https://github.com/Xypyion/ChemQuest>, branch **`main`**.
-  (The project was renamed to StoiVenture; the GitHub repo is still ChemQuest.)
+  (The project was renamed to BigBot Chem Arena; the GitHub repo is still ChemQuest.)
   Commit identity `user.name = Xypyion`; auth via Git Credential Manager (browser
   popup on first push).
 - **Multiple contributors.** Always `git fetch` first and check for their
@@ -586,7 +624,8 @@ Other docs in this folder:
 
 > ⚠️ Some of the reference docs above were written before the newest features
 > (points-based post-test, written grading, one-attempt rule, rating criteria,
-> gradebook). This HANDOFF is the most up-to-date summary; when a reference doc
+> gradebook). `api-reference.md` and `data-model.md` do cover Live Quiz,
+> attendance and grading. This HANDOFF is the most up-to-date summary; when a reference doc
 > disagrees with the code, **trust the code** and update the doc.
 
 ---
@@ -594,8 +633,8 @@ Other docs in this folder:
 ## 15. Suggested next steps (optional)
 
 Not committed to, just ideas surfaced during development:
-- Reflect gradebook totals as `%` and allow weighting per column.
-- Export the gradebook to CSV.
+- Several classes (rooms) per teacher: registers, gradebook and Live Quiz
+  results are one class today.
 - Optional pre-test-before-post-test enforcement (currently the teacher controls
   timing via the post-test open gate).
 - A committed automated test suite (`npm test`).

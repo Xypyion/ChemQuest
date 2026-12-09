@@ -32,8 +32,8 @@
   width: 92px; height: 92px; flex: none;
   display: grid; place-items: center;
   font-size: 3rem; line-height: 1;
-  background: linear-gradient(160deg, #f3ecff, #e3f2ff);
-  border-radius: 26px;
+  background: linear-gradient(160deg, #121b24, #192632);
+  border-radius: 3px;
   box-shadow: inset 0 -4px 0 rgba(107, 63, 196, .12);
 }
 
@@ -47,10 +47,10 @@
 .set-progress { display: flex; align-items: center; gap: 11px; flex-wrap: wrap; }
 .set-progress-bar {
   flex: 1; min-width: 160px; height: 14px;
-  background: #ece8f7; border-radius: 999px; overflow: hidden;
+  background: #141e28; border-radius: 2px; overflow: hidden;
 }
 .set-progress-bar span {
-  display: block; height: 100%; border-radius: 999px;
+  display: block; height: 100%; border-radius: 2px;
   background: linear-gradient(90deg, var(--grass), var(--secondary));
   transition: width .5s ease;
 }
@@ -75,17 +75,17 @@
 .set-input {
   width: 100%; box-sizing: border-box;
   font-family: var(--font); font-size: 1rem; color: var(--ink);
-  padding: 12px 14px; border: 2px solid #e4dff4; border-radius: 14px;
-  background: #fbfaff; transition: border-color .15s, background .15s;
+  padding: 12px 14px; border: 2px solid #151f2a; border-radius: 3px;
+  background: #0f171f; transition: border-color .15s, background .15s;
 }
 .set-input:focus {
-  outline: none; border-color: var(--secondary); background: #fff;
-  box-shadow: 0 0 0 4px rgba(54, 185, 255, .18);
+  outline: none; border-color: var(--red); background: var(--surface);
+  box-shadow: 0 0 0 3px rgba(255, 70, 85, .2);
 }
 
 .set-actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
 
-.set-rule { border: none; border-top: 2px dashed #ece7f8; margin: 24px 0 20px; }
+.set-rule { border: none; border-top: 2px dashed #131d27; margin: 24px 0 20px; }
 
 /* ---------- avatar picker ---------- */
 
@@ -99,17 +99,17 @@
   aspect-ratio: 1; width: 100%;
   display: grid; place-items: center;
   font-size: 1.6rem; line-height: 1; cursor: pointer;
-  background: #f7f5fd; border: 2px solid transparent; border-radius: 16px;
+  background: #111921; border: 2px solid transparent; border-radius: 3px;
   transition: transform .12s, background .15s, border-color .15s;
 }
-.set-av:hover { background: #efeaff; transform: translateY(-2px); }
+.set-av:hover { background: #111a22; transform: translateY(-2px); }
 .set-av:focus-visible { outline: 3px solid var(--secondary); outline-offset: 2px; }
 
 /* The chosen one is stated three ways — fill, border and a lift — because
    colour alone would not survive a colour-blind reader or a washed-out
    projector, and this is the only control on the page with no text label. */
 .set-av.picked {
-  background: #e7dcff;
+  background: #131c26;
   border-color: var(--accent);
   transform: translateY(-3px);
   box-shadow: 0 5px 0 rgba(126, 69, 214, .3);
@@ -128,6 +128,6 @@
 @media (max-width: 560px) {
   .set-card { padding: 18px 16px 16px; }
   .set-hero { gap: 14px; }
-  .set-hero-face { width: 68px; height: 68px; font-size: 2.2rem; border-radius: 20px; }
+  .set-hero-face { width: 68px; height: 68px; font-size: 2.2rem; border-radius: 3px; }
   .set-hero-name { font-size: 1.25rem; }
 }

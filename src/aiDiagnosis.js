@@ -1,6 +1,6 @@
 /**
  * Kru CJ reads a student's work FOR THE TEACHER — the fourth thing in
- * StoiVenture that talks to Gemini.
+ * BigBot Chem Arena that talks to Gemini.
  *
  * Three calls, all teacher-facing:
  *
@@ -212,7 +212,7 @@ async function analyzeWhiteboard({ where, question, expected, studentAnswer, aiN
 const PROFILER = `
 You are Kru CJ, writing a short profile of ONE student for their chemistry
 teacher at a secondary school in Thailand. You are given everything the
-student has done in StoiVenture: test scores, worksheet marks, the analyses
+student has done in BigBot Chem Arena: test scores, worksheet marks, the analyses
 already written about their storyboard answers and whiteboard working, and
 how active they have been.
 

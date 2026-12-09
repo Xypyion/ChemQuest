@@ -1,6 +1,6 @@
-# StoiVenture — Documentation / เอกสารประกอบระบบ
+# BigBot Chem Arena — Documentation / เอกสารประกอบระบบ
 
-StoiVenture is a colorful, bilingual (ไทย / English) chemistry learning game built for
+BigBot Chem Arena is a colorful, bilingual (ไทย / English) chemistry learning game built for
 **Suankularb Wittayalai Nonthaburi School (โรงเรียนสวนกุหลาบวิทยาลัย นนทบุรี)**.
 Students climb an adventure map through three biomes, learn from storyboards narrated by
 the mascot **Kru CJ**, take pre-tests and teacher-gated post-tests, answer teacher-built
@@ -36,7 +36,7 @@ This folder contains the project's documentation.
 - **Default teacher account:** `krucj@gmail.com` / `StoiVenture2026` (email is case-insensitive).
   It is in the source, so it is public — change it before a real class uses the
   site with `npm run teacher`, or set `TEACHER_EMAIL` / `TEACHER_PASSWORD` in `.env`.
-- **Source code:** <https://github.com/Xypyion/StoiVenture>
+- **Source code:** <https://github.com/Xypyion/BigBot Chem Arena>
 
 To run it:
 

@@ -733,7 +733,7 @@ teacherRouter.get('/log', (req, res) => {
  * GET /api/teacher/battles/duels — every duel, with the question and Kru CJ's
  * verdict on it.
  *
- * This one is not a nice-to-have. Duels are the only place in StoiVenture where
+ * This one is not a nice-to-have. Duels are the only place in BigBot Chem Arena where
  * something a student wrote is put in front of another student, and an AI
  * reviewer is a filter, not a guardian. The teacher must be able to read what
  * their class is actually sending each other, so the answer key and the review

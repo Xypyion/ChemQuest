@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BigBot Chem Arena — Live Quiz</title>
+  <link rel="icon" href="/assets/logo-mark.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Chakra+Petch:wght@400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/theme.css" />
+  <link rel="stylesheet" href="/css/live.css" />
+</head>
+<body class="lv lv-host">
+  <header class="lv-hud">
+    <span class="lv-tag"><i></i><span data-i18n="live.tag">Live</span></span>
+    <h1 class="lv-title" id="title">Live Quiz</h1>
+    <div class="lv-hud-stats" id="hudStats"></div>
+    <span data-snd-slot="lv-icon-btn"></span>
+  </header>
+
+  <main class="lv-stage" id="stage">
+    <p class="lv-msg" data-i18n="common.loading">Loading…</p>
+  </main>
+
+  <div class="lv-ready" id="ready" hidden></div>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/icons.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/sound.js"></script>
+  <script src="/js/vendor/qrcode.js"></script>
+  <script src="/js/live-common.js"></script>
+  <script src="/js/live-host.js"></script>
+</body>
+</html>

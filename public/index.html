@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StoiVenture — Chemistry Learning Adventure</title>
+  <title>BigBot Chem Arena — Chemistry Learning Adventure</title>
   <link rel="icon" href="/assets/logo-mark.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Mitr:wght@400;500;600&family=Chakra+Petch:wght@500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Mitr:wght@400;500;600&family=Chakra+Petch:wght@400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/theme.css" />
   <link rel="stylesheet" href="/css/login.css" />
   <link rel="stylesheet" href="/css/arena.css" />
@@ -17,13 +17,21 @@
   <header class="login-header">
     <div class="login-brand">
       <span class="logo-mark" data-brand-mark="38" aria-hidden="true"></span>
-      <span class="logo-text wordmark">Stoi<b>Venture</b></span>
+      <span class="logo-text wordmark">BigBot<b>Chem Arena</b></span>
     </div>
     <div class="login-lang" id="langHost"></div>
   </header>
 
-  <!-- Login stage: waving mascot + entry card -->
+  <!-- Login stage: the title lockup, the waving mascot, the entry card -->
   <main class="login-stage">
+    <section class="login-hero" aria-labelledby="heroTitle">
+      <div class="login-hero-text">
+        <div class="login-kicker" data-i18n="welcome.kicker">Chemistry arena</div>
+        <h2 class="login-title" id="heroTitle">BigBot <span>Chem Arena</span></h2>
+        <p class="login-tagline" data-i18n="welcome.tagline">Hand in work, check in, play live quizzes and battles — your scores are collected and your grade is worked out for you.</p>
+        <ul class="login-feats" id="loginFeats"></ul>
+      </div>
+    </section>
     <img class="login-mascot" src="/assets/mascot/wave.png" width="352" height="440"
          alt="" aria-hidden="true" />
 

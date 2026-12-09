@@ -158,6 +158,20 @@ saving independently:
 - There is **no shop yet** — the balance is the reward. Teachers can adjust a
   balance by hand if they need to.
 
+### 📡 Live Quiz (on a phone)
+- Join the teacher's game with the six-digit PIN on the projector, or by scanning its QR code
+  (signed-out phones sign in first and come straight back).
+- Answer on four coloured tiles that also carry a shape (triangle, diamond, circle, square), so
+  colour is never the only cue. The first tap counts.
+- After each reveal: right or wrong, points won, streak, and rank (with how it moved).
+  The final screen shows your place; the top three get confetti.
+
+### ✅ Check in
+- Type the four-digit code the teacher shows (or scan the QR code). After the teacher's late
+  time it counts as late. The lobby flags the menu item while a check-in is open.
+- "My attendance": the rate against the minimum, counts of present / late / absent / leave,
+  and every register.
+
 ## Teacher console
 
 ### Level page
@@ -286,6 +300,35 @@ A menu of its own. Everything each student has done, in one place:
 
 ### Reorder levels
 - Move any level earlier/later on the map.
+
+### 📡 Live Quiz
+- Quiz sets: 2–4 choices per question, a time limit (5–120 s), double points, an optional
+  picture by URL. "Bring in questions" copies the multiple-choice questions of a level's
+  pre-test or post-test, or of a battle bank.
+- The projector screen: lobby (PIN, QR, players joining; lock the room, remove a name),
+  question (timer, answered count), reveal (per-choice counts, accuracy), ranking (podium,
+  streaks, rank changes, per-player right/wrong).
+- Scoring, timed by the server: 500–1000 for a right answer by speed, +50 per answer in a
+  streak (up to +250), ×2 on a double-points question.
+- Save: the result keeps the answer matrix (every student × every question, with the key row
+  and % right per question), exportable to CSV, and can add a gradebook column (correct answers).
+
+### ✅ Attendance
+- One register per class day (with a note to tell two lessons apart). Mark present / late /
+  absent / leave by hand, or "mark the rest".
+- Check-in by code: a four-digit code and QR code to show on the board; check-ins after the
+  late time are marked late, and never overwrite the teacher's own mark.
+- Class record: each student's rate ((present + late) / marked), with a มส badge below the
+  minimum. "Send to gradebook" adds an attendance score column (late counts half).
+
+### 📊 Gradebook and automatic grades
+- Columns from tests, challenges, Live Quizzes, attendance, or typed in by hand.
+- Total and Grade update as you type. The default scale is the Thai 4 / 3.5 / 3 / 2.5 / 2 /
+  1.5 / 1 / 0 at 80 / 75 / 70 / 65 / 60 / 55 / 50 / 0%; every cut-off can be changed.
+- Optional weights per column (e.g. midterm 30%, final 40%): once any column has a weight,
+  only weighted columns count. Empty cells count as 0 in the grade and are flagged.
+- มส: below the attendance minimum (80% by default) the grade is มส whatever the score.
+- A grade distribution above the table, the class average, and CSV export.
 
 ## Scoring summary
 

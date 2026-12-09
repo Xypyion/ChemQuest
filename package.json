@@ -1,7 +1,7 @@
 {
-  "name": "stoiventure",
+  "name": "bigbot-chem-arena",
   "version": "1.0.0",
-  "description": "StoiVenture - a colorful chemistry learning adventure game for Suankularb Wittayalai Nonthaburi School",
+  "description": "BigBot Chem Arena - a chemistry learning game for Suankularb Wittayalai Nonthaburi School: levels, live quizzes, check-in, battles and automatic grades",
   "main": "server.js",
   "type": "commonjs",
   "scripts": {

@@ -1,0 +1,48 @@
+/* Check in (checkin.html): the code box, the answer, and the student's own record. */
+.ci-wrap { max-width: 760px; }
+.ci-panel { display: flex; flex-direction: column; gap: 12px; padding: 22px; }
+.ci-form { display: flex; gap: 12px; flex-wrap: wrap; align-items: stretch; }
+.ci-code {
+  flex: 1 1 220px; min-width: 0; box-sizing: border-box; text-align: center; padding: 10px 14px;
+  font-family: var(--font-display); font-size: 3.4rem; letter-spacing: .4em; line-height: 1;
+  background: var(--bg-deep); color: var(--ink); border: 1px solid var(--line-2); border-bottom: 3px solid var(--red); border-radius: 2px;
+}
+.ci-code:focus { outline: 2px solid var(--red); outline-offset: 2px; }
+.ci-form .btn.btn { width: auto; flex: 0 0 auto; min-width: 160px; background: var(--red-fill); color: #fff; }
+.ci-form .btn.btn:hover { background: var(--red); }
+.ci-msg { margin: 0; min-height: 1.5em; font-weight: 700; }
+.ci-msg.ok { color: var(--teal); }
+.ci-msg.late { color: var(--gold); }
+.ci-msg.bad { color: var(--red); }
+.ci-done { display: flex; align-items: center; gap: 14px; padding: 6px 0; }
+.ci-done .ci-big { font-family: var(--font-display); font-size: 3rem; line-height: 1; }
+.ci-done.present .ci-big { color: var(--teal); }
+.ci-done.late .ci-big { color: var(--gold); }
+
+.ci-record { margin-top: 16px; padding: 20px 22px; }
+.ci-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 6px 0 14px; }
+.ci-stats div { background: var(--surface-2); padding: 10px 8px; text-align: center; border-radius: 2px; }
+.ci-stats b { display: block; font-family: var(--font-display); font-size: 2rem; line-height: 1; font-weight: 400; }
+.ci-stats small { color: var(--ink-soft); font-weight: 700; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; }
+.ci-stats .present b { color: var(--teal); }
+.ci-stats .late b { color: var(--gold); }
+.ci-stats .absent b { color: var(--red); }
+.ci-stats .leave b { color: #7fb0ff; }
+.ci-rate { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.ci-rate b { font-family: var(--font-display); font-size: 2.6rem; font-weight: 400; line-height: 1; }
+.ci-rate.low b { color: var(--red); }
+.ci-bar { height: 8px; background: var(--surface-3); position: relative; margin: 8px 0 4px; }
+.ci-bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--teal); }
+.ci-rate.low + .ci-bar i { background: var(--red); }
+.ci-bar s { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
+.ci-list { list-style: none; margin: 14px 0 0; padding: 0; }
+.ci-list li { display: flex; justify-content: space-between; gap: 10px; padding: 9px 2px; border-top: 1px solid var(--line); }
+.ci-tag { font-weight: 700; font-size: .85rem; padding: 2px 8px; border-radius: 2px; background: var(--surface-2); color: var(--ink-soft); }
+.ci-tag.present { color: var(--teal); }
+.ci-tag.late { color: var(--gold); }
+.ci-tag.absent { color: var(--red); }
+.ci-tag.leave { color: #7fb0ff; }
+@media (max-width: 560px) {
+  .ci-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ci-form .btn.btn { width: 100%; }
+}

@@ -1,11 +1,15 @@
-# 🧪 StoiVenture — A Chemistry Learning Adventure
+# 🧪 BigBot Chem Arena — A Chemistry Learning Adventure
 
-A colorful, cartoony web game that teaches chemistry through an adventure map.
-Students climb from the grassy **plains** → rocky **mountains** → snowy **summit**,
-guided by **Kru CJ**, a friendly mascot who tells a story, shows a video, and
-quizzes them at every level. Pass a level to earn a **certificate** and climb the
-**leaderboard**. Teachers get a completely separate console to build levels and
-manage students.
+A chemistry game for the classroom, dressed like a tactical shooter's menus:
+dark slate, one red accent, condensed capitals. Students work through an adventure
+map of levels, guided by **Kru CJ**, a friendly mascot who tells a story, shows a
+video, and quizzes them at every level. Pass a level to earn a **badge** and climb
+the **leaderboard**.
+
+**Hand in work, check in, play live quizzes and battles, collect scores, and let
+the grades work themselves out.** Teachers get a separate console to build levels,
+run a **Live Quiz** on the projector, take **attendance**, and keep a **gradebook**
+that cuts grades automatically (Thai 4–0 scale by default, with มส for low attendance).
 
 Built for **Suankularb Wittayalai Nonthaburi School**.
 
@@ -57,6 +61,11 @@ Built for **Suankularb Wittayalai Nonthaburi School**.
   finished — and log out. Your difficulty is shown here too, but only your
   teacher can change it.
 - 🏆 **Leaderboard** — see who has the highest (and lowest) points, with a podium for the top 3.
+- 📡 **Live Quiz** — join the teacher's game on your phone with a 6-digit PIN (or scan the
+  QR code), answer on coloured, shaped tiles, and see your points, streak and rank after
+  every question.
+- ✅ **Check in** — type the 4-digit code the teacher shows (or scan its QR code) to mark
+  yourself present. Your own attendance record shows your rate against the minimum.
 
 ### For Teachers (separate console UI)
 - 📚 **Build levels** — title, icon, terrain zone (which biome it appears in), description.
@@ -91,6 +100,22 @@ Built for **Suankularb Wittayalai Nonthaburi School**.
 - 🔑 **Reset a student's password** — set a fresh password for any student from the Students tab.
 - 🔀 **Reorder levels** on the map.
 - 👩‍🎓 **Manage students** — rename, change difficulty, update ranking (points), or delete accounts.
+- 📡 **Live Quiz** — build a quiz set (2–4 choices, a time limit and optional double points
+  per question), or bring questions in from a level's pre-test, post-test or a battle bank.
+  Host it on the projector: a lobby with the PIN and QR code, a timer, answer counts after
+  each question, and a ranking with podium, streaks and rank changes. At the end, save the
+  result: the answer matrix (every student × every question, with the key) and a gradebook
+  column, both exportable to CSV.
+- ✅ **Attendance** — open a register for a class day, show a check-in code and QR code on
+  the board (students who check in after the late time are marked late), or mark present /
+  late / absent / leave by hand. The class record shows each student's rate, flags anyone
+  below the minimum, and sends an attendance score to the gradebook.
+- 📊 **Gradebook with automatic grades** — a spreadsheet of score columns (test scores,
+  challenges, live quizzes, attendance, or your own). Totals and grades work themselves
+  out: the Thai 4 / 3.5 / … / 0 scale at 80 / 75 / … / 0% by default, your own cut-offs if
+  you prefer, optional **weights** per column (say midterm 30%, final 40%), and **มส** for
+  anyone below the attendance minimum. A grade distribution sits above the table, and the
+  whole book exports to CSV.
 
 ---
 
@@ -153,6 +178,8 @@ chemquest/
 │       ├── teacher.routes.js     # teacher: lesson CRUD, post-test gate, password reset
 │       ├── posts.routes.js       # assignment board: posts, files, comments, questions
 │       ├── challenges.routes.js  # challenges: student answering + teacher building/marking
+│       ├── live.routes.js        # Live Quiz: host + player endpoints (running games in src/liveStore.js)
+│       ├── attendance.routes.js  # check-in codes, registers, the class record
 │       └── leaderboard.routes.js
 └── public/                # front-end (no build step needed)
     ├── index.html         # welcome / login / signup
@@ -160,8 +187,11 @@ chemquest/
     ├── level.html         # level board hub (story / pre-test / assignments / challenges / post-test)
     ├── lesson.html        # storyboard + quiz player (story, pre & post modes)
     ├── challenge.html     # challenge player (all question types + simulations)
-    ├── inventory.html     # certificate collection
+    ├── inventory.html     # badge collection
     ├── leaderboard.html
+    ├── live.html          # Live Quiz on the student's phone
+    ├── live-host.html     # Live Quiz on the projector (teacher)
+    ├── checkin.html       # student check-in + own attendance record
     ├── teacher.html       # teacher console
     ├── css/               # theme, map, lesson, teacher, feed styles
     └── js/                # page logic, i18n (en/th), Kru CJ mascot (SVG), feed
@@ -170,8 +200,8 @@ chemquest/
 ## 🛠️ Tech
 - **Backend:** Node.js + Express, JSON file storage (no database server to install).
 - **Auth:** JWT (stored in the browser), passwords hashed with bcrypt.
-- **Frontend:** plain HTML/CSS/JavaScript — no build tools, fully cartoony, with an
-  original SVG mascot and CSS animations.
+- **Frontend:** plain HTML/CSS/JavaScript — no build tools. A dark tactical look
+  (see `DESIGN.md`), an original mascot, and CSS animations that respect reduced motion.
 
 ## 📝 Notes
 - **Data** lives in `data/db.json`. Delete it to reset everything; the sample content

@@ -1,7 +1,7 @@
 /**
  * Teacher Console — 📋 Student Logs.
  *
- * Everything a student has done in StoiVenture, in one place: test scores,
+ * Everything a student has done in BigBot Chem Arena, in one place: test scores,
  * challenges, quests, battles, what they asked Kru CJ, their answers to the
  * storyboard questions and the whiteboards they sent — with Kru CJ's reading
  * of each, and an overall profile on request.

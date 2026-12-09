@@ -3,8 +3,9 @@
 All state lives in `data/db.json` (or Postgres when `DATABASE_URL` is set).
 Collections: `users`, `lessons`, `posts`, `submissions`, `gradebook`,
 `challenges`, `challengeCategories`, `challengeSubmissions`, `quests`,
-`questSubmissions`, `storyAnswers`, `whiteboards`, `studentInsights` (and the
-battle, duel, Lab and tutor collections described below). Uploaded files live
+`questSubmissions`, `storyAnswers`, `whiteboards`, `studentInsights`,
+`liveQuizzes`, `liveResults`, `attendance`, `settings` (and the battle, duel,
+Lab and tutor collections described below). Uploaded files live
 in `data/uploads/` and are referenced by URL.
 
 ## Quest
@@ -478,6 +479,117 @@ weaknesses[], patterns[], engagement, recommendations[], lang, at }`.
 **Privacy:** `questions` are only ever sent to the teacher or to the question's own author —
 never to other students. They are only allowed on a teacher assignment post.
 
+## Gradebook column
+
+The `gradebook` collection is the list of columns; each student's scores live
+on their user document as `grades: { columnId: number }`.
+
+```jsonc
+{
+  "id": "uuid",
+  "name": "Midterm",
+  "max": 100,
+  "order": 0,
+  "weight": 30,                  // optional: share of the grade in percent; absent = raw points
+  "source": "attendance"         // optional, set by the server only: "pre:<lessonId>",
+                                 // "post:<lessonId>", "challenge:<id>", "live:<resultId>",
+                                 // "attendance" — importing again updates this column
+}
+```
+
+## Grading settings
+
+The document `id: "grading"` in `settings` (defaults in `src/gradeScale.js`):
+
+```jsonc
+{
+  "id": "grading",
+  "scale": [                     // highest first; the last row always starts at 0
+    { "grade": "4", "min": 80 }, { "grade": "3.5", "min": 75 }, { "grade": "3", "min": 70 },
+    { "grade": "2.5", "min": 65 }, { "grade": "2", "min": 60 }, { "grade": "1.5", "min": 55 },
+    { "grade": "1", "min": 50 }, { "grade": "0", "min": 0 }
+  ],
+  "attendanceRule": true,        // below minAttendance → "มส" (not eligible for the final exam)
+  "minAttendance": 80            // percent of marked sessions attended (present + late)
+}
+```
+
+## Attendance register
+
+One document per class day in `attendance`:
+
+```jsonc
+{
+  "id": "uuid",
+  "date": "2026-12-09",          // the teacher's choice, so a register can be back-dated
+  "note": "Period 3",            // tells two lessons on one day apart
+  "createdAt": "iso",
+  "check": {                     // null until a check-in is opened
+    "open": true,
+    "code": "4821",              // four digits, unique among open check-ins
+    "openedAt": "iso",
+    "lateAfterMin": 10,          // a check-in after this is "late"
+    "closedAt": null
+  },
+  "marks": {
+    "<userId>": { "status": "present", "at": "iso", "by": "self" }   // or the teacher's id
+  }
+}
+```
+
+`status` is `present` · `late` · `absent` · `leave`. Rate = (present + late) /
+marked sessions. The gradebook's attendance column scores
+`max × (present + ½ late) / marked`.
+
+## Live quiz set
+
+`liveQuizzes`:
+
+```jsonc
+{
+  "id": "uuid",
+  "title": "Atoms warm-up",
+  "questions": [{
+    "id": "uuid",
+    "question": "Which particle has a negative charge?",
+    "image": "",                 // a URL only (it is sent to every phone)
+    "choices": ["Proton", "Neutron", "Electron", "Nucleus"],   // 2–4
+    "correctIndex": 2,
+    "timeLimit": 20,             // one of 5, 10, 15, 20, 30, 45, 60, 90, 120 seconds
+    "double": false              // double points
+  }],
+  "createdAt": "iso", "updatedAt": "iso"
+}
+```
+
+## Live quiz result
+
+`liveResults`, written when the teacher saves a game (`src/live.js` buildResult):
+
+```jsonc
+{
+  "id": "uuid",                  // the game's id
+  "code": "482913", "quizId": "uuid", "title": "Atoms warm-up", "hostId": "uuid",
+  "startedAt": "iso", "endedAt": "iso",
+  "questionCount": 5,
+  "questions": [{ "question": "…", "choices": [], "correctIndex": 2, "timeLimit": 20, "double": false }],
+  "totals": { "correct": 92, "wrong": 21 },
+  "perQuestion": [{ "correct": 18, "wrong": 5, "none": 2 }],
+  "players": [{
+    "userId": "uuid", "name": "Ploy Srisuk", "avatar": "s3",
+    "score": 6574, "correct": 5, "wrong": 0, "answered": 5, "rank": 1, "best": 5,   // best = longest streak
+    "answers": [{ "choice": 2, "ms": 3120, "correct": true }, null]                  // null = no answer
+  }],
+  "gradebookColumnId": "uuid"    // set once sent to the gradebook
+}
+```
+
+A game **in progress** is not in the document store: it lives in
+`src/liveStore.js`, in memory for a single Node process, or in three Postgres
+tables when `DATABASE_URL` is set (`live_games`, `live_players`,
+`live_answers`; created on first use). Games untouched for 12 hours are
+dropped.
+
 ## Relationships
 
 ```
@@ -488,6 +600,9 @@ Post  *───1 User (author)                      (denormalised author snapsh
 Lesson 1───* Challenge (by lessonId)           (the level's challenges tab)
 Challenge *───1 ChallengeCategory              (teacher-defined grouping)
 Challenge 1───* ChallengeSubmission *───1 User (one per student, unless retaken)
+LiveQuiz 1───* LiveResult *───* User           (players, by userId)
+LiveResult 0..1───1 Gradebook column           (source "live:<resultId>")
+Attendance register *───* User (marks)         (one mark per student per day)
 ```
 
 ## Reset / seed

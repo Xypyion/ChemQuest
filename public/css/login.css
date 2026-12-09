@@ -1,31 +1,28 @@
 /* =========================================================================
-   StoiVenture — Login ("Laboratory Entry") page
-   Scoped styles for index.html only (body.login-page). Neutral "lab" look
-   from the design handoff: warm off-white canvas tiled with lab-pattern.svg,
-   the waving mascot beside a clean entry card, green 3D "START ADVENTURE" CTA.
-   Colors use the shared theme tokens where possible; a few login-only tones
-   live here so the rest of the site is untouched.
+   BigBot Chem Arena — the entry screen (index.html only, body.login-page)
+   A match-lobby title screen: the name and what the arena does on the left,
+   Kru CJ, and the sign-in panel with the one red action on the right.
+   arena.css (loaded after this) adds the cut-corner CTA and HUD type.
    ========================================================================= */
 
 :root {
-  --lab-bg: #fcf9f3;          /* the wallpaper's own cream, so any letterboxing blends */
-  --lab-surface: #ffffff;     /* card surface */
-  --lab-surface-2: #faf9f6;   /* input fill */
-  --lab-ink: #3c3c3c;         /* primary text */
-  --lab-muted: #8a8a83;       /* secondary / mono captions */
-  --lab-border: #e4e4e0;      /* card & divider borders */
-  --lab-border-soft: #ececE8;
-  --lab-input-border: #e2e2df;
-  --lab-cta: #58cc02;         /* login CTA green (per the picture) */
-  --lab-cta-dark: #46a302;    /* CTA 3D shadow */
-  --lab-cta-tint: #f2fbe9;
+  --lab-bg: var(--bg);
+  --lab-surface: rgba(18, 28, 38, .94);   /* the entry panel, over the doodles */
+  --lab-surface-2: var(--surface-2);      /* input fill */
+  --lab-ink: var(--ink);
+  --lab-muted: var(--ink-soft);
+  --lab-border: var(--line);
+  --lab-border-soft: var(--line);
+  --lab-input-border: var(--line-2);
+  --lab-cta: var(--red-fill);
+  --lab-cta-dark: var(--red-deep);
+  --lab-cta-tint: rgba(255, 70, 85, .12);
 }
 
-/* ---- page canvas: the hand-drawn wallpaper ----
-   The artwork frames a deliberately EMPTY centre, and the mascot and card sit
-   in that gap — so this is `cover` and centred, never tiled. The page colour
-   is the wallpaper's own cream, so on an aspect ratio the image cannot fill,
-   the join is invisible.
+/* ---- page canvas ----
+   The hand-drawn chemistry wallpaper, turned into a night version of itself:
+   inverted and dimmed on a layer behind everything, so the doodles read as a
+   faint pattern on the dark ground. The red slash is the arena's.
 
    Shipped as WebP: 1.47 MB of PNG became 27 KB, which matters on a school
    network for the first page every student loads. */
@@ -34,16 +31,25 @@ body.login-page {
   min-height: 100vh;
   color: var(--lab-ink);
   font-family: var(--font);
-  background: var(--lab-bg) url('/assets/login-wallpaper.webp') center / cover no-repeat fixed;
+  background:
+    radial-gradient(900px 600px at 78% 40%, rgba(255, 70, 85, .14), transparent 65%),
+    linear-gradient(118deg, transparent 0 58%, rgba(255, 70, 85, .07) 58% 63%, transparent 63%),
+    var(--bg);
   display: flex;
   flex-direction: column;
+  position: relative;
 }
+body.login-page::before {
+  content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: url('/assets/login-wallpaper.webp') center / cover no-repeat;
+  filter: invert(1) hue-rotate(180deg) saturate(.5);
+  opacity: .11;
+}
+body.login-page > * { position: relative; z-index: 1; }
 
-/* On a phone the card fills the screen, so `cover` would blow the drawings up
-   to several times their size and slide them behind the card for no gain.
-   Below the breakpoint the cream carries the page on its own. */
+/* On a phone the card fills the screen; the doodles would only sit behind it. */
 @media (max-width: 760px) {
-  body.login-page { background-image: none; }
+  body.login-page::before { display: none; }
 }
 
 /* ---- top header: logo + language toggle ---- */
@@ -53,7 +59,7 @@ body.login-page {
   justify-content: space-between;
   gap: 12px;
   padding: 16px 26px;
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(10, 17, 24, .72);
   backdrop-filter: blur(6px);
   border-bottom: 1px solid var(--lab-border);
 }
@@ -63,7 +69,7 @@ body.login-page {
 .login-brand .logo-mark { display: inline-flex; flex: 0 0 auto; }
 .login-brand .logo-text { font-size: 1.35rem; letter-spacing: .2px; }
 /* Match the header toggle to the neutral chrome (overrides the floating look). */
-.login-header .lang-switch { background: #f0efeb; box-shadow: none; }
+.login-header .lang-switch { background: var(--surface); box-shadow: none; }
 
 /* ---- centered login stage: mascot + entry card ---- */
 .login-stage {
@@ -71,18 +77,44 @@ body.login-page {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 34px;
+  gap: 48px;
   padding: 40px 30px 56px;
   width: 100%;
-  max-width: 940px;
+  max-width: 1180px;
   margin: 0 auto;
 }
+
+/* ---- the title lockup: what this place is, before the form ---- */
+.login-hero { flex: 1 1 0; min-width: 0; display: flex; gap: 22px; align-items: flex-end; }
+.login-hero-text { min-width: 0; padding-bottom: 18px; }
+.login-kicker {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--font-hud); font-weight: 700; font-size: .78rem;
+  letter-spacing: .18em; text-transform: uppercase; color: var(--red);
+}
+.login-kicker::before { content: ''; width: 26px; height: 2px; background: var(--red); }
+:lang(th) .login-kicker { letter-spacing: 0; }
+.login-title {
+  margin: 8px 0 10px; font-family: var(--font-display); font-weight: 400;
+  font-size: clamp(3.4rem, 7vw, 6.2rem); line-height: .86; letter-spacing: .02em;
+  text-transform: uppercase; color: var(--ink);
+}
+.login-title span { display: block; color: var(--red); }
+.login-tagline { margin: 0 0 18px; max-width: 420px; color: var(--ink-soft); font-size: 1rem; line-height: 1.55; }
+.login-feats { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; list-style: none; max-width: 480px; }
+.login-feats li {
+  display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px 6px 9px;
+  background: rgba(236, 232, 225, .06); border: 1px solid var(--line);
+  font-family: var(--font-hud); font-weight: 600; font-size: .82rem; color: var(--ink);
+}
+.login-feats li .ic { color: var(--red); }
+@media (max-width: 1060px) { .login-hero { display: none; } }
 .login-mascot {
   flex: 0 0 240px;
   width: 240px;
   height: auto;
   display: block;
-  filter: drop-shadow(0 14px 18px rgba(60, 55, 45, 0.18));
+  filter: drop-shadow(0 18px 24px rgba(0, 0, 0, .55));
   animation: login-bob 3.6s ease-in-out infinite;
 }
 @keyframes login-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
@@ -94,9 +126,10 @@ body.login-page {
   max-width: 440px;
   background: var(--lab-surface);
   border: 1.5px solid var(--lab-border-soft);
-  border-radius: 20px;
+  border-radius: 3px;
   padding: 30px 30px 26px;
-  box-shadow: 0 14px 34px rgba(60, 55, 45, 0.09);
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .8), inset 0 3px 0 var(--red);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
 }
 /* The heading is a sentence now, not two words, so it needs a size that lets
    it sit on two or three lines without dominating the card, and balanced
@@ -129,18 +162,18 @@ html[lang="th"] .login-card h1 { line-height: 1.45; }
   height: 48px;
   padding: 0 15px;
   border: 1.5px solid var(--lab-input-border);
-  border-radius: 12px;
+  border-radius: 3px;
   background: var(--lab-surface-2);
   color: var(--lab-ink);
   font-family: var(--font);
   font-size: .98rem;
   transition: border-color .15s, box-shadow .15s;
 }
-.login-card input::placeholder { color: #b0afab; }
+.login-card input::placeholder { color: rgba(236, 232, 225, .38); }
 .login-card input:focus {
   outline: none;
   border-color: var(--lab-cta);
-  box-shadow: 0 0 0 4px rgba(88, 204, 2, 0.15);
+  box-shadow: 0 0 0 4px rgba(255, 70, 85, .18);
 }
 .login-field { margin-bottom: 13px; }
 
@@ -149,7 +182,7 @@ html[lang="th"] .login-card h1 { line-height: 1.45; }
   width: 100%;
   margin-top: 8px;
   border: none;
-  border-radius: 14px;
+  border-radius: 3px;
   padding: 15px;
   background: var(--lab-cta);
   color: #fff;
@@ -175,7 +208,7 @@ html[lang="th"] .login-card h1 { line-height: 1.45; }
   display: inline-block;
   font-size: .86rem;
   font-weight: 700;
-  color: var(--lab-cta);
+  color: var(--ink);
   text-decoration: none;
   cursor: pointer;
 }
@@ -206,7 +239,7 @@ html[lang="th"] .login-card h1 { line-height: 1.45; }
 }
 .login-card .diff {
   border: 2px solid var(--lab-border);
-  border-radius: 14px;
+  border-radius: 3px;
   padding: 12px 6px;
   text-align: center;
   cursor: pointer;
@@ -220,7 +253,7 @@ html[lang="th"] .login-card h1 { line-height: 1.45; }
 .login-card .diff.sel {
   border-color: var(--lab-cta);
   background: var(--lab-cta-tint);
-  box-shadow: 0 4px 0 rgba(88, 204, 2, 0.22);
+  box-shadow: none;
 }
 
 .shake { animation: shake .4s ease; }
@@ -228,7 +261,7 @@ html[lang="th"] .login-card h1 { line-height: 1.45; }
 /* ---- responsive: stack mascot above the card ---- */
 @media (max-width: 780px) {
   .login-stage { flex-direction: column; gap: 18px; padding-top: 26px; }
-  .login-mascot { flex-basis: auto; width: 168px; }
+  .login-mascot { flex-basis: auto; width: 150px; }
   .login-card { max-width: 440px; width: 100%; }
 }
 @media (max-width: 480px) {

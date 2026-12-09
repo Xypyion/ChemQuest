@@ -5,17 +5,17 @@
    ========================================================================= */
 
 /* Coin pill in the topbar, sitting next to the existing points pill. */
-.pill.coins { background: #fff1d9; color: #b8791b; }
+.pill.coins { background: #3e2e12; color: #eac692; }
 
 /* ---------------------------------- wallet ---------------------------------- */
 .q-wallet {
   display: flex; align-items: center; gap: 18px;
-  background: linear-gradient(135deg, #fff8e6, #ffeec9);
-  border: 3px solid #ffdf9b; border-radius: var(--radius);
+  background: linear-gradient(135deg, #3a2f11, #423313);
+  border: 3px solid #4f3d17; border-radius: var(--radius);
   padding: 18px 22px; margin-bottom: 22px; box-shadow: var(--shadow-soft);
 }
-.q-wallet-coin { line-height: 0; color: #b8791b; filter: drop-shadow(0 4px 0 rgba(0,0,0,.12)); }
-.q-wallet-label { font-size: .9rem; font-weight: 700; color: #b8791b; }
+.q-wallet-coin { line-height: 0; color: #eac692; filter: drop-shadow(0 4px 0 rgba(0,0,0,.12)); }
+.q-wallet-label { font-size: .9rem; font-weight: 700; color: #eac692; }
 .q-wallet-amount { font-size: 2.4rem; font-weight: 800; color: var(--ink); line-height: 1.1; }
 .q-wallet-sub { font-size: .82rem; color: var(--ink-soft); }
 
@@ -24,17 +24,17 @@
 
 .q-card {
   display: flex; align-items: center; gap: 16px;
-  background: var(--card); border: 3px solid #eceaf6; border-radius: var(--radius);
+  background: var(--card); border: 3px solid #141f29; border-radius: var(--radius);
   padding: 16px 18px; cursor: pointer;
   transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
 }
 .q-card:hover { transform: translateY(-3px); border-color: var(--secondary); box-shadow: var(--shadow-soft); }
 .q-card.locked { cursor: default; opacity: .62; }
-.q-card.locked:hover { transform: none; border-color: #eceaf6; box-shadow: none; }
+.q-card.locked:hover { transform: none; border-color: #141f29; box-shadow: none; }
 
 .q-card-icon {
   font-size: 2.2rem; width: 62px; height: 62px; flex: none;
-  display: grid; place-items: center; border-radius: 18px; background: #f4f2ff;
+  display: grid; place-items: center; border-radius: 3px; background: #10181f;
 }
 .q-card-icon.big { width: 74px; height: 74px; font-size: 2.6rem; }
 
@@ -49,16 +49,16 @@
 
 .q-card-side { flex: none; text-align: right; display: grid; gap: 7px; justify-items: end; }
 .q-reward-label {
-  display: inline-flex; align-items: center; gap: 6px; background: #fff6d6; color: #c89200;
-  font-weight: 800; font-size: 1rem; padding: 6px 13px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 6px; background: #3f3512; color: #f2d78e;
+  font-weight: 800; font-size: 1rem; padding: 6px 13px; border-radius: 2px;
 }
-.q-cta { font-size: .84rem; font-weight: 700; color: var(--secondary-dark); }
+.q-cta { font-size: .84rem; font-weight: 700; color: var(--link); }
 
-.q-badge { font-size: .74rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
-.q-badge.todo { background: #e8f4ff; color: #2b7fbe; }
-.q-badge.done { background: #e3f9e5; color: #2c9c3a; }
-.q-badge.closed { background: #f0eef7; color: var(--ink-soft); }
-.q-badge.soon { background: #fff3d9; color: #d9821a; }
+.q-badge { font-size: .74rem; font-weight: 800; padding: 3px 10px; border-radius: 2px; }
+.q-badge.todo { background: #182430; color: #8fbcff; }
+.q-badge.done { background: #123d16; color: #9de3a6; }
+.q-badge.closed { background: #141f29; color: var(--ink-soft); }
+.q-badge.soon { background: #3e3012; color: #f2b860; }
 
 /* ---------------------------------- empty ----------------------------------- */
 .q-empty {
@@ -79,7 +79,7 @@
 .q-play-head h2 { margin: 0 0 3px; color: var(--ink); }
 .q-play-head p { margin: 0; font-size: .92rem; }
 
-.q-timer { font-weight: 800; color: var(--secondary-dark); }
+.q-timer { font-weight: 800; color: var(--link); }
 .q-timer.low { color: var(--bad); }
 
 .q-submit-row {
@@ -98,17 +98,17 @@
 .q-result-top h3 { margin: 0 0 4px; color: var(--ink); }
 .q-result-top p { margin: 0 0 8px; }
 .q-result-coins {
-  display: inline-block; background: #fff6d6; color: #c89200;
-  font-weight: 800; padding: 7px 15px; border-radius: 999px;
+  display: inline-block; background: #3f3512; color: #f2d78e;
+  font-weight: 800; padding: 7px 15px; border-radius: 2px;
 }
 
 /* Score dial: the filled sweep is driven by the --pct custom property. */
 .q-ring {
   width: 118px; height: 118px; border-radius: 50%; flex: none;
   display: grid; place-items: center; position: relative;
-  background: conic-gradient(var(--good) calc(var(--pct) * 1%), #ececf5 0);
+  background: conic-gradient(var(--good) calc(var(--pct) * 1%), var(--surface) 0);
 }
-.q-ring::before { content: ''; position: absolute; inset: 11px; background: #fff; border-radius: 50%; }
+.q-ring::before { content: ''; position: absolute; inset: 11px; background: var(--surface); border-radius: 50%; }
 .q-ring-num { position: relative; z-index: 1; font-size: 1.5rem; font-weight: 800; color: var(--ink); }
 
 /* --------------------------------- history ---------------------------------- */
@@ -120,13 +120,13 @@
 .q-history-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .q-history-list li {
   display: flex; align-items: center; gap: 10px;
-  padding: 9px 12px; border-radius: 14px; background: #faf9ff;
+  padding: 9px 12px; border-radius: 3px; background: #0f171e;
 }
 .q-h-icon { font-size: 1.15rem; display: inline-grid; place-items: center; color: var(--ink-soft); }
 .q-h-icon .avatar-img { border-radius: 50%; }
 .q-h-title { font-weight: 600; color: var(--ink); flex: 1; min-width: 0; }
 .q-h-when { font-size: .78rem; color: var(--ink-soft); }
-.q-h-coins { font-weight: 800; color: #c89200; }
+.q-h-coins { font-weight: 800; color: #f2d78e; }
 
 /* ---------------------------------- mobile ---------------------------------- */
 @media (max-width: 640px) {

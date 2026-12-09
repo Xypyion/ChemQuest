@@ -4,12 +4,28 @@
 mountLangSwitch(document.getElementById('langHost'));
 document.title = t('welcome.title');
 
+/* What the arena does, under the title: the five things a class uses it for. */
+(function () {
+  const host = document.getElementById('loginFeats');
+  if (!host) return;
+  const feats = [['file', 'welcome.featWork'], ['check', 'welcome.featCheckin'], ['play', 'welcome.featLive'],
+    ['star', 'welcome.featScores'], ['table', 'welcome.featGrades']];
+  host.innerHTML = feats.map(([ic, key]) => `<li>${ICON[ic](15)}<span>${escapeHtml(t(key))}</span></li>`).join('');
+})();
+
+/* Where to go after signing in. A QR code for a live game or a check-in sends
+   a signed-out student here with ?next=/live.html?code=..., so they land back
+   in the game. Only a path on this site, and only for a student. */
+function nextPath(user) {
+  const next = new URLSearchParams(location.search).get('next') || '';
+  if (user.role !== 'student') return null;
+  return /^\/(live|checkin)\.html(\?[\w=&%-]*)?$/.test(next) ? next : null;
+}
+
 // If already logged in, skip straight to the right place.
 (function () {
   const u = API.user();
-  if (API.token() && u) {
-    location.href = u.role === 'teacher' ? '/teacher.html' : '/dashboard.html';
-  }
+  if (API.token() && u) goHome(u);
 })();
 
 /* ---------- switch between the login and sign-up cards ---------- */
@@ -36,7 +52,7 @@ document.getElementById('forgotLink').addEventListener('click', () => {
 
 // Redirect helper
 function goHome(user) {
-  location.href = user.role === 'teacher' ? '/teacher.html' : '/dashboard.html';
+  location.href = nextPath(user) || (user.role === 'teacher' ? '/teacher.html' : '/dashboard.html');
 }
 
 function shakeForm(id) {

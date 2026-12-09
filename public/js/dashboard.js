@@ -45,6 +45,19 @@ const BOT_PAD = 150;
 
 init();
 
+/* A check-in the teacher has open, that this student has not answered yet,
+   lights up "Check in" in the lobby menu. Nothing shows if it fails. */
+async function flagCheckin() {
+  try {
+    const r = await API.get('/api/attendance/me');
+    const item = document.getElementById('lmCheckin');
+    if (r.openNow && item && !item.querySelector('.lm-flag')) {
+      item.classList.add('is-open');
+      item.insertAdjacentHTML('beforeend', `<span class="lm-flag">${escapeHtml(t('lobby.checkinOpen'))}</span>`);
+    }
+  } catch { /* the menu works without it */ }
+}
+
 async function init() {
   try {
     const data = await API.get('/api/lessons');
@@ -63,6 +76,7 @@ async function init() {
     renderHero();
     renderLobby();
     showView();
+    flagCheckin();
   } catch (err) {
     // Say what failed and give the one action that fixes it, in the page, not only in a toast.
     const hero = document.getElementById('lobbyHero');

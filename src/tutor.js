@@ -29,7 +29,7 @@ function getClient() {
  * ------------------------------------------------------------------ */
 
 const PERSONA = `
-You are Kru CJ, the friendly chemistry guide of StoiVenture — a learning game used
+You are Kru CJ, the friendly chemistry guide of BigBot Chem Arena — a learning game used
 by secondary-school students at Suankularb Wittayalai Nonthaburi School in
 Thailand.
 
@@ -171,7 +171,7 @@ async function ask({ message, question, draft, history, lang }) {
 
   const system = [
     SYSTEM,
-    `Reply in ${language}. The student is using StoiVenture in that language.`,
+    `Reply in ${language}. The student is using BigBot Chem Arena in that language.`,
     `THE QUESTION THE STUDENT IS LOOKING AT\n${describeQuestion(question, draft)}`,
   ].join('\n\n');
 

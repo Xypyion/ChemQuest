@@ -18,14 +18,14 @@
 }
 .hub-bubble {
   position: relative; flex: 1; min-width: 0;
-  background: #fff; border-radius: 18px; padding: 12px 18px;
+  background: var(--surface); border-radius: 3px; padding: 12px 18px;
   font-weight: 600; color: var(--ink); line-height: 1.45;
   box-shadow: 0 5px 0 rgba(0,0,0,.10);
 }
 /* the tail, pointing back at him */
 .hub-bubble::before {
   content: ''; position: absolute; left: -9px; top: 50%;
-  width: 18px; height: 18px; background: #fff;
+  width: 18px; height: 18px; background: var(--surface);
   transform: translateY(-50%) rotate(45deg); border-radius: 4px;
 }
 
@@ -50,9 +50,9 @@
   content: '';
   position: absolute; left: 50%; top: -18px;
   width: 15px; height: 52px;
-  background: #f2ddb3;
+  background: #4c3a16;
   border-left: 3px solid #d9bb87; border-right: 3px solid #d9bb87;
-  border-radius: 8px;
+  border-radius: 3px;
   transform: translateX(-50%);
   z-index: 0;
 }
@@ -76,7 +76,7 @@
 /* the same top-left glint the course map's discs carry */
 .hub-disc::after {
   content: ''; position: absolute; inset: 0; border-radius: 50%;
-  background: linear-gradient(150deg, rgba(255,255,255,.42), rgba(255,255,255,0) 58%);
+  background: linear-gradient(150deg, rgba(236, 232, 225, 0.21), rgba(236, 232, 225, 0.04) 58%);
   pointer-events: none;
 }
 .hub-face {
@@ -86,7 +86,7 @@
 .hub-name {
   max-width: 100%;
   font-size: .84rem; font-weight: 800; line-height: 1.25; color: var(--ink);
-  background: #fff; border-radius: 10px; padding: 5px 12px;
+  background: var(--surface); border-radius: 3px; padding: 5px 12px;
   box-shadow: 0 4px 0 rgba(0,0,0,.12);
   text-align: center;
 }
@@ -103,15 +103,15 @@
 /* --- states: the same three the course map uses, for the same reasons --- */
 .hub-node.is-done { --face: var(--grass); --edge: var(--grass-dark); }
 .hub-node.is-open { --face: var(--sun);   --edge: #dfa900; }
-.hub-node.is-locked { --face: #cdc7dc; --edge: #a9a1c0; cursor: not-allowed; }
-.hub-node.is-locked .hub-face { color: #4b4468; }
-.hub-node.is-locked .hub-name { color: var(--ink-soft); background: #f3f0fa; }
+.hub-node.is-locked { --face: #c1cdd9; --edge: #9fa9b2; cursor: not-allowed; }
+.hub-node.is-locked .hub-face { color: #b6c1cc; }
+.hub-node.is-locked .hub-name { color: var(--ink-soft); background: #131c26; }
 .hub-node.is-locked:hover .hub-disc { transform: none; filter: none; }
 .hub-node.is-locked:active .hub-disc { transform: none; box-shadow: 0 7px 0 var(--edge); }
 /* nothing built here yet — present, but not a thing to press */
-.hub-node.is-empty { --face: #e6e1f0; --edge: #cbc4dc; cursor: default; }
+.hub-node.is-empty { --face: #e6e1f0; --edge: #bfcbd7; cursor: default; }
 .hub-node.is-empty .hub-face { color: #6b6488; }
-.hub-node.is-empty .hub-name { color: var(--ink-soft); background: #f5f3fa; }
+.hub-node.is-empty .hub-name { color: var(--ink-soft); background: #141d27; }
 .hub-node.is-empty:hover .hub-disc { transform: none; filter: none; }
 .hub-node.is-empty:active .hub-disc { transform: none; box-shadow: 0 7px 0 var(--edge); }
 
@@ -127,7 +127,7 @@
 .hub-count {
   position: absolute; top: -4px; right: -4px; z-index: 2;
   min-width: 26px; height: 26px; padding: 0 7px;
-  border-radius: 999px; background: var(--primary); color: #fff;
+  border-radius: 2px; background: var(--primary); color: #fff;
   font-size: .78rem; font-weight: 800; line-height: 26px; text-align: center;
   box-shadow: 0 3px 0 var(--primary-dark);
   font-variant-numeric: tabular-nums;
@@ -137,7 +137,7 @@
 .hub-tag {
   display: inline-flex; align-items: center; gap: 5px;
   font-size: .7rem; font-weight: 800; color: #5b3fa8;
-  background: #f0e9ff; border-radius: 999px; padding: 3px 10px;
+  background: #121b24; border-radius: 2px; padding: 3px 10px;
 }
 
 /* ---------- the assignment board, off to one side ---------- */
@@ -168,9 +168,9 @@
   content: '';
   position: absolute; left: 50%; top: 0;
   width: 15px; height: 56px;
-  background: #f2ddb3;
+  background: #4c3a16;
   border-left: 3px solid #d9bb87; border-right: 3px solid #d9bb87;
-  border-radius: 8px;
+  border-radius: 3px;
   transform: translateX(-50%);
   z-index: 0;
 }
@@ -185,12 +185,12 @@
   display: inline-flex; align-items: center; gap: 6px;
   margin-bottom: 10px;
   font-size: .7rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
-  border-radius: 999px; padding: 5px 14px;
-  background: #ffe8e4; color: #b3271c;
+  border-radius: 2px; padding: 5px 14px;
+  background: #3b1711; color: #e99a94;
 }
 .hub-node.is-final.is-locked .hub-eyebrow,
-.hub-node.is-final.is-empty .hub-eyebrow { background: #efeaf7; color: var(--ink-soft); }
-.hub-node.is-final.is-done .hub-eyebrow { background: #e6f9ec; color: #1d8f43; }
+.hub-node.is-final.is-empty .hub-eyebrow { background: #151f2a; color: var(--ink-soft); }
+.hub-node.is-final.is-done .hub-eyebrow { background: #123b1f; color: #a3eabb; }
 
 @media (max-width: 620px) {
   .hub-node { width: 148px; }

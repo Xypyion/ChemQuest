@@ -17,7 +17,7 @@
  *           Policy on top of the comparison, never a way around it.
  *   aiMark  opts the question in.
  *
- * This is the third thing in StoiVenture that talks to Gemini, and it is the
+ * This is the third thing in BigBot Chem Arena that talks to Gemini, and it is the
  * dangerous one. Read the rest of this before changing a prompt below.
  *
  * THE INVERSION
@@ -182,7 +182,7 @@ function teacherNote(note) {
 const CHECKER = `
 You are Kru CJ, and a student has asked you to look over the answer they are
 writing, BEFORE they hand it in. They are a secondary-school student in Thailand
-using StoiVenture.
+using BigBot Chem Arena.
 
 WHAT YOU MAY SAY, AND WHAT YOU MAY NOT
 You have been shown the answer their teacher expects. The student has NOT, and

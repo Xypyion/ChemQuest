@@ -9,7 +9,7 @@
   position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 85;
   display: inline-flex; align-items: center; gap: 10px;
   font: inherit; color: #fff; background: var(--brand-blue, #1355d4);
-  border: 0; border-radius: 999px; padding: 11px 18px 11px 14px; cursor: pointer;
+  border: 0; border-radius: 2px; padding: 11px 18px 11px 14px; cursor: pointer;
   box-shadow: 0 6px 0 var(--brand-blue-dark, #0f43a8), 0 12px 24px rgba(19, 85, 212, .28);
   transition: transform .06s, filter .15s;
 }
@@ -30,14 +30,14 @@ body.wb-locked { overflow: hidden; }
 
 .wb-overlay {
   position: fixed; inset: 0; z-index: 1000;
-  background: rgba(30, 24, 60, .55);
+  background: rgba(4, 9, 14, .62);
   display: flex; align-items: center; justify-content: center;
   padding: 16px;
 }
 .wb-panel {
   width: min(1180px, 100%); max-height: 100%;
   display: flex; flex-direction: column; gap: 10px;
-  background: var(--card, #fff); color: var(--ink, #3a3357);
+  background: var(--card, var(--surface)); color: var(--ink, #bcc8d3);
   border-radius: var(--radius, 22px); box-shadow: var(--shadow-soft);
   padding: 16px 18px; overflow: auto;
 }
@@ -50,7 +50,7 @@ body.wb-locked { overflow: hidden; }
 }
 .wb-x {
   flex: none; width: 36px; height: 36px; border-radius: 50%; border: 0; cursor: pointer;
-  background: #f0eef8; color: var(--ink); display: grid; place-items: center;
+  background: #141e28; color: var(--ink); display: grid; place-items: center;
 }
 
 .wb-tools { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
@@ -58,21 +58,21 @@ body.wb-locked { overflow: hidden; }
 .wb-tool {
   display: inline-flex; align-items: center; gap: 6px;
   font: inherit; font-size: .85rem; font-weight: 600; color: var(--ink);
-  background: #f4f2fb; border: 2px solid transparent; border-radius: 12px;
+  background: #121b24; border: 2px solid transparent; border-radius: 3px;
   padding: 6px 11px; cursor: pointer;
 }
-.wb-tool[aria-pressed="true"] { border-color: var(--brand-blue, #1355d4); background: #eef4ff; }
+.wb-tool[aria-pressed="true"] { border-color: var(--brand-blue, #1355d4); background: #141f29; }
 .wb-swatch {
   width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
-  background: var(--sw); border: 3px solid #fff; box-shadow: 0 0 0 2px #d9d5ea;
+  background: var(--sw); border: 3px solid var(--surface); box-shadow: 0 0 0 2px #182431;
 }
 .wb-swatch[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--ink); }
 .wb-size {
-  width: 34px; height: 34px; border-radius: 10px; cursor: pointer;
-  background: #f4f2fb; border: 2px solid transparent; display: grid; place-items: center;
+  width: 34px; height: 34px; border-radius: 3px; cursor: pointer;
+  background: #121b24; border: 2px solid transparent; display: grid; place-items: center;
 }
 .wb-size i { display: block; width: var(--d); height: var(--d); border-radius: 50%; background: var(--ink); }
-.wb-size[aria-pressed="true"] { border-color: var(--brand-blue, #1355d4); background: #eef4ff; }
+.wb-size[aria-pressed="true"] { border-color: var(--brand-blue, #1355d4); background: #141f29; }
 
 /* The canvas ELEMENT keeps the board's 1200:750 shape at every size. Letting
    CSS letterbox the drawing inside a differently-shaped box (object-fit) puts
@@ -82,8 +82,8 @@ body.wb-locked { overflow: hidden; }
 .wb-canvas-wrap { --wb-room: 250px; display: flex; justify-content: center; }
 .wb-canvas {
   display: block; width: min(100%, calc((100vh - var(--wb-room)) * 1.6)); height: auto; aspect-ratio: 1200 / 750;
-  border: 2px solid #e2def0; border-radius: 14px; box-sizing: border-box;
-  touch-action: none; cursor: crosshair; background: #fff;
+  border: 2px solid #16222d; border-radius: 3px; box-sizing: border-box;
+  touch-action: none; cursor: crosshair; background: var(--surface);
 }
 
 .wb-foot { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }

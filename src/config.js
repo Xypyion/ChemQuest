@@ -48,7 +48,7 @@ function apiKey() {
 
 /**
  * Whether the AI features can run. Every AI route checks this so the rest of
- * StoiVenture keeps working normally on a machine with no key configured.
+ * BigBot Chem Arena keeps working normally on a machine with no key configured.
  */
 function aiEnabled() {
   return aiFake() || apiKey().length > 0;

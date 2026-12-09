@@ -13,9 +13,13 @@
  *            waiting for the teacher to mark. Its post-test is built but closed.
  *   Around it: quests (open, closed, upcoming), battles and duels, the Lab,
  *            assignments with hand-ins and ratings, the gradebook, Student Logs.
+ *   This week: six days of registers (the last by check-in code, today), and a
+ *            Live Quiz played in class today, saved with its answer matrix and
+ *            sent to the gradebook, so a few grades show มส.
  *
  * Note: every timestamp is "now". Data made through the API cannot be
- * back-dated, so the demo cannot show a hand-in from last Tuesday.
+ * back-dated, so the demo cannot show a hand-in from last Tuesday. (A register
+ * can: its date is the teacher's to choose.)
  */
 const C = require('./demo-class');
 const { workingBoard, atomBoard } = require('./demo-draw');
@@ -40,6 +44,25 @@ const pickOne = (arr) => arr[Math.floor(R() * arr.length)];
 const between = ([lo, hi]) => lo + Math.floor(R() * (hi - lo + 1));
 const shuffled = (arr) => arr.map((x) => [R(), x]).sort((a, b) => a[0] - b[0]).map((p) => p[1]);
 const daysFromNow = (n) => new Date(Date.now() + n * 86400000).toISOString();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+/** The last n school days, oldest first, ending today (today counts even at a weekend). */
+function schoolDays(n) {
+  const out = [ymd(new Date())];
+  for (let back = 1; out.length < n; back++) {
+    const d = new Date(Date.now() - back * 86400000);
+    if (d.getDay() !== 0 && d.getDay() !== 6) out.unshift(ymd(d));
+  }
+  return out;
+}
+/** One day's mark for one student: scripted, or from how often their persona turns up. */
+function attendanceFate(s, A, day) {
+  const script = A.scripted && A.scripted[s.name];
+  if (script && script[day]) return script[day];
+  if (chance(A.present[s.persona] == null ? 0.9 : A.present[s.persona])) return 'present';
+  if (chance(A.lateShare)) return 'late';
+  return chance(A.leaveShare) ? 'leave' : 'absent';
+}
 const slug = (name, i) => (name.toLowerCase().replace(/[^a-z]+/g, '.').replace(/^\.|\.$/g, '') || 'student') + (i + 1);
 
 /* ------------------------------------------------------------------ *
@@ -270,6 +293,13 @@ async function fill(base, log = console.log) {
   for (const s of active) {
     await tc('POST', '/api/teacher/gradebook/score', { columnId: paper.id, studentId: s.id, score: Math.max(2, Math.round(10 * Math.min(1, s.p.skill + R() * 0.2))) });
   }
+  /* ---------------- attendance, and a Live Quiz in class today ---------------- */
+  say('Attendance: six days of registers, today by check-in code…');
+  const cameToday = await registers(tc, students);
+  await tc('POST', '/api/teacher/attendance/gradebook', { max: 10 });
+  say('Live Quiz: a game played on the projector today…');
+  await liveGame(tc, active.filter((s) => cameToday.has(s.id)));
+
   for (const name of ['Ploy Srisuk', 'Tonkla Saetang']) {
     const s = students.find((x) => x.name === name);
     await tc('POST', `/api/teacher/logs/student/${s.id}/summary`, { lang: 'en' });
@@ -421,6 +451,66 @@ async function fill(base, log = console.log) {
     for (const pq of C.PRIVATE_QUESTIONS.filter((x) => x.level === lv)) {
       await pickOne(pool).call('POST', `/api/posts/${a.id}/question`, { text: pq.text });
     }
+  }
+
+  /**
+   * Six school days of registers, oldest first. The last is today's, taken by
+   * a check-in code that the students type on their phones. Returns the ids of
+   * everyone in class today.
+   */
+  async function registers(tcall, all) {
+    const A = C.ATTENDANCE;
+    const dates = schoolDays(A.days);
+    const here = new Set();
+    for (const [n, date] of dates.entries()) {
+      const isToday = n === dates.length - 1;
+      const { session } = await tcall('POST', '/api/teacher/attendance/sessions', { date, note: n === 2 ? 'Lab' : '' });
+      const mark = (s, status) => tcall('POST', `/api/teacher/attendance/sessions/${session.id}/mark`, { studentId: s.id, status });
+      const fates = all.map((s) => [s, attendanceFate(s, A, n)]);
+      if (!isToday) {
+        for (const [s, status] of fates) await mark(s, status);
+        continue;
+      }
+      const opened = await tcall('POST', `/api/teacher/attendance/sessions/${session.id}/open`, { lateAfterMin: 10 });
+      const code = opened.session.check.code;
+      for (const [s, status] of fates) {
+        if (status !== 'present' && status !== 'late') continue;
+        here.add(s.id);
+        // A student who never uses the app is marked by the teacher, as are the late ones.
+        if (status === 'present' && s.persona !== 'ghost') await s.call('POST', '/api/attendance/checkin', { code });
+        else await mark(s, status);
+      }
+      await tcall('POST', `/api/teacher/attendance/sessions/${session.id}/close`);
+      for (const [s, status] of fates) if (status === 'leave') await mark(s, 'leave');
+      await tcall('POST', `/api/teacher/attendance/sessions/${session.id}/mark-all`, { status: 'absent', onlyUnmarked: true });
+    }
+    return here;
+  }
+
+  /** A Live Quiz on the projector: everyone in class joins, answers, and the result is saved. */
+  async function liveGame(tcall, players) {
+    if (!players.length) return;
+    const { quiz } = await tcall('POST', '/api/teacher/live/quizzes', C.LIVE_QUIZ);
+    const { code } = await tcall('POST', '/api/teacher/live/games', { quizId: quiz.id });
+    for (const s of players) await s.call('POST', '/api/live/join', { code });
+    await tcall('POST', `/api/live/host/${code}/start`);
+    for (let qi = 0; qi < quiz.questions.length; qi++) {
+      const q = quiz.questions[qi];
+      // Wait out the "get ready" count before the tiles open, as the phones do.
+      const view = await players[0].call('GET', `/api/live/play/${code}`);
+      await sleep(Math.max(0, view.qOpenAt - view.now) + 60);
+      for (const s of shuffled(players)) {
+        if (!chance(0.94)) continue; // the timer beat a few of them
+        const right = chance(Math.min(0.97, s.p.skill + 0.1));
+        const wrong = q.choices.map((_, i) => i).filter((i) => i !== q.correctIndex);
+        await s.call('POST', `/api/live/play/${code}/answer`, { q: qi, choice: right ? q.correctIndex : pickOne(wrong) });
+        await sleep(between([15, 90]));
+      }
+      await tcall('POST', `/api/live/host/${code}/reveal`);
+      await tcall('POST', `/api/live/host/${code}/ranking`);
+      await tcall('POST', `/api/live/host/${code}/next`);
+    }
+    await tcall('POST', `/api/teacher/live/games/${code}/save`, { gradebook: true });
   }
 
   /** A few raids between students who have coins. */

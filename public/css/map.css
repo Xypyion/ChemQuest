@@ -16,8 +16,8 @@
 .map-head h1 { font-size: clamp(1.6rem, 4vw, 2.1rem); letter-spacing: -.02em; }
 .progress-wrap { max-width: 520px; margin: 8px auto 18px; }
 .progress-bar {
-  height: 16px; background: #fff; border-radius: 999px; overflow: hidden;
-  border: 3px solid #fff; box-shadow: var(--shadow-soft);
+  height: 16px; background: var(--surface); border-radius: 2px; overflow: hidden;
+  border: 3px solid var(--surface); box-shadow: var(--shadow-soft);
 }
 /* scaleX, not width: animating width relayouts the bar on every frame. */
 .progress-bar > span {
@@ -33,15 +33,15 @@
   position: relative;
   width: min(980px, 100%);
   margin: 0 auto 44px;
-  border-radius: 30px;
+  border-radius: 3px;
   overflow: hidden;
-  border: 7px solid #fff;
+  border: 7px solid var(--surface);
   box-shadow: var(--shadow-soft);
   /* A quiet surface, not a picture. It used to be sky blue because a painted
      landscape sat on top of it; on its own that read as an empty swimming
      pool. This is the same off-white the rest of the game's cards sit on, so
      the discs are the only colour on the board. */
-  background: #fbfaff;
+  background: #0f171f;
 }
 /* One layer, holding the buttons. It may not scroll - a scroll container here
    clips the student figure, who stands deliberately taller than the level he
@@ -68,7 +68,7 @@
 /* a soft top-left glint, so the disc reads as an object rather than a swatch */
 .node-disc::after {
   content: ''; position: absolute; inset: 0; border-radius: 50%;
-  background: linear-gradient(150deg, rgba(255,255,255,.42), rgba(255,255,255,0) 58%);
+  background: linear-gradient(150deg, rgba(236, 232, 225, 0.21), rgba(236, 232, 225, 0.04) 58%);
   pointer-events: none;
 }
 .node-face { position: relative; z-index: 1; display: grid; place-items: center; color: var(--ink); }
@@ -81,7 +81,7 @@
 .node-title {
   max-width: 100%;
   font-size: .78rem; font-weight: 700; line-height: 1.25; color: var(--ink);
-  background: #fff; border-radius: 10px; padding: 4px 10px;
+  background: var(--surface); border-radius: 3px; padding: 4px 10px;
   box-shadow: 0 4px 0 rgba(0,0,0,.12);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
   overflow: hidden; text-align: center;
@@ -96,11 +96,11 @@
 .node.is-done  { --face: var(--grass); --edge: var(--grass-dark); }
 .node.is-open  { --face: var(--sun);   --edge: #dfa900; }
 .node.is-locked {
-  --face: #cdc7dc; --edge: #a9a1c0;
+  --face: #c1cdd9; --edge: #9fa9b2;
   cursor: not-allowed;
 }
-.node.is-locked .node-face { color: #4b4468; }
-.node.is-locked .node-title { color: var(--ink-soft); background: #f3f0fa; }
+.node.is-locked .node-face { color: #b6c1cc; }
+.node.is-locked .node-title { color: var(--ink-soft); background: #131c26; }
 .node.is-locked:hover .node-disc { transform: none; filter: none; }
 .node.is-locked:active .node-disc { transform: none; box-shadow: 0 7px 0 var(--edge); }
 
@@ -118,11 +118,11 @@
   position: absolute; top: calc(var(--size) * -.5 - 26px); left: 50%;
   transform: translateX(-50%);
   font-size: .7rem; font-weight: 800; letter-spacing: .02em;
-  padding: 5px 13px; border-radius: 999px; white-space: nowrap; z-index: 2;
+  padding: 5px 13px; border-radius: 2px; white-space: nowrap; z-index: 2;
   display: inline-flex; align-items: center; gap: 5px;
-  background: #fff; color: var(--ink-soft); box-shadow: 0 4px 0 rgba(0,0,0,.12);
+  background: var(--surface); color: var(--ink-soft); box-shadow: 0 4px 0 rgba(0,0,0,.12);
 }
-.node-when .ic { color: var(--secondary-dark); }
+.node-when .ic { color: var(--link); }
 
 /* ---------- you are here ---------- */
 /* The mascot is a sibling of the button, not a child, so the button keeps a
@@ -137,15 +137,15 @@
 .you.to-left  { transform: translate(-100%, -66%); margin-left: -62px; }
 .you.to-right { transform: translate(0, -66%);     margin-left:  62px; }
 .you-tag {
-  background: #fff; color: var(--ink); font-weight: 800; font-size: .72rem;
-  padding: 4px 12px; border-radius: 999px; box-shadow: 0 4px 0 rgba(0,0,0,.14);
+  background: var(--surface); color: var(--ink); font-weight: 800; font-size: .72rem;
+  padding: 4px 12px; border-radius: 2px; box-shadow: 0 4px 0 rgba(0,0,0,.14);
   white-space: nowrap;
 }
 
 /* Course finished: the same figure, with the finish wording instead of
    "you are here". There is no gate at the bottom for him to stand beside any
    more, so he stands by the last level. */
-.you.done .you-tag { background: var(--sun); color: #6d5a00; box-shadow: 0 4px 0 #dfa900; }
+.you.done .you-tag { background: var(--sun); color: #1a1405; box-shadow: 0 4px 0 #dfa900; }
 
 /* ---------- no levels yet ---------- */
 .map-empty { text-align: center; padding: 54px 26px 60px; }
@@ -153,7 +153,7 @@
 .map-empty p { color: var(--ink-soft); max-width: 44ch; margin: 0 auto; line-height: 1.6; }
 
 @media (max-width: 620px) {
-  .scene { border-width: 5px; border-radius: 22px; }
+  .scene { border-width: 5px; border-radius: 3px; }
   .node { width: 116px; }
   .node-title { font-size: .72rem; }
   .you.to-left  { margin-left: -30px; }

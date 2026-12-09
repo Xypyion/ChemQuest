@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BigBot Chem Arena — Check in</title>
+  <link rel="icon" href="/assets/logo-mark.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Mitr:wght@400;500;600&family=Chakra+Petch:wght@400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/theme.css" />
+  <link rel="stylesheet" href="/css/character.css" />
+  <link rel="stylesheet" href="/css/pages.css" />
+  <link rel="stylesheet" href="/css/arena.css" />
+  <link rel="stylesheet" href="/css/checkin.css" />
+</head>
+<body data-page="checkin">
+  <header class="topbar"></header>
+
+  <main class="wrap ci-wrap">
+    <div class="page-title">
+      <h1 data-i18n="ci.title">Check in</h1>
+      <p class="page-sub" data-i18n="ci.sub">Type the 4-digit code your teacher shows on the board.</p>
+    </div>
+    <section class="hud-panel ci-panel" id="ciPanel">
+      <form id="ciForm" class="ci-form" novalidate>
+        <label class="sr-only" for="ciCode" data-i18n="ci.codeLabel">Check-in code</label>
+        <input id="ciCode" class="ci-code" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]*" placeholder="0000" aria-describedby="ciMsg">
+        <button class="btn big" type="submit" id="ciGo" data-i18n="ci.go">Check in</button>
+      </form>
+      <p class="ci-msg" id="ciMsg" role="status" aria-live="polite"></p>
+    </section>
+    <section class="hud-panel ci-record" id="ciRecord" aria-live="polite">
+      <p class="center muted" data-i18n="common.loading">Loading…</p>
+    </section>
+  </main>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/icons.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/sound.js"></script>
+  <script src="/js/character.js"></script>
+  <script src="/js/checkin.js"></script>
+</body>
+</html>

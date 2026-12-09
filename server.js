@@ -1,5 +1,5 @@
 /**
- * StoiVenture — a colorful chemistry learning adventure.
+ * BigBot Chem Arena — a colorful chemistry learning adventure.
  * Express server: JSON API + static cartoony front-end.
  *
  * Runs two ways:
@@ -25,8 +25,9 @@ const PORT = process.env.PORT || 4000;
 app.use(express.json({ limit: process.env.JSON_LIMIT || '16mb' }));
 
 // Tiny request log so the teacher can see activity in the console.
+// The live quiz's polls (/api/live, every phone, every second) are left out.
 app.use((req, res, next) => {
-  if (req.url.startsWith('/api')) {
+  if (req.url.startsWith('/api') && !(req.method === 'GET' && req.url.startsWith('/api/live/'))) {
     console.log(`${new Date().toLocaleTimeString()}  ${req.method} ${req.url}`);
   }
   next();
@@ -46,6 +47,13 @@ app.use((req, res, next) => {
  * code mutated memory, failed to write, and returned 500 — while the change
  * lingered in memory just long enough to look saved after a refresh.
  * ------------------------------------------------------------------ */
+const liveRoutes = require('./src/routes/live.routes');
+
+/* The live quiz in progress: mounted BEFORE the reload below on purpose.
+   Thirty phones poll it every second, and it keeps its own small store
+   (src/liveStore.js), so it must not re-read the whole database each time. */
+app.use('/api/live', liveRoutes.fastRouter);
+
 let seedChecked = false;
 const MUTATING = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
@@ -93,7 +101,7 @@ if (config.demoMode()) {
       // `<` escaped so nothing in a name can close the script tag.
       const json = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
       res.set('Cache-Control', 'no-store');
-      res.type('html').send(`<!doctype html><meta charset="utf-8"><title>StoiVenture demo</title><script>
+      res.type('html').send(`<!doctype html><meta charset="utf-8"><title>BigBot Chem Arena demo</title><script>
 localStorage.removeItem('cq_teacher_token');
 localStorage.removeItem('cq_teacher_user');
 localStorage.setItem('cq_token', ${json(signToken(teacher))});
@@ -120,6 +128,9 @@ app.use('/api/battles', battleRoutes.studentRouter);                // students 
 app.use('/api/teacher/battles', battleRoutes.teacherRouter);        // teacher sets stakes & question banks
 app.use('/api/lab', require('./src/routes/lab.routes'));             // the Lab: games, coins, the element collection
 app.use('/api/teacher/ai', require('./src/routes/ai.routes'));       // AI writes questions
+app.use('/api/teacher/live', liveRoutes.teacherRouter);              // live quiz sets, results, gradebook
+app.use('/api/attendance', require('./src/routes/attendance.routes').studentRouter);          // students check in
+app.use('/api/teacher/attendance', require('./src/routes/attendance.routes').teacherRouter);  // registers
 const workRoutes = require('./src/routes/work.routes');
 app.use('/api/work', workRoutes.studentRouter);                      // storyboard answers + whiteboards
 app.use('/api/teacher/logs', workRoutes.teacherRouter);              // Student Logs
@@ -207,7 +218,7 @@ if (require.main === module) {
       if (seedIfEmpty()) await db.flush();
       seedChecked = true;
       app.listen(PORT, () => {
-        console.log('\n  🧪  StoiVenture is live!');
+        console.log('\n  🧪  BigBot Chem Arena is live!');
         console.log(`  ➜  Open  http://localhost:${PORT}  in your browser`);
         console.log(`  ➜  Storage: ${db.backend}\n`);
       });

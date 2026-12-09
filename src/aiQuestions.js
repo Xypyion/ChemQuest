@@ -2,7 +2,7 @@
  * Kru CJ writes questions — the model logic behind AI question generation and
  * the review of a student-written duel question. No Express in this file.
  *
- * It is the SECOND thing in StoiVenture that talks to Gemini. The first is
+ * It is the SECOND thing in BigBot Chem Arena that talks to Gemini. The first is
  * `src/tutor.js`, and the two have deliberately opposite rules about answers:
  *
  *   • The TUTOR is never told the answer. It talks to a student who is trying
@@ -101,7 +101,7 @@ const LANGS = {
 };
 
 const AUTHOR_RULES = `
-You are Kru CJ, writing practice questions for StoiVenture, a chemistry
+You are Kru CJ, writing practice questions for BigBot Chem Arena, a chemistry
 learning game used by secondary-school students at Suankularb Wittayalai
 Nonthaburi School in Thailand. A teacher reads everything you write before any
 student sees it, but write as if they will not have to fix it.
@@ -419,7 +419,7 @@ async function generateQuestions({ count, difficulty, types, lang, notes, avoid 
 
 const REVIEWER = `
 You are Kru CJ, checking a question a student wrote so they can use it to
-challenge a classmate in StoiVenture's Coin Battles. Coins ride on it, so a bad
+challenge a classmate in BigBot Chem Arena's Coin Battles. Coins ride on it, so a bad
 question costs somebody something.
 
 You are the gate. Approve only a question you would be happy to put in front of

@@ -4,6 +4,7 @@ const db = require('../db');
 const game = require('../game');
 const { finalizeAttempt } = require('../grading');
 const challengeLib = require('../challenges');
+const gradeScale = require('../gradeScale');
 const config = require('../config');
 const aiLimit = require('../aiLimit');
 const ai = require('../aiQuestions');          // failureOf/describeFailure: one failure vocabulary
@@ -398,8 +399,36 @@ function gradebookRows() {
     .map((u) => ({ id: u.id, name: u.name, avatar: u.avatar || '🧑‍🎓', grades: u.grades || {} }));
 }
 
+/** Each student's attendance rate, for the "not eligible" (มส) rule. */
+function attendanceRates() {
+  const { tally } = require('./attendance.routes');
+  const all = db.all('attendance');
+  const out = {};
+  if (!all.length) return out;
+  db.filter('users', (u) => u.role === 'student' && !u.practice).forEach((u) => {
+    const t = tally(u.id, all);
+    out[u.id] = { rate: t.rate, marked: t.marked, present: t.present, late: t.late, absent: t.absent, leave: t.leave };
+  });
+  return out;
+}
+
 router.get('/gradebook', (req, res) => {
-  res.json({ columns: gradebookColumns(), rows: gradebookRows() });
+  res.json({
+    columns: gradebookColumns(),
+    rows: gradebookRows(),
+    settings: gradeScale.getSettings(db),
+    attendance: attendanceRates(),
+  });
+});
+
+/** Grade cut-offs and the attendance rule (src/gradeScale.js). */
+router.post('/gradebook/settings', (req, res) => {
+  const next = gradeScale.normalizeSettings(req.body);
+  const old = db.findById('settings', 'grading');
+  if (old) Object.assign(old, next);
+  else db.insert('settings', next);
+  db.save();
+  res.json({ settings: gradeScale.getSettings(db) });
 });
 
 /** Bulk-save the column list (add / rename / reorder / delete / set max). */
@@ -414,6 +443,9 @@ router.post('/gradebook/columns', (req, res) => {
       max: Math.min(Math.round(max), 100000),
       order: i,
     };
+    // Optional share of the final grade, in percent. Blank = raw points.
+    const w = c && c.weight !== '' && c.weight != null ? Number(c.weight) : NaN;
+    if (Number.isFinite(w) && w >= 0) col.weight = Math.min(Math.round(w * 100) / 100, 1000);
     // An imported column remembers what it was imported from (server-side
     // only, so the client cannot forge it), so importing again updates it.
     const old = c && c.id && db.findById('gradebook', c.id);

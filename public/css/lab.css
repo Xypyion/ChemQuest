@@ -1,5 +1,5 @@
 /* =========================================================================
-   The Lab — StoiVenture's games tab.
+   The Lab — BigBot Chem Arena's games tab.
 
    THIS IS THE SAME DESIGN SYSTEM, IN A DIFFERENT ROOM.
    Every other page is outdoors in daylight: pale sky gradient, soft, airy. A
@@ -7,8 +7,8 @@
    Getting there without inventing a second design system is the whole trick,
    so only ONE thing changes: the ground.
 
-   The Lab's floor is the app's own ink. `--ink: #3a3357` in theme.css is the
-   colour every word in StoiVenture is already written in; pushed deeper it
+   The Lab's floor is the app's own ink. `--ink: #293d51` in theme.css is the
+   colour every word in BigBot Chem Arena is already written in; pushed deeper it
    becomes the background here. Same hue, different job — which is why this
    cannot read as a different product.
 
@@ -24,57 +24,32 @@
 
 body.lab {
   /* ---- the new ground, all four values derived from --ink ---- */
-  --void:   #170f2b;
-  --deep:   #1f1740;
-  --panel:  #2b2050;
-  --panel-2:#352866;
-  --line:   #48397a;
+  --void:   #0f161d;
+  --deep:   #15202b;
+  --panel:  #1d2b3a;
+  --panel-2:#263544;
+  --line:   #34475a;
   --glass:  rgba(255, 255, 255, .07);
 
-  --lab-text: #f2ecff;
-  --lab-dim:  #a99ccb;
+  --lab-text: #e4f3ff;
+  --lab-dim:  #9da7b1;
 
   /* Corners tighten from theme.css's 22px. Games read as precise; the rest of
      the app reads as bubbly. Same shapes, less bounce. */
-  --lab-radius: 11px;
+  --lab-radius: 3px;
 
   color: var(--lab-text);
   background:
     /* graph paper, like a lab notebook — texture with no artwork */
     linear-gradient(rgba(255, 255, 255, .028) 1px, transparent 1px) 0 0 / 26px 26px,
     linear-gradient(90deg, rgba(255, 255, 255, .028) 1px, transparent 1px) 0 0 / 26px 26px,
-    radial-gradient(120% 70% at 50% -10%, #2f2358 0%, var(--deep) 46%, var(--void) 100%);
+    radial-gradient(120% 70% at 50% -10%, #202f3f 0%, var(--deep) 46%, var(--void) 100%);
   background-attachment: fixed;
   min-height: 100vh;
 }
 
-/* The shared topbar sits on the dark ground here. Same markup, same icons —
-   mountNav() is untouched; only what is behind it changes. */
-body.lab .topbar {
-  background: rgba(12, 8, 24, .55);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--line);
-}
-body.lab .nav-link { color: var(--lab-dim); }
-body.lab .nav-link:hover { background: var(--glass); color: var(--lab-text); }
-body.lab .nav-link.is-current { background: var(--secondary); color: #0e1830; }
-body.lab .nav-name { color: var(--lab-text); }
-body.lab .nav-out { color: var(--lab-dim); }
-body.lab .nav-out:hover { color: var(--lab-text); background: var(--glass); }
-body.lab .wordmark { color: var(--brand-pink); }
-body.lab .wordmark b { color: #6fa8ff; }
-
-/* The language switch was a pale-white track on this dark bar, so "ไทย" sat
-   at about 1.9:1 — readable only once it was the selected one. */
-body.lab .topbar .lang-switch { background: var(--glass); box-shadow: inset 0 0 0 1px var(--line); }
-body.lab .topbar .lang-switch button { color: var(--lab-text); }
-body.lab .topbar .lang-switch button.on { color: #0e1830; }
-
-/* The phone tab bar on the dark ground: same shapes, the Lab's own surfaces. */
-body.lab .dock { background: rgba(12, 8, 24, .9); border-top-color: var(--line); }
-body.lab .dock-link { color: var(--lab-dim); }
-body.lab .dock-link.is-current { color: var(--lab-text); }
-body.lab .dock-link.is-current .dock-ic { color: #0e1830; }
+/* The top bar, the language switch and the phone dock come from arena.css,
+   the same HUD as every other student page. */
 
 body.lab h1, body.lab h2, body.lab h3 { color: var(--lab-text); }
 body.lab .muted { color: var(--lab-dim); }
@@ -95,7 +70,7 @@ body.lab .muted { color: var(--lab-dim); }
 .lab-head .lab-sub { color: var(--lab-dim); font-size: var(--t-sm, .92rem); margin: 4px 0 0; }
 .lab-count {
   margin-left: auto; display: flex; align-items: center; gap: 8px;
-  background: var(--panel); border: 2px solid var(--line); border-radius: 999px;
+  background: var(--panel); border: 2px solid var(--line); border-radius: 2px;
   padding: 7px 16px; font-weight: 800; font-variant-numeric: tabular-nums;
 }
 .lab-count b { font-size: 1.15rem; }
@@ -104,7 +79,7 @@ body.lab .muted { color: var(--lab-dim); }
 .lab-panel {
   background: var(--panel); border: 2px solid var(--line);
   border-radius: var(--lab-radius); padding: 18px;
-  box-shadow: 0 6px 0 #150e2c, inset 0 1px 0 rgba(255, 255, 255, .05);
+  box-shadow: 0 6px 0 #0e151c, inset 0 1px 0 rgba(236, 232, 225, 0.04);
 }
 
 /* ---------- the periodic table ---------- */
@@ -135,7 +110,7 @@ body.lab .muted { color: var(--lab-dim); }
 
 /* Found elements take their group colour. The palette is the app's own
    accents, assigned per group so the table teaches its own structure. */
-.el.is-found { color: #171030; cursor: pointer; }
+.el.is-found { color: #cad7e4; cursor: pointer; }
 .el.is-found:hover { transform: translateY(-2px); }
 .el.is-found:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; z-index: 3; }
 
@@ -144,20 +119,20 @@ body.lab .muted { color: var(--lab-dim); }
 .el.cat-transition { background: #a8e88a; }
 .el.cat-post       { background: #8ae0c8; }
 .el.cat-metalloid  { background: #8fd4ff; }
-.el.cat-nonmetal   { background: #9fc4ff; }
-.el.cat-halogen    { background: #c9b0ff; }
-.el.cat-noble      { background: #ff9fd0; }
+.el.cat-nonmetal   { background: #1d2c3a; }
+.el.cat-halogen    { background: #16222d; }
+.el.cat-noble      { background: #4d1633; }
 .el.cat-lanthanide { background: #ffe08a; }
-.el.cat-actinide   { background: #ffab9f; }
+.el.cat-actinide   { background: #4d1d16; }
 
 .el.is-locked {
-  background: rgba(255, 255, 255, .045);
-  border-color: rgba(255, 255, 255, .09);
+  background: rgba(236, 232, 225, 0.04);
+  border-color: rgba(236, 232, 225, 0.045);
   color: rgba(242, 236, 255, .20);
 }
 .el.is-new { animation: elPop .5s ease both; z-index: 4; }
 .el.is-new::after {
-  content: ''; position: absolute; inset: -3px; border-radius: 7px;
+  content: ''; position: absolute; inset: -3px; border-radius: 3px;
   border: 2px solid var(--sun); box-shadow: 0 0 18px rgba(255, 210, 63, .8);
 }
 @keyframes elPop {
@@ -171,8 +146,8 @@ body.lab .muted { color: var(--lab-dim); }
   display: grid; grid-template-columns: 76px 1fr; gap: 16px; align-items: start;
 }
 .el-card .big {
-  width: 76px; height: 76px; border-radius: 12px; border: 3px solid #17102e;
-  display: grid; place-items: center; font-size: 1.9rem; font-weight: 900; color: #171030;
+  width: 76px; height: 76px; border-radius: 3px; border: 3px solid #0f171e;
+  display: grid; place-items: center; font-size: 1.9rem; font-weight: 900; color: #cad7e4;
 }
 .el-card h3 { margin: 0 0 2px; font-size: 1.2rem; }
 .el-card .meta { color: var(--lab-dim); font-size: .84rem; margin: 0 0 8px; }
@@ -184,17 +159,17 @@ body.lab .muted { color: var(--lab-dim); }
   text-align: left; font-family: var(--font); color: var(--lab-text);
   background: var(--panel-2); border: 2px solid var(--line);
   border-radius: var(--lab-radius); padding: 17px 18px 19px; cursor: pointer;
-  box-shadow: 0 6px 0 #150e2c; transition: transform .1s ease, box-shadow .1s ease;
+  box-shadow: 0 6px 0 #0e151c; transition: transform .1s ease, box-shadow .1s ease;
 }
-.game-card:hover { transform: translateY(-2px); box-shadow: 0 8px 0 #150e2c; }
-.game-card:active { transform: translateY(4px); box-shadow: 0 2px 0 #150e2c; }
+.game-card:hover { transform: translateY(-2px); box-shadow: 0 8px 0 #0e151c; border-color: var(--red); }
+.game-card:active { transform: translateY(4px); box-shadow: 0 2px 0 #0e151c; }
 .game-card:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
 .game-card h3 { margin: 0 0 5px; font-size: 1.08rem; display: flex; align-items: center; gap: 9px; }
 .game-card h3 svg { flex: none; }
 .game-card p { margin: 0; color: var(--lab-dim); font-size: .88rem; line-height: 1.5; }
 .game-card .worth {
   display: inline-block; margin-top: 11px; font-size: .76rem; font-weight: 800;
-  background: var(--sun); color: #6b4a00; border-radius: 999px; padding: 3px 10px;
+  background: var(--sun); color: #1a1405; border-radius: 2px; padding: 3px 10px;
 }
 
 /* ---------- playing ---------- */
@@ -203,13 +178,13 @@ body.lab .muted { color: var(--lab-dim); }
 .play-top h2 { margin: 0; font-size: 1.25rem; }
 .play-worth {
   margin-left: auto; font-weight: 800; font-variant-numeric: tabular-nums;
-  background: var(--sun); color: #6b4a00; border-radius: 999px; padding: 5px 13px; font-size: .86rem;
+  background: var(--sun); color: #1a1405; border-radius: 2px; padding: 5px 13px; font-size: .86rem;
 }
 
 .clues { display: flex; flex-direction: column; gap: 9px; }
 .clue {
   background: var(--glass); border-left: 4px solid var(--accent);
-  border-radius: 0 10px 10px 0; padding: 12px 14px; font-size: 1rem; line-height: 1.5;
+  border-radius: 0 3px 3px 0; padding: 12px 14px; font-size: 1rem; line-height: 1.5;
   animation: clueIn .28s ease both;
 }
 @keyframes clueIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
@@ -224,16 +199,16 @@ body.lab .muted { color: var(--lab-dim); }
   flex: 1 1 90px; font-family: var(--font); font-size: 1.15rem; font-weight: 900;
   color: var(--lab-text); background: var(--panel-2);
   border: 2px solid rgba(0, 0, 0, .45); border-radius: var(--lab-radius);
-  padding: 15px 8px; cursor: pointer; box-shadow: 0 5px 0 #150e2c;
+  padding: 15px 8px; cursor: pointer; box-shadow: 0 5px 0 #0e151c;
   transition: transform .1s ease, box-shadow .1s ease;
 }
-.choice:hover { transform: translateY(-2px); box-shadow: 0 7px 0 #150e2c; }
-.choice:active { transform: translateY(3px); box-shadow: 0 2px 0 #150e2c; }
+.choice:hover { transform: translateY(-2px); box-shadow: 0 7px 0 #0e151c; }
+.choice:active { transform: translateY(3px); box-shadow: 0 2px 0 #0e151c; }
 .choice:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
-.choice.is-right { background: var(--grass); color: #1c4a10; box-shadow: 0 5px 0 #2c6a1c, 0 0 26px rgba(126, 217, 87, .45); }
-.choice.is-wrong { background: #ff6f8a; color: #4d0715; box-shadow: 0 5px 0 #c03a55; }
+.choice.is-right { background: var(--grass); color: #062a20; box-shadow: 0 5px 0 var(--teal-deep), 0 0 26px rgba(43, 216, 176, .4); }
+.choice.is-wrong { background: var(--red-fill); color: #fff; box-shadow: 0 5px 0 var(--red-deep); }
 .choice[disabled] { cursor: default; }
-.choice[disabled]:hover { transform: none; box-shadow: 0 5px 0 #150e2c; }
+.choice[disabled]:hover { transform: none; box-shadow: 0 5px 0 #0e151c; }
 .choice.is-right[disabled]:hover { box-shadow: 0 5px 0 #2c6a1c, 0 0 26px rgba(126, 217, 87, .45); }
 .choice.is-wrong[disabled]:hover { box-shadow: 0 5px 0 #c03a55; }
 
@@ -259,23 +234,23 @@ body.lab .muted { color: var(--lab-dim); }
 .reward { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
 .reward .coin-won {
   display: flex; align-items: center; gap: 6px; font-weight: 900;
-  background: var(--sun); color: #6b4a00; border-radius: 999px; padding: 7px 15px;
+  background: var(--sun); color: #1a1405; border-radius: 2px; padding: 7px 15px;
   font-variant-numeric: tabular-nums;
 }
 .reward .found-el {
   display: flex; align-items: center; gap: 9px; font-weight: 800;
-  background: var(--glass); border: 2px solid var(--line); border-radius: 999px; padding: 6px 15px 6px 7px;
+  background: var(--glass); border: 2px solid var(--line); border-radius: 2px; padding: 6px 15px 6px 7px;
 }
 .reward .found-el i {
-  width: 30px; height: 30px; border-radius: 7px; display: grid; place-items: center;
-  font-style: normal; font-weight: 900; color: #171030; border: 2px solid #17102e;
+  width: 30px; height: 30px; border-radius: 3px; display: grid; place-items: center;
+  font-style: normal; font-weight: 900; color: #cad7e4; border: 2px solid #0f171e;
 }
 
 .play-actions { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
 .lab-btn {
   font-family: var(--font); font-size: .98rem; font-weight: 800;
-  border: 2px solid rgba(0, 0, 0, .45); border-radius: 999px;
-  padding: 11px 22px; cursor: pointer; color: #171030;
+  border: 2px solid rgba(0, 0, 0, .45); border-radius: 2px;
+  padding: 11px 22px; cursor: pointer; color: #cad7e4;
   transition: transform .1s ease, box-shadow .1s ease;
 }
 .lab-btn:active { transform: translateY(3px); }

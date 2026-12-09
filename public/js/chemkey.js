@@ -1,7 +1,7 @@
 /**
  * Chemistry keys — a way to actually TYPE H₂O.
  *
- * StoiVenture already renders formulas properly: `chem()` in api.js lowers the
+ * BigBot Chem Arena already renders formulas properly: `chem()` in api.js lowers the
  * digits when text is *displayed*. But an <input> shows raw characters, so a
  * student typing an answer sees "H2O", and the value that gets stored and
  * graded is whatever they typed. Neither a Thai phone keyboard nor a school

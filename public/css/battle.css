@@ -15,7 +15,7 @@
   display: flex; flex-direction: column; gap: 4px; align-items: flex-start;
   padding: 14px 16px; border-radius: var(--radius); cursor: pointer;
   font-family: var(--font); text-align: left; color: var(--ink);
-  background: #fff; border: 3px solid #fff; box-shadow: var(--shadow-soft);
+  background: var(--surface); border: 3px solid var(--surface); box-shadow: var(--shadow-soft);
   transition: transform .12s, border-color .12s;
 }
 .b-diff:hover:not(:disabled) { transform: translateY(-3px); }
@@ -33,13 +33,13 @@
 
 .b-opp {
   display: flex; align-items: center; gap: 12px; padding: 12px 14px;
-  background: #fff; border-radius: var(--radius); box-shadow: var(--shadow-soft);
-  border: 3px solid #fff;
+  background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow-soft);
+  border: 3px solid var(--surface);
 }
-.b-opp.locked { opacity: .6; background: #f6f4fb; border-color: #f6f4fb; box-shadow: none; }
+.b-opp.locked { opacity: .6; background: #131d26; border-color: #131d26; box-shadow: none; }
 .b-opp-face {
   font-size: 1.7rem; width: 48px; height: 48px; flex: none; border-radius: 50%;
-  display: grid; place-items: center; background: #f2f7ff;
+  display: grid; place-items: center; background: #151f29;
 }
 .b-opp-main { flex: 1; min-width: 0; }
 .b-opp-name { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -54,13 +54,13 @@
 
 .b-vs {
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px;
-  background: linear-gradient(135deg, #fff3e6, #ffe9f2);
+  background: linear-gradient(135deg, #3a2611, #391121);
   border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow-soft);
 }
 .b-vs-side { text-align: center; min-width: 0; }
 .b-vs-face {
   font-size: 2.1rem; width: 62px; height: 62px; margin: 0 auto 4px; border-radius: 50%;
-  display: grid; place-items: center; background: #fff;
+  display: grid; place-items: center; background: var(--surface);
 }
 .b-vs-name { font-weight: 800; font-size: .95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .b-vs-mid { text-align: center; }
@@ -73,17 +73,17 @@
 /* ---------- result ---------- */
 .b-result {
   max-width: 700px; margin: 0 auto; text-align: center;
-  background: #fff; border-radius: var(--radius); padding: 26px 22px;
-  box-shadow: var(--shadow-soft); border: 4px solid #fff;
+  background: var(--surface); border-radius: var(--radius); padding: 26px 22px;
+  box-shadow: var(--shadow-soft); border: 4px solid var(--surface);
 }
 .b-result.win { border-color: var(--grass); }
-.b-result.lose { border-color: #e7dff3; }
+.b-result.lose { border-color: #17222d; }
 .b-result h2 { margin: 6px 0 4px; }
 .b-result-coins { font-weight: 800; font-size: 1.05rem; margin: 0 0 6px; }
 .b-late { color: var(--bad); font-weight: 700; font-size: .9rem; margin: 0 0 6px; }
 .b-result-wallet {
   display: inline-block; font-size: 1.15rem; font-weight: 800;
-  background: #fff8e6; border-radius: 999px; padding: 6px 18px; margin-bottom: 14px;
+  background: #3a2f11; border-radius: 2px; padding: 6px 18px; margin-bottom: 14px;
 }
 .b-result .ch-result { text-align: left; margin: 14px 0; }
 .b-result-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
@@ -108,15 +108,15 @@
 /* ---------- a duel waiting for someone ---------- */
 .d-card {
   display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 10px;
-  background: #fff; border-radius: var(--radius); box-shadow: var(--shadow-soft);
+  background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow-soft);
   border: 3px solid var(--secondary);
 }
 /* One I sent is waiting on THEM, so it must not shout for my attention the way
    one addressed to me does. */
-.d-card.sent { border-color: #fff; opacity: .85; }
+.d-card.sent { border-color: var(--surface); opacity: .85; }
 .d-face {
   font-size: 1.5rem; width: 46px; height: 46px; flex: none; border-radius: 50%;
-  display: grid; place-items: center; background: #fff4e8;
+  display: grid; place-items: center; background: #3a2611;
 }
 .d-main { flex: 1; min-width: 0; }
 .d-name { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -134,8 +134,8 @@
 /* The one rule a student has to know before they start typing, said once,
    where they cannot miss it — Kru CJ rejects anything else. */
 .d-topic {
-  background: #eef7ff; border-left: 5px solid var(--primary);
-  border-radius: 10px; padding: 10px 14px; margin: 12px 0 18px;
+  background: #17232f; border-left: 5px solid var(--primary);
+  border-radius: 3px; padding: 10px 14px; margin: 12px 0 18px;
   font-size: .92rem; font-weight: 600; line-height: 1.5;
 }
 
@@ -156,18 +156,18 @@
 .d-review {
   display: flex; gap: 14px; align-items: flex-start;
   border-radius: var(--radius); padding: 14px 16px; margin: 16px 0;
-  border: 3px solid #fff; background: #fff; box-shadow: var(--shadow-soft);
+  border: 3px solid var(--surface); background: var(--surface); box-shadow: var(--shadow-soft);
 }
-.d-review.ok { border-color: var(--grass); background: #f3fdf5; }
-.d-review.no { border-color: var(--secondary); background: #fffaf0; }
-.d-review.thinking { border-color: #e7dff3; }
+.d-review.ok { border-color: var(--grass); background: #103718; }
+.d-review.no { border-color: var(--secondary); background: #372a10; }
+.d-review.thinking { border-color: #17222d; }
 .d-review-text { flex: 1; min-width: 0; line-height: 1.6; }
 .d-review-text p { margin: 4px 0 0; }
 .d-flags { margin: 8px 0 0; padding-left: 20px; font-size: .88rem; color: var(--ink-soft); }
 .d-flags li { margin-bottom: 3px; }
 
 .d-submit { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
-.d-send { border-top: 2px dashed #e7dff3; padding-top: 16px; margin-top: 8px; }
+.d-send { border-top: 2px dashed #17222d; padding-top: 16px; margin-top: 8px; }
 
 @media (max-width: 560px) {
   .d-card { flex-wrap: wrap; }

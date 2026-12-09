@@ -106,6 +106,7 @@ const NAV_KEY = {
   lessons: 't.navLessons', quests: 't.navQuests',
   battles: 't.navBattles', gradebook: 't.navGradebook',
   students: 't.navStudents', logs: 't.navLogs', preview: 't.playAsStudent',
+  live: 'tl.nav', attendance: 'ta.nav',
 };
 function paintNav() {
   document.querySelectorAll('.t-nav button[data-view]').forEach((btn) => {
@@ -139,7 +140,8 @@ function anyUnsaved() {
     || markingChanged()
     || (typeof TChallenges !== 'undefined' && TChallenges.isDirty())
     || (typeof TQuests !== 'undefined' && TQuests.isDirty())
-    || (typeof TBattles !== 'undefined' && TBattles.isDirty());
+    || (typeof TBattles !== 'undefined' && TBattles.isDirty())
+    || (typeof TLive !== 'undefined' && TLive.isDirty());
 }
 /** True when it is fine to leave: nothing unsaved, or the teacher said so. */
 function confirmDiscard() { return !anyUnsaved() || window.confirm(t('t.unsavedLeave')); }
@@ -156,6 +158,8 @@ function setView(v) {
   if (typeof TQuests !== 'undefined') TQuests.reset();
   if (typeof TBattles !== 'undefined') TBattles.reset();
   if (typeof TLogs !== 'undefined') TLogs.reset();
+  if (typeof TLive !== 'undefined') TLive.reset();
+  if (typeof TAttend !== 'undefined') TAttend.reset();
   document.querySelectorAll('.t-nav button[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === v));
   document.getElementById('side').classList.remove('open');
   render();
@@ -170,6 +174,8 @@ function render() {
   if (view === 'quests') return TQuests.render(viewEl);
   if (view === 'battles') return TBattles.render(viewEl);
   if (view === 'logs') return TLogs.render(viewEl);
+  if (view === 'live') return TLive.render(viewEl);
+  if (view === 'attendance') return TAttend.render(viewEl);
   if (view === 'gradebook') return renderGradebook();
   if (view === 'students') return renderStudents();
   return renderLessons();
@@ -1368,15 +1374,25 @@ async function loadLevelOverview(id) {
   } catch { /* the page still works without the counts */ }
 }
 
-/* The open level is kept in the address (#level=<id>) so switching language,
-   which reloads the page, or pressing refresh brings the teacher back to it. */
+/* The open level (#level=<id>) or section (#live, #gradebook, ...) is kept in
+   the address, so switching language, which reloads the page, or pressing
+   refresh brings the teacher back to it - and the live quiz screen can link
+   straight back to its section. */
+const HASH_VIEWS = ['quests', 'battles', 'live', 'attendance', 'gradebook', 'students', 'logs'];
 function syncHash() {
-  const want = view === 'lessons' && levelId ? '#level=' + levelId : '';
+  const want = view === 'lessons' && levelId ? '#level=' + levelId
+    : HASH_VIEWS.includes(view) ? '#' + view : '';
   if (location.hash !== want) {
     history.replaceState(null, '', location.pathname + location.search + want);
   }
 }
 function restoreHash() {
+  const v = location.hash.slice(1);
+  if (HASH_VIEWS.includes(v)) {
+    view = v;
+    document.querySelectorAll('.t-nav button[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === v));
+    return;
+  }
   const m = /^#level=([\w-]+)$/.exec(location.hash);
   if (m && LESSONS.some((l) => l.id === m[1])) {
     levelId = m[1];
@@ -1836,22 +1852,117 @@ function openStoryAnswers() {
 }
 
 /* ============================ GRADEBOOK ============================ */
-/* The Total column used to add raw scores across columns with different
-   maximums ("18" from /20 plus "70" from /100 read as 88 of nothing) and
-   showed 0 for a student with no scores at all. It now reads
-   "earned / possible · percent", where possible counts only the columns that
-   have a score for that student — an empty cell is "not marked yet", not 0. */
-function gbTotalHtml(grades) {
+/* Two numbers per student, because they answer two questions:
+
+   Total  "how is this student doing so far?" — earned / possible over the
+          cells that HAVE a score. An empty cell is "not marked yet", not 0.
+          (It used to add raw scores across columns with different maximums.)
+
+   Grade  "what goes on the report?" — the term grade, cut automatically from
+          the final percent (src/gradeScale.js explains the rules): every
+          column counts and an empty cell is 0, because at the end of term
+          work not handed in is work not done. If any column has a weight,
+          the final percent is the weighted one. Below the attendance minimum
+          the grade is มส (not eligible for the final exam).
+
+   The Total cell says how many cells are empty, so a teacher sees why the
+   grade is lower than the total before it surprises a student. */
+const gbSettings = () => GRADEBOOK.settings || { scale: [], attendanceRule: false, minAttendance: 80 };
+const gbWeighted = () => (GRADEBOOK.columns || []).some((c) => c.weight != null);
+const gbHasScore = (v) => v != null && v !== '';
+const r2 = (n) => Math.round(n * 100) / 100;
+
+/** The running total over marked cells: { earned, possible, pct } or null. */
+function gbSoFar(grades) {
   let earned = 0, possible = 0;
   (GRADEBOOK.columns || []).forEach((c) => {
     const v = grades[c.id];
-    if (v == null || v === '') return;
+    if (!gbHasScore(v)) return;
     earned += Number(v) || 0;
     possible += Number(c.max) || 0;
   });
-  if (!possible) return '—';
-  const r = (n) => Math.round(n * 100) / 100;
-  return `<b>${r(earned)}</b> / ${r(possible)} <span class="gb-pct">${Math.round((earned / possible) * 100)}%</span>`;
+  return possible ? { earned, possible, pct: (earned / possible) * 100 } : null;
+}
+
+/** The final percent for the grade: { pct, empty } — empty cells count as 0. */
+function gbFinal(grades) {
+  const cols = GRADEBOOK.columns || [];
+  if (!cols.length) return null;
+  const weighted = gbWeighted();
+  let num = 0, den = 0, empty = 0;
+  cols.forEach((c) => {
+    if (weighted && c.weight == null) return;     // with weights, an unweighted column is information only
+    const v = gbHasScore(grades[c.id]) ? Number(grades[c.id]) || 0 : 0;
+    if (!gbHasScore(grades[c.id])) empty++;
+    if (weighted) { num += (v / (Number(c.max) || 1)) * c.weight; den += c.weight; }
+    else { num += v; den += Number(c.max) || 0; }
+  });
+  return den ? { pct: Math.min(100, (num / den) * 100), empty } : null;
+}
+
+/** { grade, ms, why } for one student. */
+function gbGradeOf(row) {
+  const st = gbSettings();
+  const fin = gbFinal(row.grades);
+  const att = (GRADEBOOK.attendance || {})[row.id];
+  if (st.attendanceRule && att && att.rate != null && att.rate < st.minAttendance) {
+    return { grade: 'มส', ms: true, pct: fin ? fin.pct : null, why: t('t.gbMsWhy', { rate: att.rate, min: st.minAttendance }) };
+  }
+  if (!fin) return null;
+  const pct = Math.round(fin.pct * 100) / 100;
+  const band = (st.scale || []).find((b) => pct >= b.min) || (st.scale || [])[st.scale.length - 1];
+  return band ? { grade: band.grade, ms: false, pct } : null;
+}
+
+function gbTotalHtml(row) {
+  const so = gbSoFar(row.grades);
+  const fin = gbFinal(row.grades);
+  if (!so && !fin) return '—';
+  const sofar = so ? `<b>${r2(so.earned)}</b> / ${r2(so.possible)}` : '';
+  const empty = fin && fin.empty ? ` <span class="gb-empty" title="${esc(t('t.gbEmptyTitle', { n: fin.empty }))}">${esc(t('t.gbEmptyN', { n: fin.empty }))}</span>` : '';
+  return `${sofar} <span class="gb-pct" title="${esc(t('t.gbFinalTitle'))}">${fin ? r2(fin.pct) + '%' : ''}</span>${empty}`;
+}
+
+function gbGradeCls(g) {
+  if (!g) return '';
+  if (g.ms) return 'ms';
+  const top = (gbSettings().scale || [])[0];
+  const low = (gbSettings().scale || []).slice(-1)[0];
+  if (top && g.grade === top.grade) return 'top';
+  if (low && g.grade === low.grade) return 'fail';
+  return '';
+}
+function gbGradeHtml(row) {
+  const g = gbGradeOf(row);
+  if (!g) return '—';
+  return `<span class="gb-grade ${gbGradeCls(g)}" title="${esc(g.why || '')}">${esc(g.grade)}</span>`;
+}
+
+/** How many students got each grade, and the class average. */
+function gbDistHtml() {
+  const rows = GRADEBOOK.rows || [];
+  const st = gbSettings();
+  if (!rows.length || !(GRADEBOOK.columns || []).length) return '';
+  const counts = {};
+  let sum = 0, n = 0;
+  rows.forEach((r) => {
+    const g = gbGradeOf(r);
+    if (!g) return;
+    counts[g.grade] = (counts[g.grade] || 0) + 1;
+    if (g.pct != null) { sum += g.pct; n++; }
+  });
+  const order = [...(st.scale || []).map((b) => b.grade), 'มส'];
+  const chips = order.filter((g) => counts[g]).map((g) =>
+    `<span class="gb-dist-chip ${g === 'มส' ? 'ms' : g === (st.scale[0] || {}).grade ? 'top' : ''}"><b>${esc(g)}</b> × ${counts[g]}</span>`).join('');
+  return `<div class="gb-dist" id="gbDist">
+      <span class="sub">${esc(t('t.gbDist'))}</span> ${chips}
+      ${n ? `<span class="sub" style="margin-left:auto">${esc(t('t.gbAvg', { pct: r2(sum / n) }))}</span>` : ''}
+    </div>`;
+}
+
+function gbColHead(c) {
+  const w = c.weight != null ? ` <span class="gb-weight" title="${esc(t('t.gbWeightTitle'))}">${r2(c.weight)}%</span>` : '';
+  return `<th class="gb-col"><button class="gb-col-edit" onclick="editGbColumn('${c.id}')" title="${esc(t('t.gbEditCol'))}">${esc(c.name)} <span class="gb-max">/${c.max}</span>${w} ${ICON.pencil(13)}</button></th>`;
 }
 
 async function renderGradebook() {
@@ -1865,35 +1976,55 @@ async function renderGradebook() {
 function paintGradebook() {
   const cols = GRADEBOOK.columns || [];
   const rows = GRADEBOOK.rows || [];
+  const st = gbSettings();
+  const att = GRADEBOOK.attendance || {};
+  const hasAtt = Object.keys(att).length > 0;
   const head = `
     <tr>
       <th class="gb-sticky gb-corner">${t('t.gbStudent')}</th>
-      ${cols.map((c) => `<th class="gb-col"><button class="gb-col-edit" onclick="editGbColumn('${c.id}')" title="${esc(t('t.gbEditCol'))}">${esc(c.name)} <span class="gb-max">/${c.max}</span> ${ICON.pencil(13)}</button></th>`).join('')}
+      ${cols.map(gbColHead).join('')}
       <th class="gb-total-h">${t('t.gbTotal')}</th>
+      ${hasAtt ? `<th class="gb-total-h" title="${esc(t('ta.rateHint'))}">${t('ta.rate')}</th>` : ''}
+      <th class="gb-total-h gb-grade-h">${t('t.gbGrade')}</th>
     </tr>`;
   const body = rows.length ? rows.map((r) => {
     const cells = cols.map((c) => {
       const v = r.grades[c.id];
       return `<td><input class="gb-cell" type="number" min="0" max="${c.max}" step="any" value="${v == null ? '' : v}"
-        data-sid="${r.id}" data-cid="${c.id}" onchange="saveScore('${r.id}','${c.id}',this)"></td>`;
+        data-sid="${r.id}" data-cid="${c.id}" aria-label="${esc(r.name + ' · ' + c.name)}" onchange="saveScore('${r.id}','${c.id}',this)"></td>`;
     }).join('');
+    const a = att[r.id];
+    const low = a && a.rate != null && a.rate < st.minAttendance;
     return `<tr>
-      <td class="gb-sticky gb-name"><span class="av">${avatarHtml(r.avatar, 24)}</span> ${esc(r.name)}</td>
+      <td class="gb-sticky"><span class="gb-name"><span class="av">${avatarHtml(r.avatar, 24)}</span> ${esc(r.name)}</span></td>
       ${cells}
-      <td class="gb-total" data-sid="${r.id}">${gbTotalHtml(r.grades)}</td>
+      <td class="gb-total" data-sid="${r.id}">${gbTotalHtml(r)}</td>
+      ${hasAtt ? `<td class="gb-total gb-att${low ? ' low' : ''}">${a && a.rate != null ? a.rate + '%' : '—'}</td>` : ''}
+      <td class="gb-total gb-grade-cell" data-gsid="${r.id}">${gbGradeHtml(r)}</td>
     </tr>`;
-  }).join('') : `<tr><td class="gb-sticky">—</td><td colspan="${cols.length + 1}" class="empty">${t('t.gbNoStudents')}</td></tr>`;
+  }).join('') : `<tr><td class="gb-sticky">—</td><td colspan="${cols.length + 3}" class="empty">${t('t.gbNoStudents')}</td></tr>`;
 
+  const scaleLine = (st.scale || []).map((b) => `${esc(b.grade)} ≥ ${b.min}%`).join(' · ');
   viewEl.innerHTML = `
     <div class="t-head">
       <div><h1>${t('t.gradebookTitle')}</h1><div class="sub">${t('t.gradebookSub')}</div></div>
-      <div class="row" style="gap:8px">
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <button class="tbtn ghost" onclick="openGradingSettings()">${ICON.star(16)} ${t('t.gbGrading')}</button>
+        <button class="tbtn ghost" onclick="exportGbCsv()" ${rows.length && cols.length ? '' : 'disabled'}>${ICON.table(16)} ${t('tl.csv')}</button>
         <button class="tbtn ghost" onclick="importGbScores()">${t('t.gbImport')}</button>
         <button class="tbtn" onclick="addGbColumn()">${t('t.gbAddColumn')}</button>
       </div>
     </div>
     <div class="t-card">
       ${cols.length === 0 ? `<div class="sub" style="color:var(--t-soft);margin-bottom:10px">${t('t.gbNoColumns')}</div>` : ''}
+      <div class="gb-rules">
+        <span>${ICON.star(14)} ${esc(t('t.gbAuto'))}</span>
+        <span class="gb-scale">${scaleLine}</span>
+        <span>${esc(t(gbWeighted() ? 't.gbModeWeighted' : 't.gbModeRaw'))}</span>
+        ${st.attendanceRule ? `<span>${esc(t('t.gbMsRule', { min: st.minAttendance }))}</span>` : ''}
+        <button class="tbtn ghost sm" onclick="openGradingSettings()">${t('t.gbChange')}</button>
+      </div>
+      ${gbDistHtml()}
       <div class="gb-wrap">
         <table class="gb-table"><thead>${head}</thead><tbody>${body}</tbody></table>
       </div>
@@ -1902,8 +2033,13 @@ function paintGradebook() {
 
 function recomputeGbTotal(sid) {
   const row = (GRADEBOOK.rows || []).find((x) => x.id === sid);
+  if (!row) return;
   const el = document.querySelector(`.gb-total[data-sid="${sid}"]`);
-  if (row && el) el.innerHTML = gbTotalHtml(row.grades);
+  if (el) el.innerHTML = gbTotalHtml(row);
+  const g = document.querySelector(`.gb-grade-cell[data-gsid="${sid}"]`);
+  if (g) g.innerHTML = gbGradeHtml(row);
+  const dist = document.getElementById('gbDist');
+  if (dist) dist.outerHTML = gbDistHtml();
 }
 
 async function saveScore(studentId, columnId, input) {
@@ -1917,22 +2053,108 @@ async function saveScore(studentId, columnId, input) {
   } catch (e) { toast(e.message, 'bad'); }
 }
 
+/* ---- grading settings: the cut-offs and the attendance rule ---- */
+const THAI_SCALE = [['4', 80], ['3.5', 75], ['3', 70], ['2.5', 65], ['2', 60], ['1.5', 55], ['1', 50], ['0', 0]];
+function gradingRowsHtml(scale) {
+  return scale.map((b, i) => `
+    <div class="gs-row">
+      <input class="t-input gs-grade" value="${esc(b.grade)}" maxlength="6" aria-label="${esc(t('t.gbGradeLabel'))}">
+      <span class="sub">${esc(t('t.gbFrom'))}</span>
+      <input class="t-input gs-min" type="number" min="0" max="100" step="0.5" value="${b.min}" ${i === scale.length - 1 ? 'disabled' : ''}
+        aria-label="${esc(t('t.gbMinLabel'))}"><span class="sub">%</span>
+      <button type="button" class="iconbtn" onclick="dropGradingRow(${i})" ${scale.length <= 2 ? 'disabled' : ''}
+        aria-label="${esc(t('t.gbRemoveBand'))}" title="${esc(t('t.gbRemoveBand'))}">${ICON.close(13)}</button>
+    </div>`).join('');
+}
+let gsDraft = null;
+function readGradingRows() {
+  return [...document.querySelectorAll('.gs-row')].map((r) => ({
+    grade: r.querySelector('.gs-grade').value.trim(),
+    min: Number(r.querySelector('.gs-min').value) || 0,
+  }));
+}
+function openGradingSettings() {
+  const st = gbSettings();
+  gsDraft = (st.scale || []).map((b) => ({ ...b }));
+  openModal(`<h3>${t('t.gbGrading')}</h3>
+    <p class="sub" style="color:var(--t-soft);margin-top:-4px">${t('t.gbGradingHint')}</p>
+    <div id="gsRows" class="gs-rows">${gradingRowsHtml(gsDraft)}</div>
+    <div class="row" style="gap:8px;margin:8px 0 14px">
+      <button class="tbtn ghost sm" onclick="addGradingRow()">${ICON.plus(14)} ${t('t.gbAddBand')}</button>
+      <button class="tbtn ghost sm" onclick="thaiGradingRows()">${t('t.gbThaiScale')}</button>
+    </div>
+    <label class="t-label" style="display:flex;gap:8px;align-items:center">
+      <input type="checkbox" id="gsRule" ${st.attendanceRule ? 'checked' : ''}> ${t('t.gbRuleLabel')}</label>
+    <div class="row" style="gap:8px;align-items:center;margin-top:6px">
+      <span class="sub">${t('t.gbMinAtt')}</span>
+      <input class="t-input" type="number" id="gsMinAtt" min="0" max="100" value="${st.minAttendance}" style="max-width:100px"> %
+    </div>
+    <p class="sub" style="color:var(--t-soft)">${t('t.gbWeightHint')}</p>
+    <div class="editor-actions" style="border:none;padding-top:14px">
+      <button class="tbtn ghost" onclick="closeModal()">${t('common.cancel')}</button>
+      <button class="tbtn" onclick="saveGradingSettings()">${t('common.save')}</button></div>`);
+}
+function repaintGradingRows() { document.getElementById('gsRows').innerHTML = gradingRowsHtml(gsDraft); }
+function addGradingRow() {
+  gsDraft = readGradingRows();
+  const last = gsDraft[gsDraft.length - 2] || { min: 50 };
+  gsDraft.splice(gsDraft.length - 1, 0, { grade: '', min: Math.max(1, last.min - 5) });
+  repaintGradingRows();
+}
+function dropGradingRow(i) { gsDraft = readGradingRows(); gsDraft.splice(i, 1); repaintGradingRows(); }
+function thaiGradingRows() { gsDraft = THAI_SCALE.map(([grade, min]) => ({ grade, min })); repaintGradingRows(); }
+async function saveGradingSettings() {
+  const scale = readGradingRows();
+  if (scale.some((b) => !b.grade)) { toast(t('t.gbBandEmpty'), 'bad'); return; }
+  try {
+    const r = await API.post('/api/teacher/gradebook/settings', {
+      scale,
+      attendanceRule: document.getElementById('gsRule').checked,
+      minAttendance: Number(document.getElementById('gsMinAtt').value),
+    });
+    GRADEBOOK.settings = r.settings;
+    closeModal();
+    paintGradebook();
+    toast(t('t.gbSaved'), 'good');
+  } catch (e) { toast(e.message, 'bad'); }
+}
+
+/* ---- columns ---- */
+/** A column as the server takes it back: keep every field, weight included. */
+const gbColOut = (c) => ({ id: c.id, name: c.name, max: c.max, weight: c.weight == null ? '' : c.weight });
+function gbColFields(c) {
+  return `
+    <label class="t-label">${t('t.gbColName')}</label>
+    <input id="gc-name" class="t-input" ${c ? `value="${esc(c.name)}"` : `placeholder="${esc(t('t.gbColNamePh'))}"`} maxlength="60">
+    <div class="row" style="gap:14px;flex-wrap:wrap">
+      <div><label class="t-label">${t('t.gbColMax')}</label>
+        <input id="gc-max" class="t-input" type="number" min="1" value="${c ? c.max : 100}" style="max-width:140px"></div>
+      <div><label class="t-label">${t('t.gbColWeight')}</label>
+        <input id="gc-weight" class="t-input" type="number" min="0" max="1000" step="any" value="${c && c.weight != null ? c.weight : ''}"
+          placeholder="${esc(t('t.gbColWeightPh'))}" style="max-width:160px"></div>
+    </div>
+    <p class="sub" style="color:var(--t-soft)">${t('t.gbColWeightHint')}</p>`;
+}
+function readGbColFields() {
+  const w = document.getElementById('gc-weight').value.trim();
+  return {
+    name: document.getElementById('gc-name').value.trim(),
+    max: parseInt(document.getElementById('gc-max').value, 10) || 100,
+    weight: w === '' ? '' : Number(w),
+  };
+}
 function addGbColumn() {
   openModal(`<h3>${t('t.gbAddColumn')}</h3>
-    <label class="t-label">${t('t.gbColName')}</label>
-    <input id="gc-name" class="t-input" placeholder="${esc(t('t.gbColNamePh'))}" maxlength="60">
-    <label class="t-label">${t('t.gbColMax')}</label>
-    <input id="gc-max" class="t-input" type="number" min="1" value="100" style="max-width:140px">
+    ${gbColFields(null)}
     <div class="editor-actions" style="border:none;padding-top:14px">
       <button class="tbtn ghost" onclick="closeModal()">${t('common.cancel')}</button>
       <button class="tbtn" onclick="doAddGbColumn()">${t('common.save')}</button></div>`);
   setTimeout(() => { const el = document.getElementById('gc-name'); if (el) el.focus(); }, 40);
 }
 async function doAddGbColumn() {
-  const name = document.getElementById('gc-name').value.trim();
-  const max = parseInt(document.getElementById('gc-max').value, 10) || 100;
-  if (!name) { toast(t('t.gbColName'), 'bad'); return; }
-  await saveGbColumns([...GRADEBOOK.columns.map((c) => ({ id: c.id, name: c.name, max: c.max })), { name, max }]);
+  const f = readGbColFields();
+  if (!f.name) { toast(t('t.gbColName'), 'bad'); return; }
+  await saveGbColumns([...GRADEBOOK.columns.map(gbColOut), f]);
   closeModal();
 }
 
@@ -1940,10 +2162,7 @@ function editGbColumn(id) {
   const c = GRADEBOOK.columns.find((x) => x.id === id);
   if (!c) return;
   openModal(`<h3>${t('t.gbEditCol')}</h3>
-    <label class="t-label">${t('t.gbColName')}</label>
-    <input id="gc-name" class="t-input" value="${esc(c.name)}" maxlength="60">
-    <label class="t-label">${t('t.gbColMax')}</label>
-    <input id="gc-max" class="t-input" type="number" min="1" value="${c.max}" style="max-width:140px">
+    ${gbColFields(c)}
     <div class="editor-actions" style="border:none;padding-top:14px">
       <button class="tbtn danger" onclick="deleteGbColumn('${id}')">${t('t.gbDeleteCol')}</button>
       <span style="flex:1"></span>
@@ -1951,9 +2170,8 @@ function editGbColumn(id) {
       <button class="tbtn" onclick="doEditGbColumn('${id}')">${t('common.save')}</button></div>`);
 }
 async function doEditGbColumn(id) {
-  const name = document.getElementById('gc-name').value.trim();
-  const max = parseInt(document.getElementById('gc-max').value, 10) || 100;
-  await saveGbColumns(GRADEBOOK.columns.map((c) => c.id === id ? { id: c.id, name: name || c.name, max } : { id: c.id, name: c.name, max: c.max }));
+  const f = readGbColFields();
+  await saveGbColumns(GRADEBOOK.columns.map((c) => (c.id === id ? { id: c.id, ...f, name: f.name || c.name } : gbColOut(c))));
   closeModal();
 }
 function deleteGbColumn(id) {
@@ -1967,7 +2185,7 @@ function deleteGbColumn(id) {
       <button class="tbtn danger" onclick="doDeleteGbColumn('${id}')">${t('t.gbDeleteCol')}</button></div>`);
 }
 async function doDeleteGbColumn(id) {
-  await saveGbColumns(GRADEBOOK.columns.filter((c) => c.id !== id).map((c) => ({ id: c.id, name: c.name, max: c.max })));
+  await saveGbColumns(GRADEBOOK.columns.filter((c) => c.id !== id).map(gbColOut));
   closeModal();
 }
 async function saveGbColumns(columns) {
@@ -1977,6 +2195,32 @@ async function saveGbColumns(columns) {
     paintGradebook();
     toast(t('t.gbSaved'), 'good');
   } catch (e) { toast(e.message, 'bad'); }
+}
+
+/** The whole book as a spreadsheet: scores, total, attendance, grade. */
+function exportGbCsv() {
+  const cols = GRADEBOOK.columns || [];
+  const att = GRADEBOOK.attendance || {};
+  const cell = (v) => {
+    const s = String(v == null ? '' : v);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+  const lines = [[t('t.gbStudent'), ...cols.map((c) => `${c.name} (/${c.max}${c.weight != null ? ', ' + c.weight + '%' : ''})`),
+    t('t.gbFinalPct'), t('ta.rate'), t('t.gbGrade')]];
+  (GRADEBOOK.rows || []).forEach((r) => {
+    const fin = gbFinal(r.grades);
+    const g = gbGradeOf(r);
+    const a = att[r.id];
+    lines.push([r.name, ...cols.map((c) => (gbHasScore(r.grades[c.id]) ? r.grades[c.id] : '')),
+      fin ? r2(fin.pct) : '', a && a.rate != null ? a.rate : '', g ? g.grade : '']);
+  });
+  const blob = new Blob(['﻿' + lines.map((l) => l.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `gradebook-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
 
 function importGbScores() {
@@ -2015,10 +2259,13 @@ async function doImportGbScores() {
     ? { challengeId: document.getElementById('gi-challenge').value }
     : { lessonId: document.getElementById('gi-lesson').value, source };
   try {
-    GRADEBOOK = await API.post('/api/teacher/gradebook/import', body);
+    // The import replies with columns and rows only; keep the grading
+    // settings and attendance that are already loaded.
+    const r = await API.post('/api/teacher/gradebook/import', body);
+    GRADEBOOK = { ...GRADEBOOK, ...r };
     closeModal();
     paintGradebook();
-    toast(GRADEBOOK.updated ? t('t.gbImportUpdated') : t('t.gbImported'), 'good');
+    toast(r.updated ? t('t.gbImportUpdated') : t('t.gbImported'), 'good');
   } catch (e) { toast(e.message, 'bad'); }
 }
 
