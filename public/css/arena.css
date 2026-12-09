@@ -35,6 +35,20 @@ body {
     var(--bg);
   background-attachment: fixed;
 }
+/* The lobby (main menu) sits in a detective's office: the scene behind the
+   menu. A dark wash, heaviest at the edges where the menu words and the side
+   panels are, keeps every word readable over the picture. The map view keeps
+   the plain ground. */
+body[data-page="map"]:not(.view-map) {
+  background:
+    linear-gradient(90deg, rgba(10, 17, 24, .9) 0, rgba(10, 17, 24, .5) 24%, rgba(10, 17, 24, .22) 50%,
+      rgba(10, 17, 24, .5) 74%, rgba(10, 17, 24, .88) 100%),
+    linear-gradient(180deg, rgba(10, 17, 24, .55) 0, rgba(10, 17, 24, 0) 28%, rgba(10, 17, 24, .3) 70%,
+      rgba(10, 17, 24, .85) 100%),
+    url('/assets/lobby-wallpaper.webp') center / cover no-repeat,
+    var(--bg);
+  background-attachment: fixed;
+}
 .clouds { display: none; }
 ::selection { background: var(--red); color: #fff; }
 

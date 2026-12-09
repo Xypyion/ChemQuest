@@ -33,6 +33,7 @@ No purple, no navy. A colour that is not one of these is a state colour (a green
 | **Cut corner on buttons** | The cut corner means "this is an action". Content panels stay square so the two read differently. |
 | **Hexagon as the motif** | A benzene ring: the one shape that says "chemistry". Level markers, badges, the stage a character stands on. |
 | **Diagonal slab** | The angular gesture of a game menu: behind every page, and on the profile banner. |
+| **A scene behind the lobby** | The main menu sits on the owner's detective-office picture (`public/assets/lobby-wallpaper.webp`) under a dark wash, heaviest at the edges where the menu words and panels are. Every other page keeps the plain ground. |
 | **Answer tiles: colour and shape** | Live Quiz answers are red triangle, blue diamond, amber circle, green square. The shape is printed on the projector and the phone, so a colour-blind student matches by shape. |
 | **Shadow only on things that float** | The sticky top bar, toasts, the phone tab bar, the bottom sheet, modals. Everything else sits flat on a 1px line. |
 | **Table cells stay table cells** | Never `display: flex` on a `<td>`: it cuts the cell off from the row height. Put a flex `<span>` inside instead. |
