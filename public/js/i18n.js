@@ -1850,7 +1850,7 @@ const I18N = {
     'welcome.passwordPh': 'รหัสผ่านของคุณ',
     'welcome.start': 'เริ่มการผจญภัย',
     'welcome.emailPh': 'you@skn.ac.th',
-    'welcome.labEntry': 'ไปผจญภัยโลกของปริมาณสาร กัน !',
+    'welcome.labEntry': 'การผจญภัยในรายวิชาเคมีที่ไม่เหมือนใคร !!',
     'welcome.forgot': 'ลืมรหัสผ่าน?',
     'welcome.forgotHint': 'แจ้งคุณครูเพื่อขอตั้งรหัสผ่านใหม่ให้นะ',
     'welcome.createAccount': 'สร้างบัญชีใหม่',
