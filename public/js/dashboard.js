@@ -159,6 +159,7 @@ function renderHero() {
     <div class="hero-stage">
       <div class="hero-ring" aria-hidden="true"></div>
       <div class="hero-figure">${studentFigure(me && me.avatar, 330)}</div>
+      <a class="hero-change" href="/settings.html#look" aria-label="${escapeHtml(t('look.change'))}" title="${escapeHtml(t('look.change'))}">${ICON.camera(20)}</a>
     </div>
     <div class="hero-plate">
       <div class="hero-kicker">${escapeHtml(t('lobby.welcome'))}</div>

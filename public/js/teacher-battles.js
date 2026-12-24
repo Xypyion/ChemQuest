@@ -2,18 +2,27 @@
  * Teacher Console — 🤺 Coin Battles.
  *
  * Driven by teacher.js exactly like teacher-quests.js:
- *   TBattles.render(hostEl)  — paint the current sub-view
- *   TBattles.reset()         — leave the section (called when the nav changes)
+ *   TBattles.render(hostEl)  — paint the page that is open
+ *   TBattles.reset(page)     — forget everything (called when the nav changes)
+ *   TBattles.hash()          — this page's address, for syncHash()
  * Inline handlers call `window.TB`. Loaded before teacher.js.
  *
- * Two panes: the battle rules (stakes, limits, on/off) and a difficulty-tabbed
- * question bank. The question editor mirrors the one in teacher-quests.js — the
- * same four auto-markable types, because a battle pays out the instant a student
- * answers and nothing may wait for marking.
+ * A menu, and one page for each thing behind it, every one with its own address:
+ *   #battles            the three fights, and the way to everything else
+ *   #battles/easy       that fight: its stake, its clock, its questions
+ *   #battles/rules      limits that hold for all three
+ *   #battles/written    questions students wrote for each other
+ *   #battles/log        who fought whom
+ *
+ * The question editor has the same four auto-markable types as teacher-quests.js,
+ * because a battle pays out the instant a student answers and nothing may wait
+ * for marking.
  */
 const TBattles = (() => {
   const DIFFS = ['easy', 'medium', 'hard'];
+  const PAGES = [...DIFFS, 'rules', 'written', 'log'];
   const TYPES = ['mcq', 'multi', 'short', 'table'];
+  const LETTERS = 'ABCDEFGH';
   const TYPE_LABEL = {
     mcq: () => t('t.qTypeMcq'),
     multi: () => t('t.qTypeMulti'),
@@ -25,156 +34,301 @@ const TBattles = (() => {
   const uid = () => 'b' + Math.random().toString(36).slice(2, 9);
 
   let host = null;
+  let page = '';         // '' is the menu
   let settings = null;
   let banks = {};        // difficulty -> count
   let recent = [];
-  let tab = 'easy';
+  let duels = [];        // questions students wrote
   let draft = [];        // the bank being edited, as editor questions
+  let at = 0;            // the question on screen
   let loaded = false;
+  let removing = null;   // the student question whose Delete was pressed once
+  let shown = 20;        // student questions on screen
 
-  function reset() { loaded = false; draft = []; tab = 'easy'; }
+  const isDiff = () => DIFFS.includes(page);
+  const hash = () => '#battles' + (page ? '/' + page : '');
 
-  /* Unsaved-changes check (see "UNSAVED CHANGES" in teacher.js). The rules and
-     the bank on screen are saved by different buttons, so each keeps its own
-     snapshot, taken after it is painted. Switching Easy / Medium / Hard used to
-     reload the bank from the server and silently drop what was typed. */
-  let bankSnap = null, rulesSnap = null;
-  let snapBank = false, snapRules = false;
-  function takeSnaps() {
-    if (snapRules) { snapRules = false; syncSettings(); rulesSnap = JSON.stringify(settings); }
-    if (snapBank) { snapBank = false; syncDraft(); bankSnap = JSON.stringify(draft); }
+  function reset(to) {
+    loaded = false; draft = []; at = 0; snap = null; removing = null; shown = 20;
+    page = PAGES.includes(to) ? to : '';
   }
-  function bankDirty() {
-    if (!document.getElementById('bqList')) return false;
-    syncDraft();
-    return JSON.stringify(draft) !== bankSnap;
-  }
-  function isDirty() {
-    if (!document.getElementById('b-enabled')) return false;
-    syncSettings();
-    return bankDirty() || JSON.stringify(settings) !== rulesSnap;
-  }
+
+  /* Unsaved-changes check (see "UNSAVED CHANGES" in teacher.js): what the page
+     holds now against what it held when it was painted from the server. */
+  let snap = null;
+  const state = () => { sync(); return JSON.stringify([settings, draft]); };
+  const isDirty = () => loaded && (isDiff() || page === 'rules') && !!host && !!host.querySelector('[data-tb]') && state() !== snap;
 
   /* ------------------------------- loading ------------------------------ */
 
   async function load() {
-    const data = await API.get('/api/teacher/battles');
+    const [data, d, bank] = await Promise.all([
+      API.get('/api/teacher/battles'),
+      page && page !== 'written' ? { duels } : API.get('/api/teacher/battles/duels'),
+      isDiff() ? API.get('/api/teacher/battles/bank/' + page) : { questions: [] },
+    ]);
     settings = data.settings;
     banks = data.banks || {};
     recent = data.recent || [];
-    draft = (await API.get('/api/teacher/battles/bank/' + tab)).questions.map(mapInQuestion);
+    duels = d.duels || [];
+    draft = bank.questions.map(mapInQuestion);
+    at = 0;
     loaded = true;
-    snapBank = true; snapRules = true;
   }
 
   async function render(el) {
     host = el || host;
     if (!loaded) {
+      const want = page;
       host.innerHTML = `<div class="t-card empty">${t('common.loading')}</div>`;
       try { await load(); } catch (e) { host.innerHTML = `<div class="t-card empty">${esc(e.message)}</div>`; return; }
+      if (want !== page || !host.isConnected) return;      // moved on while it loaded
+      paint();
+      snap = state();
+      return;
     }
     paint();
+  }
+
+  /** Open one of the pages, leaving the last one in the browser's history. */
+  function go(to) {
+    if (isDirty() && !window.confirm(t('t.unsavedLeave'))) return;
+    reset(to);
+    history.pushState(null, '', location.pathname + location.search + hash());
+    syncHash();                                            // teacher.js keeps note of where we are
+    render();
+    window.scrollTo({ top: 0 });
   }
 
   /* -------------------------------- paint ------------------------------- */
 
   function paint() {
+    if (isDiff()) return paintFight();
+    if (page === 'rules') return paintRules();
+    if (page === 'written') return paintWritten();
+    if (page === 'log') return paintLog();
+    paintMenu();
+  }
+
+  const top = (title, sub, extra = '') => `
+    <div class="t-head">
+      <div>
+        <button class="tbtn ghost tb-back" onclick="TB.go('')">${ICON.left(16)} ${t('t.bTitle')}</button>
+        <h1>${esc(title)}</h1>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}
+      </div>${extra}
+    </div>`;
+
+  const clock = (d) => (settings.timeLimits[d] ? t('t.bSecs', { n: settings.timeLimits[d] }) : t('battle.noTimer'));
+
+  function paintMenu() {
+    const waiting = duels.filter((d) => d.status === 'pending').length;
+    const way = (to, icon, title, sub) => `
+      <button class="mode" onclick="TB.go('${to}')"><span class="hexa">${ICON[icon](22)}</span>
+        <span class="mode-words"><b>${esc(title)}</b><span>${esc(sub)}</span></span></button>`;
     host.innerHTML = `
       <div class="t-head">
-        <div><h1>${t('t.bTitle')}</h1><div class="sub">${t('t.bSub')}</div></div>
-      </div>
-      ${settingsCard()}
-      ${bankCard()}
-      ${logCard()}`;
-    takeSnaps();
-  }
-
-  function settingsCard() {
-    const cards = DIFFS.map((d, i) => `
-      <article class="gcard b-diff b-${d}${d === tab ? ' on' : ''}">
-        <header>
-          <span class="hexa">${'<i></i>'.repeat(i + 1)}</span>
-          <div><h2>${esc(tDiff(d))}</h2><span class="sub">${t('t.bBankCount', { n: banks[d] || 0 })}</span></div>
-        </header>
-        <div class="b-set">
-          <label><span>${ICON.coin(16)} ${t('t.bStakeCol')}</span>
-            <input class="t-input b-stake" data-d="${d}" type="number" min="1" value="${settings.stakes[d]}"></label>
-          <label><span>${ICON.timer(16)} ${t('t.bTimeCol')}</span>
-            <input class="t-input b-time" data-d="${d}" type="number" min="0" value="${settings.timeLimits[d]}"></label>
-        </div>
-        <div class="gcard-acts"><button class="tbtn ghost" onclick="TB.openBank('${d}')">${t('t.bOpenBank')}</button></div>
-      </article>`).join('');
-    const rule = (id, name, hint, value, attrs) => `
-      <label class="b-rule"><span class="t-label">${t(name)}</span>
-        <input class="t-input" id="${id}" type="number" ${attrs} value="${value}">
-        <span class="sub">${t(hint)}</span></label>`;
-
-    return `
-      <div class="gcards gcards-3">${cards}</div>
-      <p class="sub b-note">${t('t.bStakeHint')}</p>
-      <div class="t-card b-rules">
+        <div><h1>${t('t.bTitle')}</h1><div class="sub">${t('t.bMenuSub')}</div></div>
         <label class="b-switch">
           <input type="checkbox" id="b-enabled" ${settings.enabled ? 'checked' : ''}><i aria-hidden="true"></i>
-          <span><b>${t('t.bEnabled')}</b><small>${t('t.bEnabledHint')}</small></span>
+          <span><b id="bOn">${t(settings.enabled ? 't.bIsOn' : 't.bIsOff')}</b><small>${t('t.bEnabledHint')}</small></span>
         </label>
-        <div class="b-ruleset">
-          ${rule('b-per', 't.bPerBattle', 't.bPerBattleHint', settings.questionsPerBattle, 'min="1" max="5"')}
-          ${rule('b-cooldown', 't.bCooldown', 't.bCooldownHint', settings.cooldownMinutes, 'min="0"')}
-          ${rule('b-daily', 't.bDailyLimit', 't.bDailyLimitHint', settings.dailyLimit, 'min="0"')}
-        </div>
-        <button class="tbtn" onclick="TB.saveSettings()">${t('t.bSaveSettings')}</button>
+      </div>
+      <div class="tb-fights">
+        ${DIFFS.map((d, i) => `
+          <button class="tb-fight b-${d}" onclick="TB.go('${d}')">
+            ${ICON.rings(i + 1)}
+            <span class="tb-fight-name">${esc(tDiff(d))}</span>
+            <span class="tb-fight-facts">
+              <span>${ICON.coin(20)} ${esc(t('battle.stakeLabel', { n: settings.stakes[d] }))}</span>
+              <span>${ICON.timer(20)} ${esc(clock(d))}</span>
+              <span>${ICON.question(20)} ${esc(banks[d] ? t('t.bQCount', { n: banks[d] }) : t('t.bQNone'))}</span>
+            </span>
+            <span class="tb-fight-go">${t('t.bOpenFight')}</span>
+          </button>`).join('')}
+      </div>
+      <div class="tb-ways">
+        ${way('rules', 'sliders', t('t.bRules'), t('t.bRulesSub'))}
+        ${way('written', 'pen', t('t.bWritten'), duels.length ? t('t.bWrittenSub', { n: duels.length, w: waiting }) : t('t.bWrittenNone'))}
+        ${way('log', 'battle', t('t.bLog'), recent.length ? t('t.bLogSub', { n: recent.length }) : t('t.bNoLog'))}
       </div>`;
+    host.querySelector('#b-enabled').addEventListener('change', flip);
   }
 
-  function bankCard() {
-    const tabs = DIFFS.map((d) =>
-      `<button class="tbtn sm ${d === tab ? 'indigo' : 'ghost'}" onclick="TB.setTab('${d}')">
-         ${esc(tDiff(d))} <span class="t-count">${banks[d] || 0}</span>
-       </button>`).join('');
-
-    return `
-      <div class="t-card" id="bBank">
-        <div class="t-head" style="margin:0 0 8px;align-items:center">
-          <h3 style="margin:0">${t('t.bBank')} — ${esc(tDiff(tab))}</h3>
-          <div class="q-types">${tabs}</div>
-        </div>
-        <div class="sub" style="margin-bottom:10px">${t('t.bBankHint')}</div>
-        ${draft.length ? '' : `<div class="empty">${t('t.bBankEmpty')}</div>`}
-        <div id="bqList">${draft.map((q, i) => questionCard(q, i)).join('')}</div>
-        <div class="editor-actions" style="margin-top:12px">
-          <button class="tbtn ghost" onclick="TB.addQuestion()">${t('t.bAddQ')}</button>
-          <button class="tbtn ghost" onclick="TB.aiGenerate()">${t('t.aiButton')}</button>
-          <button class="tbtn indigo" onclick="TB.saveBank()">${t('t.bSaveBank')}</button>
-        </div>
-        <div class="sub" style="margin-top:8px">${t('t.bSaveBankHint')}</div>
-      </div>`;
+  /** The switch on the menu works at once: there is no Save next to it. */
+  async function flip(e) {
+    const box = e.target;
+    box.disabled = true;
+    try {
+      settings = (await API.post('/api/teacher/battles/settings', { enabled: box.checked })).settings;
+      toast(t(settings.enabled ? 't.bIsOn' : 't.bIsOff'), 'good');
+    } catch (err) { toast(err.message, 'bad'); }
+    box.disabled = false; box.checked = settings.enabled;
+    const says = document.getElementById('bOn');
+    if (says) says.textContent = t(settings.enabled ? 't.bIsOn' : 't.bIsOff');
   }
 
-  function logCard() {
-    if (!recent.length) {
-      return `<div class="t-card"><h3 style="margin-top:0">${t('t.bLog')}</h3><div class="empty">${t('t.bNoLog')}</div></div>`;
+  /* ---- one fight: the stake, the clock and the questions ---- */
+
+  function paintFight() {
+    const d = page, q = draft[at];
+    host.innerHTML = `
+      ${top(tDiff(d), t('t.bFightSub'))}
+      <div class="tb-page b-${d}" data-tb>
+        <div class="tb-set">
+          <label><span>${ICON.coin(18)} ${t('t.bStakeCol')}</span>
+            <input class="t-input" id="b-stake" type="number" min="1" value="${settings.stakes[d]}"></label>
+          <label><span>${ICON.timer(18)} ${t('t.bTimeCol')}</span>
+            <input class="t-input" id="b-time" type="number" min="0" value="${settings.timeLimits[d]}"></label>
+          <p>${t('t.bStakeHint')} ${t('t.bTimeHint')}</p>
+        </div>
+        <div class="tb-strip" role="group" aria-label="${esc(t('t.bBank'))}">
+          ${draft.map((x, i) => `<button class="qt" data-i="${i}" ${i === at ? 'aria-current="true"' : ''} onclick="TB.show(${i})" aria-label="${esc(t('ch.qLabel', { n: i + 1 }))}">${i + 1}</button>`).join('')}
+          <button class="qt qt-add" onclick="TB.addQuestion()">${ICON.plus(14)} ${t('t.bAddOne')}</button>
+          <button class="qt qt-add" onclick="TB.aiGenerate()">${t('t.aiButton')}</button>
+        </div>
+        ${q ? `
+          <div class="tb-desk">
+            <div id="bqList">${questionCard(q, at)}</div>
+            <aside class="tb-see"><h2>${t('t.bSee')}</h2><div class="tb-see-card" id="bSee"></div></aside>
+          </div>`
+          : `<div class="t-card empty">${t('t.bBankEmpty2')}</div>`}
+        <div class="tb-save">
+          <span class="sub">${t('t.bBankHint2', { n: settings.questionsPerBattle })}</span>
+          <button class="tbtn" id="bSave" onclick="TB.saveFight()">${t('t.bSaveFight')}</button>
+        </div>
+      </div>`;
+    markGaps();
+    paintSee();
+    const list = host.querySelector('#bqList');
+    if (list) list.addEventListener('input', () => { syncDraft(); markGaps(); paintSee(); });
+    if (list) list.addEventListener('change', () => { syncDraft(); paintSee(); });
+    const now = host.querySelector('.tb-strip [aria-current]');
+    if (now) now.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+
+  /** What still stops a question from being used in a fight, or ''. */
+  function gap(q) {
+    if (!q.question.trim() && !q.image) return 'bt.missQuestion';
+    if (q.type === 'mcq' || q.type === 'multi') {
+      if (q.choices.filter((c) => c.trim()).length < 2) return 'bt.missChoices';
+      const right = q.type === 'mcq' ? [q.correctIndex] : q.correctIndexes;
+      return right.length && right.every((i) => (q.choices[i] || '').trim()) ? '' : 't.bMissRight';
     }
-    const rows = recent.map((b) => {
-      const line = b.status === 'open'
-        ? `${esc(b.attackerName)} → ${esc(b.defenderName)}`
-        : b.status === 'won'
-          ? t('t.bBeat', { a: esc(b.attackerName), b: esc(b.defenderName) })
-          : t('t.bLostTo', { a: esc(b.attackerName), b: esc(b.defenderName) });
-      const tag = b.status === 'open' ? t('t.bOpen') : b.status === 'won' ? t('t.bWon') : t('t.bLost');
-      return `
-        <tr>
-          <td><span class="tl-who"><span class="av">${avatarHtml(b.attackerAvatar, 26)}</span> ${line}</span></td>
-          <td>${esc(tDiff(b.difficulty))}</td>
-          <td><span class="t-pill ${b.status === 'won' ? 'pub' : 'draft'}">${esc(tag)}</span></td>
-          <td>${t('t.bCoinsMoved', { n: b.coinsMoved })}</td>
-          <td class="sub">${esc(fmtWhen(b.startedAt))}</td>
-        </tr>`;
-    }).join('');
-    return `
-      <div class="t-card">
-        <h3 style="margin-top:0">${t('t.bLog')}</h3>
-        <div class="t-tablewrap"><table class="t-table"><tbody>${rows}</tbody></table></div>
+    if (q.type === 'short') return q.accepted.length ? '' : 't.bMissAnswer';
+    const blanks = q.table.rows.flatMap((r) => r.cells).filter((c) => c.blank);
+    return blanks.length && blanks.every((c) => (c.answer || '').trim()) ? '' : 't.bMissBlank';
+  }
+  /** Added and never touched: dropped on save without a word. */
+  const untouched = (q) => !q.question.trim() && !q.image && !q.choices.some((c) => c.trim()) && !q.accepted.length
+    && !q.table.rows.some((r) => r.cells.some((c) => (c.text || c.answer || '').trim()));
+
+  function markGaps() {
+    host.querySelectorAll('.tb-strip [data-i]').forEach((b) => {
+      const q = draft[b.dataset.i], bad = gap(q);
+      b.classList.toggle('is-empty', !!bad);
+      b.title = bad ? t(bad) : q.question;
+    });
+  }
+
+  /** The question as a student gets it in the fight, following every keystroke. */
+  function paintSee() {
+    const el = host.querySelector('#bSee'), q = draft[at];
+    if (!el || !q) return;
+    const right = (i) => (q.type === 'multi' ? q.correctIndexes.includes(i) : q.correctIndex === i);
+    let body = '';
+    if (q.type === 'mcq' || q.type === 'multi') {
+      body = `<ul>${q.choices.map((c, i) => (c.trim() ? `<li class="${right(i) ? 'right' : ''}"><span>${LETTERS[i]}</span>${chem(c)}${right(i) ? ICON.check(18) : ''}</li>` : '')).join('')}</ul>`;
+    } else if (q.type === 'short') {
+      body = `<p class="tb-see-line">${q.accepted.length ? `${ICON.check(18)} ${q.accepted.map(chem).join(' · ')}` : esc(t('ch.shortPh'))}</p>`;
+    } else {
+      body = `<div class="t-tablewrap"><table><thead><tr>${q.table.columns.map((c) => `<th>${chem(c)}</th>`).join('')}</tr></thead><tbody>
+        ${q.table.rows.map((r) => `<tr>${r.cells.map((c) => (c.blank ? `<td class="right">${chem(c.answer || '…')}</td>` : `<td>${chem(c.text)}</td>`)).join('')}</tr>`).join('')}</tbody></table></div>`;
+    }
+    el.innerHTML = `
+      <div class="tb-see-top"><b>${esc(tDiff(page))}</b><span>${ICON.coin(18)} ${esc(host.querySelector('#b-stake').value)}</span></div>
+      ${q.image ? `<img src="${esc(q.image)}" alt="">` : ''}
+      <p class="tb-see-q">${q.question.trim() ? chem(q.question) : `<span class="sub">${esc(t('bt.previewEmpty'))}</span>`}</p>${body}
+      <p class="sub">${t('t.bSeeHint')}</p>`;
+  }
+
+  /* ---- rules for all three ---- */
+
+  function paintRules() {
+    const rule = (id, icon, name, hint, value, attrs) => `
+      <label class="gcard tb-rule"><header><span class="hexa">${ICON[icon](22)}</span><h2>${t(name)}</h2></header>
+        <input class="t-input" id="${id}" type="number" ${attrs} value="${value}">
+        <span class="sub">${t(hint)}</span></label>`;
+    host.innerHTML = `
+      ${top(t('t.bRules'), t('t.bRulesSub'))}
+      <div data-tb>
+        <div class="gcards gcards-3">
+          ${rule('b-per', 'question', 't.bPerBattle', 't.bPerBattleHint', settings.questionsPerBattle, 'min="1" max="5"')}
+          ${rule('b-cooldown', 'timer', 't.bCooldown', 't.bCooldownHint', settings.cooldownMinutes, 'min="0"')}
+          ${rule('b-daily', 'battle', 't.bDailyLimit', 't.bDailyLimitHint', settings.dailyLimit, 'min="0"')}
+        </div>
+        <button class="tbtn" onclick="TB.saveRules()">${t('t.bSaveSettings')}</button>
       </div>`;
+  }
+
+  /* ---- questions students wrote for each other ---- */
+
+  /* The only place where something a student wrote is put in front of another
+     student. Kru CJ filters it; the teacher is the one who can read it all and
+     take one down. */
+  function paintWritten() {
+    const state = (d) => (d.status !== 'answered' ? t('t.bDuel.' + d.status)
+      : t(d.defenderWon ? 't.bDuelRight' : 't.bDuelWrong', { name: d.defenderName, n: d.coinsMoved }));
+    host.innerHTML = `
+      ${top(t('t.bWritten'), t('t.bWrittenHint'))}
+      ${duels.length ? `<div class="tb-duels">
+        ${duels.slice(0, shown).map((d) => `
+          <article class="gcard b-${d.difficulty}">
+            <header>
+              <span class="tb-pair">${avatarHtml(d.challengerAvatar, 44)}${avatarHtml(d.defenderAvatar, 44)}</span>
+              <div><h2>${esc(d.challengerName)} → ${esc(d.defenderName)}</h2>
+                <span class="sub">${esc(tDiff(d.difficulty))} · ${ICON.coin(14)} ${d.stake} · ${esc(fmtWhen(d.createdAt))}</span></div>
+            </header>
+            <p class="tb-duel-q">${chem(d.question)}</p>
+            <p><b>${t('t.bAnswerIs')}</b> ${chem(d.expected || '—')}</p>
+            ${d.review && d.review.feedback ? `<p class="sub"><b>${t('t.bCjSaid')}</b> ${esc(d.review.feedback)}</p>` : ''}
+            <div class="tb-duel-foot"><span class="t-pill ${d.status === 'answered' ? 'pub' : 'draft'}">${esc(state(d))}</span>
+              <button class="tbtn sm ${removing === d.id ? 'danger' : 'ghost'}" onclick="TB.removeDuel('${esc(d.id)}')">${ICON.trash(14)} ${t(removing === d.id ? 't.bDeleteSure' : 'common.delete')}</button></div>
+          </article>`).join('')}</div>
+        ${duels.length > shown ? `<button class="tbtn ghost tb-more" onclick="TB.more()">${t('t.bMore', { n: duels.length - shown })}</button>` : ''}`
+        : `<div class="t-card empty">${t('t.bWrittenNone')}</div>`}`;
+  }
+
+  const more = () => { shown += 20; paint(); };
+
+  /** First press asks, second deletes. */
+  async function removeDuel(id) {
+    if (removing !== id) { removing = id; paint(); return; }
+    removing = null;
+    try {
+      await API.del('/api/teacher/battles/duels/' + id);
+      duels = duels.filter((d) => d.id !== id);
+      toast(t('t.bDuelGone'), 'good');
+    } catch (e) { toast(e.message, 'bad'); }
+    if (page === 'written') paint();
+  }
+
+  /* ---- the log ---- */
+
+  function paintLog() {
+    const rows = recent.map((b) => {
+      const line = b.status === 'open' ? `${esc(b.attackerName)} → ${esc(b.defenderName)}`
+        : t(b.status === 'won' ? 't.bBeat' : 't.bLostTo', { a: esc(b.attackerName), b: esc(b.defenderName) });
+      const tag = t(b.status === 'open' ? 't.bOpen' : b.status === 'won' ? 't.bWon' : 't.bLost');
+      return `
+        <li class="gcard b-${b.difficulty}">
+          <span class="tb-pair">${avatarHtml(b.attackerAvatar, 40)}${avatarHtml(b.defenderAvatar, 40)}</span>
+          <div><b>${line}</b><span class="sub">${esc(tDiff(b.difficulty))} · ${esc(fmtWhen(b.startedAt))}</span></div>
+          <span class="t-pill ${b.status === 'won' ? 'pub' : 'draft'}">${esc(tag)}</span>
+          <span class="tb-moved">${ICON.coin(18)} ${b.coinsMoved}</span>
+        </li>`;
+    }).join('');
+    host.innerHTML = `${top(t('t.bLog'), t('t.bLogHint'))}
+      ${rows ? `<ul class="tb-log">${rows}</ul>` : `<div class="t-card empty">${t('t.bNoLog')}</div>`}`;
   }
 
   /* ------------------------------- editor ------------------------------- */
@@ -186,8 +340,9 @@ const TBattles = (() => {
       question: '',
       points: 1,
       explanation: '',
-      choices: ['', ''],
-      correctIndex: 0,
+      image: '',
+      choices: ['', '', '', ''],
+      correctIndex: -1,
       correctIndexes: [],
       accepted: [],
       caseSensitive: false,
@@ -202,6 +357,7 @@ const TBattles = (() => {
     b.question = q.question || '';
     b.points = q.points == null ? 1 : q.points;
     b.explanation = q.explanation || '';
+    b.image = q.image || '';
     if (q.choices) b.choices = q.choices.slice();
     if (q.correctIndex != null) b.correctIndex = q.correctIndex;
     if (q.correctIndexes) b.correctIndexes = q.correctIndexes.slice();
@@ -211,47 +367,31 @@ const TBattles = (() => {
     return b;
   }
 
-  /* Every question in the bank used to be fully expanded at once: three banks
-     of six questions made a four-thousand-pixel page where a teacher scrolled
-     past five editors to reach the sixth.
-
-     The <details> element IS the .qcard, not a wrapper around it. That matters:
-     `readBank` finds cards with `:scope > .qcard` and `readCard` reads their
-     fields with `:scope > .q-text`, so a wrapper would silently break saving
-     while looking perfectly fine. Collapsed content stays in the DOM, so every
-     one of those reads still works whether a question is open or shut.
-
-     A blank question opens automatically — that is one a teacher just added
-     and is about to type into. */
+  /* One question on screen at a time, picked on the numbered strip. The others
+     wait in `draft`, so only the card on screen is ever read back. */
   function questionCard(q, i) {
-    const isNew = !String(q.question || '').trim();
-    const label = isNew ? t('t.bNewQuestion') : q.question;
     return `
-      <details class="qcard" data-qid="${esc(q._id)}" ${isNew ? 'open' : ''}>
-        <summary class="qcard-sum">
-          <span class="qcard-sum-n">${i + 1}</span>
-          <span class="qcard-sum-q">${escapeHtml(label)}</span>
-          <span class="qcard-sum-meta">${esc(TYPE_LABEL[q.type]())} · ${q.points}</span>
-        </summary>
+      <section class="qcard" data-qid="${esc(q._id)}">
         <div class="qcard-head">
+          <h2 class="tb-qn">${t('ch.qLabel', { n: i + 1 })}</h2>
           <div class="q-types">
-            ${TYPES.map((ty) => `<button class="tbtn sm ${q.type === ty ? 'indigo' : 'ghost'}" onclick="TB.setType('${esc(q._id)}','${ty}')">${esc(TYPE_LABEL[ty]())}</button>`).join('')}
+            ${TYPES.map((ty) => `<button class="tbtn sm ${q.type === ty ? 'indigo' : 'ghost'}" aria-pressed="${q.type === ty}" onclick="TB.setType('${esc(q._id)}','${ty}')">${esc(TYPE_LABEL[ty]())}</button>`).join('')}
           </div>
           <button class="tbtn sm danger" onclick="TB.removeQuestion('${esc(q._id)}')" aria-label="${esc(t('common.delete'))}">${ICON.trash(14)}</button>
         </div>
-        <textarea class="t-area q-text" rows="2" placeholder="${esc(t('t.chQuestionPh'))}">${esc(q.question)}</textarea>
+        <textarea class="t-area q-text" rows="3" aria-label="${esc(t('t.chQuestionPh'))}" placeholder="${esc(t('t.chQuestionPh'))}">${esc(q.question)}</textarea>
         ${questionBody(q)}
         <div class="t-grid-2">
           <div>
-            <label class="t-label">${t('t.chPoints')}</label>
-            <input class="t-input q-points" type="number" min="0" value="${q.points}">
+            <label class="t-label" for="bqPts">${t('t.chPoints')}</label>
+            <input class="t-input q-points" id="bqPts" type="number" min="0" value="${q.points}">
           </div>
           <div>
-            <label class="t-label">${t('t.chExplain')}</label>
-            <input class="t-input q-explain" value="${esc(q.explanation)}">
+            <label class="t-label" for="bqWhy">${t('t.chExplain')}</label>
+            <input class="t-input q-explain" id="bqWhy" value="${esc(q.explanation)}">
           </div>
         </div>
-      </details>`;
+      </section>`;
   }
 
   function questionBody(q) {
@@ -261,10 +401,10 @@ const TBattles = (() => {
         <div class="q-choices">
           ${q.choices.map((c, i) => `
             <div class="q-choice">
-              <input type="${multi ? 'checkbox' : 'radio'}" name="bok-${esc(q._id)}" class="q-ok" data-i="${i}"
+              <input type="${multi ? 'checkbox' : 'radio'}" name="bok-${esc(q._id)}" class="q-ok" data-i="${i}" aria-label="${esc(t('bt.markRight', { l: LETTERS[i] }))}"
                 ${multi ? (q.correctIndexes.includes(i) ? 'checked' : '') : (q.correctIndex === i ? 'checked' : '')}>
               <input class="t-input q-choice-text" data-i="${i}" value="${esc(c)}" placeholder="${esc(t('t.choicePh', { n: i + 1 }))}">
-              <button class="tbtn sm ghost" onclick="TB.removeChoice('${esc(q._id)}',${i})">${ICON.close(13)}</button>
+              <button class="tbtn sm ghost" onclick="TB.removeChoice('${esc(q._id)}',${i})" aria-label="${esc(t('common.delete'))} ${LETTERS[i]}">${ICON.close(13)}</button>
             </div>`).join('')}
         </div>
         <button class="tbtn sm ghost" onclick="TB.addChoice('${esc(q._id)}')">${t('t.addChoice')}</button>`;
@@ -272,7 +412,7 @@ const TBattles = (() => {
     if (q.type === 'short') {
       return `
         <label class="t-label">${t('t.chAccepted')}</label>
-        <input class="t-input q-accepted" value="${esc((q.accepted || []).join(', '))}" placeholder="${esc(t('t.chAcceptedPh'))}">
+        <textarea class="t-area q-accepted" rows="3" placeholder="${esc(t('t.chAcceptedPh'))}">${esc((q.accepted || []).join('\n'))}</textarea>
         <label class="t-check"><input type="checkbox" class="q-case" ${q.caseSensitive ? 'checked' : ''}> ${t('t.chCaseSensitive')}</label>`;
     }
     if (q.type === 'table') {
@@ -316,12 +456,12 @@ const TBattles = (() => {
       const oks = [...el.querySelectorAll(':scope .q-ok')];
       if (q.type === 'mcq') {
         const picked = oks.findIndex((i) => i.checked);
-        q.correctIndex = picked === -1 ? 0 : picked;
+        q.correctIndex = picked;
       } else {
         q.correctIndexes = oks.map((i, idx) => (i.checked ? idx : -1)).filter((i) => i >= 0);
       }
     } else if (q.type === 'short') {
-      q.accepted = el.querySelector(':scope .q-accepted').value.split(',').map((s) => s.trim()).filter(Boolean);
+      q.accepted = el.querySelector(':scope .q-accepted').value.split('\n').map((s) => s.trim()).filter(Boolean);
       q.caseSensitive = el.querySelector(':scope .q-case').checked;
     } else if (q.type === 'table') {
       q.table.columns = [...el.querySelectorAll(':scope .q-col')].map((i) => i.value);
@@ -340,38 +480,46 @@ const TBattles = (() => {
     }
   }
 
-  /** The pane re-renders on every structural change, so read the DOM first. */
+  /** The page re-renders on every structural change, so read it first. */
   function syncDraft() {
-    const list = document.getElementById('bqList');
-    if (list) list.querySelectorAll(':scope > .qcard').forEach(readCard);
+    const card = host && host.querySelector('#bqList > .qcard');
+    if (card) readCard(card);
+  }
+  const num = (id, low, was) => {
+    const n = parseInt(document.getElementById(id).value, 10);
+    return Number.isFinite(n) ? Math.max(low, n) : was;
+  };
+  function sync() {
+    if (isDiff() && document.getElementById('b-stake')) {
+      settings.stakes[page] = num('b-stake', 1, settings.stakes[page]);
+      settings.timeLimits[page] = num('b-time', 0, settings.timeLimits[page]);
+      syncDraft();
+    } else if (page === 'rules' && document.getElementById('b-per')) {
+      settings.questionsPerBattle = num('b-per', 1, settings.questionsPerBattle);
+      settings.cooldownMinutes = num('b-cooldown', 0, settings.cooldownMinutes);
+      settings.dailyLimit = num('b-daily', 0, settings.dailyLimit);
+    }
   }
 
-  /** Read the rules pane, so switching tabs never loses a typed stake. */
-  function syncSettings() {
-    if (!document.getElementById('b-enabled')) return;
-    settings.enabled = document.getElementById('b-enabled').checked;
-    document.querySelectorAll('.b-stake').forEach((i) => {
-      settings.stakes[i.dataset.d] = parseInt(i.value, 10) || settings.stakes[i.dataset.d];
-    });
-    document.querySelectorAll('.b-time').forEach((i) => {
-      settings.timeLimits[i.dataset.d] = Math.max(0, parseInt(i.value, 10) || 0);
-    });
-    settings.questionsPerBattle = parseInt(document.getElementById('b-per').value, 10) || 1;
-    settings.cooldownMinutes = Math.max(0, parseInt(document.getElementById('b-cooldown').value, 10) || 0);
-    settings.dailyLimit = Math.max(0, parseInt(document.getElementById('b-daily').value, 10) || 0);
-  }
+  const mutate = (fn) => { sync(); fn(); paint(); };
 
-  const mutate = (fn) => { syncSettings(); syncDraft(); fn(); paint(); };
-
-  const addQuestion = () => mutate(() => draft.push(blankQuestion('mcq')));
-  const removeQuestion = (id) => mutate(() => { draft = draft.filter((q) => q._id !== id); });
+  const show = (i) => mutate(() => { at = i; });
+  const addQuestion = () => {
+    mutate(() => { draft.push(blankQuestion('mcq')); at = draft.length - 1; });
+    host.querySelector('.q-text').focus();
+  };
+  const removeQuestion = (id) => mutate(() => {
+    draft = draft.filter((q) => q._id !== id);
+    at = Math.max(0, Math.min(at, draft.length - 1));
+  });
   const setType = (id, ty) => mutate(() => { const q = findQ(id); if (q) q.type = ty; });
   const addChoice = (id) => mutate(() => { const q = findQ(id); if (q && q.choices.length < 8) q.choices.push(''); });
   const removeChoice = (id, i) => mutate(() => {
     const q = findQ(id);
     if (!q || q.choices.length <= 2) return;
     q.choices.splice(i, 1);
-    if (q.correctIndex >= q.choices.length) q.correctIndex = 0;
+    if (q.correctIndex === i) q.correctIndex = -1;                 // the right one is gone: say so, never guess
+    else if (q.correctIndex > i) q.correctIndex -= 1;
     q.correctIndexes = (q.correctIndexes || []).filter((x) => x !== i).map((x) => (x > i ? x - 1 : x));
   });
   const addCol = (id) => mutate(() => {
@@ -392,7 +540,7 @@ const TBattles = (() => {
 
   /** Draft question -> the payload the server expects (drops the private _id). */
   function outQuestion(q) {
-    const out = { id: q._id, type: q.type, question: q.question, points: q.points, explanation: q.explanation };
+    const out = { id: q._id, type: q.type, question: q.question, points: q.points, explanation: q.explanation, image: q.image };
     if (q.type === 'mcq') { out.choices = q.choices; out.correctIndex = q.correctIndex; }
     else if (q.type === 'multi') { out.choices = q.choices; out.correctIndexes = q.correctIndexes; }
     else if (q.type === 'short') { out.accepted = q.accepted; out.caseSensitive = q.caseSensitive; }
@@ -402,84 +550,74 @@ const TBattles = (() => {
 
   /* ------------------------------- actions ------------------------------ */
 
-  /** Switching difficulty saves nothing — load that bank fresh. */
-  /** From a difficulty card: that bank, brought into view. */
-  async function openBank(d) {
-    await setTab(d);
-    if (tab === d) document.getElementById('bBank').scrollIntoView({ block: 'start', behavior: 'smooth' });
-  }
-
-  async function setTab(d) {
-    syncSettings();
-    if (d === tab) return;
-    if (bankDirty() && !window.confirm(t('t.unsavedBank'))) return;
+  async function saveRules() {
+    sync();
     try {
-      const qs = (await API.get('/api/teacher/battles/bank/' + d)).questions.map(mapInQuestion);
-      tab = d;
-      draft = qs;
-      snapBank = true;
-      paint();
-    } catch (e) { toast(e.message, 'bad'); }
-  }
-
-  async function saveSettings() {
-    syncSettings();
-    syncDraft();
-    try {
-      const r = await API.post('/api/teacher/battles/settings', {
-        enabled: settings.enabled,
-        stakes: settings.stakes,
-        timeLimits: settings.timeLimits,
+      settings = (await API.post('/api/teacher/battles/settings', {
         questionsPerBattle: settings.questionsPerBattle,
         cooldownMinutes: settings.cooldownMinutes,
         dailyLimit: settings.dailyLimit,
-      });
-      settings = r.settings;
-      snapRules = true;
+      })).settings;
       toast(t('t.bSettingsSaved'), 'good');
-      paint();
+      paint(); snap = state();
     } catch (e) { toast(e.message, 'bad'); }
   }
 
-  async function saveBank() {
-    syncSettings();
-    syncDraft();
+  /** One Save for everything on a fight's page: stake, clock and questions. */
+  async function saveFight() {
+    sync();
+    draft = draft.filter((q) => !untouched(q));
+    at = Math.max(0, Math.min(at, draft.length - 1));
+    /* The server drops a question it cannot mark. Dropping work a teacher typed
+       is the wrong way to say so: stop here and show the one that needs a hand. */
+    const stuck = draft.findIndex(gap);
+    if (stuck >= 0) {
+      at = stuck; paint();
+      toast(t('t.bStuck', { n: stuck + 1, why: t(gap(draft[stuck])) }), 'bad');
+      return;
+    }
+    const d = page, btn = document.getElementById('bSave');
+    btn.disabled = true;
     try {
-      const r = await API.post('/api/teacher/battles/bank/' + tab, { questions: draft.map(outQuestion) });
+      const r = await API.post('/api/teacher/battles/bank/' + d, { questions: draft.map(outQuestion) });
+      const s = await API.post('/api/teacher/battles/settings', { stakes: settings.stakes, timeLimits: settings.timeLimits });
+      if (page !== d) return;
+      settings = s.settings;
       draft = r.questions.map(mapInQuestion);
-      banks[tab] = r.questions.length;
-      snapBank = true;
-      toast(t('t.bBankSaved'), 'good');
+      banks[d] = r.questions.length;
+      at = Math.max(0, Math.min(at, draft.length - 1));
+      toast(t('t.bFightSaved'), 'good');
       if (r.dropped) toast(t('t.bDropped', { n: r.dropped }), 'bad');
-      paint();
-    } catch (e) { toast(e.message, 'bad'); }
+      paint(); snap = state();
+    } catch (e) { toast(e.message, 'bad'); btn.disabled = false; }
   }
 
   /**
-   * ✨ Have Kru CJ write questions for the difficulty currently on screen.
+   * ✨ Have Kru CJ write questions for this fight.
    *
    * They are appended to the draft, not saved: the teacher still has to read
-   * them and press Save Bank, which is the only path that reaches students.
+   * them and press Save, which is the only path that reaches students.
    */
   function aiGenerate() {
-    syncSettings();
-    syncDraft();
+    sync();
     TAI.open({
       target: 'battle',
-      difficulty: tab,
+      difficulty: page,
       types: TYPES,
       onInsert: (questions) => {
+        sync();
+        draft = draft.filter((q) => !untouched(q));
+        at = draft.length;
         questions.forEach((q) => draft.push(mapInQuestion(q)));
         paint();
       },
     });
   }
 
-  const api = {
-    setTab, openBank, saveSettings, saveBank, aiGenerate,
+  window.TB = {
+    go, show, more, saveRules, saveFight, aiGenerate, removeDuel,
     addQuestion, removeQuestion, setType, addChoice, removeChoice, addCol, addRow, removeRow,
   };
-  window.TB = api;
 
-  return { render, reset, isDirty };
+  return { render, reset, isDirty, hash };
 })();

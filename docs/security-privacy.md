@@ -27,6 +27,15 @@
 - The assignment feed exposes only display name, avatar, and role on each post — not email
   or account details.
 
+## Profile photos
+- A student may upload a photo of themselves. Classmates and the teacher see it wherever
+  the student's picture appears.
+- The browser crops and re-encodes it to a 400px JPEG, which also drops the camera's data,
+  such as where it was taken. The server accepts only real JPEG, PNG or WebP bytes up to 400 KB.
+- `/photo/<key>` needs no login: the key is random and cannot be guessed, but anyone who is
+  given a photo's address can open it. Browsers may keep a copy of a photo they have shown.
+- The student can delete it, the teacher can remove it, and deleting the account deletes it.
+
 ## File uploads
 - Attachments are decoded from base64 and written to `data/uploads/` with a random prefix;
   the original name is sanitised.
@@ -63,7 +72,7 @@ challenge. The same applies to the preview frame in the teacher console.
 1. Set a unique, strong `JWT_SECRET`.
 2. Change the default teacher password before going live.
 3. Serve over HTTPS via a reverse proxy if reachable beyond the local network.
-4. Back up `data/db.json` and `data/uploads/` regularly.
+4. Back up `data/db.json`, `data/uploads/` and `data/photos/` regularly.
 5. Restrict OS-level access to the `data/` directory.
 
 ## Known limitations

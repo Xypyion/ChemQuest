@@ -651,6 +651,7 @@ function studentRowsHtml() {
         <button class="tbtn ghost sm" onclick='editStudent("${s.id}")'>${ICON.pencil(14)} ${esc(t('t.edit'))}</button>
         ${TMenu.html('student-' + s.id, [
           { label: t('t.resetPw'), action: `resetPassword("${s.id}")`, icon: 'lock' },
+          ...(s.photo ? [{ label: t('t.removePhoto'), action: `confirmRemovePhoto("${s.id}")`, icon: 'image' }] : []),
           { label: t('t.deleteStudent'), action: `confirmDeleteStudent("${s.id}")`, icon: 'trash', danger: true },
         ], t('t.rowActions', { title: s.name }))}
       </td>
@@ -720,6 +721,20 @@ async function doResetPassword(id) {
     closeModal();
     toast(t('t.pwResetDone', { name: s ? s.name : '' }), 'good');
   } catch (e) { toast(e.message, 'bad'); }
+}
+
+/* A photo a student uploaded is seen by the whole class, so it can be taken down. */
+function confirmRemovePhoto(id) {
+  const s = STUDENTS.find((x) => x.id === id);
+  openModal(`<h3>${esc(t('t.removePhotoQ', { name: s.name }))}</h3>
+    <p>${avatarHtml(s.photo, 120)}</p><p>${esc(t('t.removePhotoMsg'))}</p>
+    <div class="editor-actions" style="border:none;padding:0">
+      <button class="tbtn ghost" onclick="closeModal()">${t('common.cancel')}</button>
+      <button class="tbtn danger" onclick="doRemovePhoto('${id}')">${t('t.removePhoto')}</button></div>`);
+}
+async function doRemovePhoto(id) {
+  try { await API.del(`/api/teacher/students/${id}/photo`); closeModal(); await reload(); render(); toast(t('t.photoRemoved'), 'good'); }
+  catch (e) { toast(e.message, 'bad'); }
 }
 
 function confirmDeleteStudent(id) {
@@ -876,13 +891,16 @@ const HASH_VIEWS = ['quests', 'battles', 'live', 'attendance', 'gradebook', 'stu
 function syncHash() {
   const want = TStudio.openId() ? '#studio=' + TStudio.openId()
     : view === 'lessons' ? (levelId ? '#level=' + levelId : '#levels')
+    : view === 'battles' ? TBattles.hash()
       : HASH_VIEWS.includes(view) ? '#' + view : '';
   if (location.hash !== want) {
     history.replaceState(null, '', location.pathname + location.search + want);
   }
+  hashNow = want;
 }
 async function restoreHash() {
   const v = location.hash.slice(1);
+  if (v.startsWith('battles/')) { view = 'battles'; TBattles.reset(v.slice(8)); return; }
   if (HASH_VIEWS.includes(v)) { view = v; return; }
   if (v === 'levels') { view = 'lessons'; return; }
   const m = /^#(level|studio)=([\w-]+)$/.exec(location.hash);
@@ -892,6 +910,20 @@ async function restoreHash() {
   if (m[1] === 'studio') await TStudio.edit(levelId);
   else loadLevelOverview(levelId);
 }
+
+/* Coin Battles is several pages and leaves each in the browser's history, so
+   Back and Forward have to work in the console. */
+let hashNow = location.hash;
+window.addEventListener('popstate', async () => {
+  if (location.hash === hashNow || !viewEl) return;
+  if (!confirmDiscard()) { history.pushState(null, '', location.pathname + location.search + hashNow); return; }
+  view = 'home'; boardLessonId = null; playing = null; levelId = null; levelSub = null;
+  TStudio.close();
+  [TChallenges, TQuests, TBattles, TLogs, TLive, TAttend].forEach((m) => m.reset());
+  await restoreHash();
+  if (TStudio.isOpen()) afterStudio(); else render();
+  window.scrollTo({ top: 0 });
+});
 
 /** Written answers waiting on one test of one level. */
 function pendingFor(lessonId, mode) {

@@ -16,7 +16,10 @@ Roles: **public** (no token), **student**, **teacher**.
 | POST | `/api/auth/login` | public | `{ email, password }` | Works for students and the teacher. Email is case-insensitive. Returns `{ token, user }`. |
 | GET | `/api/auth/me` | any | — | Returns the current `{ user }`. |
 | GET | `/api/auth/profile` | any | — | The account plus the summary Settings shows: `{ user, avatars, stats }`. `avatars` is the whitelist the picker offers; `stats` is `{ points, coins, certificates, levelsDone, levelsTotal, joinedAt }`. `levelsDone` is counted with `game.levelDone`, so it agrees with the map. |
-| PATCH | `/api/auth/me` | any | `{ name?, avatar? }` | Self-service edit of display name and avatar. `name` is trimmed, must be non-empty and ≤ 40 chars. `avatar` must be one of the strings in `avatars` — it is a whitelist, not a length check, because the value is rendered into the leaderboard, battles and the feed. Any other field in the body is **ignored**: `difficulty`, `points`, `coins` and `role` are not self-settable. |
+| PATCH | `/api/auth/me` | any | `{ name?, avatar? }` | Self-service edit of display name and avatar. `name` is trimmed, must be non-empty and ≤ 40 chars. `avatar` must be one of the strings in `avatars`, a made avatar (`m:` and nine part numbers that exist), or the photo already on this account — it is a whitelist, not a length check, because the value is rendered into the leaderboard, battles and the feed. Any other field in the body is **ignored**: `difficulty`, `points`, `coins` and `role` are not self-settable. |
+| PUT | `/api/auth/photo` | any | `{ image }` | Upload a profile photo and wear it. `image` is a base64 data URL, JPEG, PNG or WebP, up to 400 KB (the page sends about 40 KB); the bytes are checked, not the label. Returns `{ user }`, or 400 `PHOTO_BAD`. |
+| DELETE | `/api/auth/photo` | any | — | Delete my photo. If I was using it I get a drawn face. Returns `{ user }`. |
+| GET | `/photo/:key` | public | — | The photo itself, or a redirect to a drawn face when there is none. No login, because an `<img>` cannot send one; the key is 24 random hex characters. |
 | POST | `/api/auth/password` | any | `{ currentPassword, newPassword }` | Change your own password. `currentPassword` must verify even though the token already identifies the caller — 30-day tokens on shared school machines. `newPassword` ≥ 6 chars and must differ from the current one. Returns `{ ok, token }` with a fresh token. **Returns 403, not 401, on a wrong current password**: the browser's fetch wrapper treats every 401 as an expired session and logs the user out, so a typo would end the session. Does not invalidate tokens on other devices. |
 
 ---
@@ -107,10 +110,11 @@ the two level activities the student must do first.
 
 | Method | Path | Body | Notes |
 |--------|------|------|-------|
-| GET | `/api/teacher/students` | — | Roster with points, certificates, levels completed. |
+| GET | `/api/teacher/students` | — | Roster with points, certificates, levels completed, and `photo` (their uploaded photo, or `null`). |
 | PUT | `/api/teacher/students/:id` | `{ name?, points? }` | Edit; `points` sets an absolute ranking via a bonus adjustment. |
 | POST | `/api/teacher/students/:id/password` | `{ password }` | Reset password (≥ 6 chars). |
-| DELETE | `/api/teacher/students/:id` | — | Delete the account. |
+| DELETE | `/api/teacher/students/:id` | — | Delete the account, and their photo with it. |
+| DELETE | `/api/teacher/students/:id/photo` | — | Remove the photo a student uploaded. |
 
 ---
 
@@ -256,7 +260,7 @@ All require a **student** token.
 | Method | Path | Body | Notes |
 |--------|------|------|-------|
 | GET | `/api/battles/settings` | — | Stakes, time limits, questions per battle, cooldown, daily limit, bank sizes, my balance and `battlesLeft`. |
-| GET | `/api/battles/opponents` | — | Classmates: `{ id, name, avatar, coins, attackable, reason, readyAt }`. **No email addresses** — this list goes to every student. |
+| GET | `/api/battles/opponents` | — | Classmates: `{ id, name, avatar, coins, can, readyAt }`. `can.<easy\|medium\|hard>` is `{ raid, duel }`: `null` when that is allowed, else the reason code. **No email addresses** — this list goes to every student. |
 | GET | `/api/battles/history` | — | My last 30 battles, attacking and defending, with `outcome` already flipped to my side. |
 | GET | `/api/battles/open` | — | The battle I walked away from, so the page can resume it. |
 | POST | `/api/battles/start` | `{ opponentId, difficulty }` | Draws the questions and puts the stake at risk. Returns them **with answer keys stripped**. |

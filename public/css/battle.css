@@ -1,176 +1,321 @@
 /* =========================================================================
-   Coin Battles — lobby, the VS header and the win/lose result.
-   Question cards come from challenge.css; the wallet and history cards from
-   quests.css. Only what is unique to a battle lives here.
+   Coin Battles: the student's game screens (js/battle.js, js/duel.js).
+   Pick your fight, pick your opponent, write a question, the arena, the
+   result. Question cards come from challenge.css; the empty
+   state from quests.css.
+
+   --lv is the picked difficulty's colour. White text sits on all three:
+   teal-deep 5.1:1, amber 5.9:1, red-fill 4.7:1. The rings say the same thing
+   without colour: one benzene ring, two fused, three.
    ========================================================================= */
 
-.b-section { margin: 22px 0; }
-.b-section > h3 { margin: 0 0 10px; font-size: 1.05rem; }
-.b-stake-hint { margin: 8px 2px 0; font-size: .88rem; }
+.bt { --lv: var(--slate); }
+.is-easy { --lv: var(--teal-deep); }
+.is-medium { --lv: #8a5a00; }
+.is-hard { --lv: var(--red-fill); }
 
-/* ---------- difficulty picker ---------- */
-.b-diffs { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
-
-.b-diff {
-  display: flex; flex-direction: column; gap: 4px; align-items: flex-start;
-  padding: 14px 16px; border-radius: var(--radius); cursor: pointer;
-  font-family: var(--font); text-align: left; color: var(--ink);
-  background: var(--surface); border: 3px solid var(--surface); box-shadow: var(--shadow-soft);
-  transition: transform .12s, border-color .12s;
+.bt h1:focus { outline: none; }   /* focused by script on a new screen, never by Tab */
+.bt-title {
+  font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: .015em; line-height: .92;
+  font-size: clamp(3rem, 8vw, 6rem); margin: 0; color: var(--ink); overflow-wrap: anywhere;
 }
-.b-diff:hover:not(:disabled) { transform: translateY(-3px); }
-.b-diff.on { border-color: var(--primary); }
-.b-diff.easy.on { border-color: var(--grass); }
-.b-diff.medium.on { border-color: var(--secondary); }
-.b-diff.hard.on { border-color: var(--ruby); }
-.b-diff:disabled, .b-diff.empty { opacity: .55; cursor: not-allowed; box-shadow: none; }
-.b-diff-name { font-weight: 800; font-size: 1.05rem; letter-spacing: .02em; }
-.b-diff-stake { font-weight: 800; color: var(--primary-dark); display: inline-flex; align-items: center; gap: 5px; }
-.b-diff-meta { font-size: .8rem; color: var(--ink-soft); }
+:lang(th) .bt-title { font-family: var(--font-hud); font-weight: 700; letter-spacing: 0; line-height: 1.2; font-size: clamp(2.1rem, 5.6vw, 4rem); }
+.bt-sub { font-family: var(--font-hud); font-weight: 700; font-size: 1.3rem; margin: 34px 0 12px; }
+.bt-hint { text-align: center; color: var(--ink); font-weight: 600; margin: 22px 0 0; }
+.bt .btn .ic, .bt-stat .ic, .bt-side .ic, .bt-chip .ic { flex: none; }
+.bt .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; text-decoration: none; min-height: 48px; }
+.bt-go.btn { min-height: 62px; padding: 0 44px; font-size: 1.3rem; --cut: 16px; }
 
-/* ---------- opponents ---------- */
-.b-opps { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
-
-.b-opp {
-  display: flex; align-items: center; gap: 12px; padding: 12px 14px;
-  background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow-soft);
-  border: 3px solid var(--surface);
-}
-.b-opp.locked { opacity: .6; background: var(--surface-2); border-color: var(--line); box-shadow: none; }
-.b-opp-face {
-  font-size: 1.7rem; width: 48px; height: 48px; flex: none; border-radius: 50%;
-  display: grid; place-items: center; background: var(--surface-2);
-}
-.b-opp-main { flex: 1; min-width: 0; }
-.b-opp-name { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.b-opp-coins { font-size: .86rem; color: var(--ink-soft); font-weight: 700; display: flex; align-items: center; gap: 5px; }
-.b-vs-face .avatar-img { border-radius: 50%; }
-.b-opp-why { font-size: .76rem; color: var(--ink-soft); margin-top: 2px; }
-.b-go { padding: 8px 16px; font-size: .9rem; }
-.b-locked { font-size: 1.2rem; color: var(--ink-soft); }
-
-/* ---------- the fight ---------- */
-.b-fight { max-width: 760px; margin: 0 auto; }
-
-.b-vs {
-  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px;
-  background: linear-gradient(135deg, #fbf4ec, #fbecf2);
-  border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow-soft);
-}
-.b-vs-side { text-align: center; min-width: 0; }
-.b-vs-face {
-  font-size: 2.1rem; width: 62px; height: 62px; margin: 0 auto 4px; border-radius: 50%;
-  display: grid; place-items: center; background: var(--surface);
-}
-.b-vs-name { font-weight: 800; font-size: .95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.b-vs-mid { text-align: center; }
-.b-vs-word { font-weight: 800; font-size: 1.4rem; color: var(--red-ink); letter-spacing: .06em; }
-.b-vs-stake { font-weight: 800; color: var(--primary-dark); }
-.b-timer { font-weight: 800; font-size: .95rem; margin-top: 4px; color: var(--ink-soft); }
-.b-timer.low { color: var(--red-ink); animation: pulse 1s ease-in-out infinite; }
-.b-fight-sub { text-align: center; margin: 10px 0 16px; }
-
-/* ---------- result ---------- */
-.b-result {
-  max-width: 700px; margin: 0 auto; text-align: center;
-  background: var(--surface); border-radius: var(--radius); padding: 26px 22px;
-  box-shadow: var(--shadow-soft); border: 4px solid var(--surface);
-}
-.b-result.win { border-color: var(--grass); }
-.b-result.lose { border-color: var(--line); }
-.b-result h2 { margin: 6px 0 4px; }
-.b-result-coins { font-weight: 800; font-size: 1.05rem; margin: 0 0 6px; }
-.b-late { color: var(--red-ink); font-weight: 700; font-size: .9rem; margin: 0 0 6px; }
-.b-result-wallet {
-  display: inline-block; font-size: 1.15rem; font-weight: 800;
-  background: #fbf7ec; border-radius: 2px; padding: 6px 18px; margin-bottom: 14px;
-}
-.b-result .ch-result { text-align: left; margin: 14px 0; }
-.b-result-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-
-/* a losing entry in the history list */
-.q-history-list .q-h-coins.down { color: var(--red-ink); }
-
-@media (max-width: 560px) {
-  .b-vs { grid-template-columns: 1fr; gap: 6px; }
-  .b-vs-word { font-size: 1.1rem; }
+.bt-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 20px; }
+.bt-chip {
+  flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; background: var(--lv); color: #fff;
+  font-family: var(--font-hud); font-weight: 700; font-size: 1.05rem; border-radius: 2px;
 }
 
-/* =========================================================================
-   Duels — write your own question and send it to a classmate (js/duel.js).
-   Reuses the fight header, the result card and challenge.css's question
-   styles; only the writing desk and the duel cards are new.
-   ========================================================================= */
-
-.d-section > h4 { margin: 18px 0 8px; font-size: .95rem; color: var(--ink-soft); }
-.d-blurb { margin: 0 0 12px; }
-
-/* ---------- a duel waiting for someone ---------- */
-.d-card {
-  display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 10px;
-  background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow-soft);
-  border: 3px solid var(--secondary);
+/* ---------- the strip above the fights ---------- */
+.bt-strip { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-family: var(--font-hud); font-weight: 600; }
+.bt-stat { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; margin-right: 14px; }
+.bt-stat b { font-size: 1.35rem; }
+.bt-stat .ic { color: var(--gold-ink); }
+.bt-stat + .bt-stat .ic { color: var(--ink-soft); }
+.bt-stat + .bt-stat { margin-right: auto; }
+.bt-side {
+  position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; text-decoration: none;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line-2); border-radius: 2px; font-weight: 700;
 }
-/* One I sent is waiting on THEM, so it must not shout for my attention the way
-   one addressed to me does. */
-.d-card.sent { border-color: var(--surface); opacity: .85; }
-.d-face {
-  font-size: 1.5rem; width: 46px; height: 46px; flex: none; border-radius: 50%;
-  display: grid; place-items: center; background: #fbf4ec;
+.bt-side:hover { background: var(--surface-2); }
+.bt-side em { font-style: normal; min-width: 24px; height: 24px; padding: 0 6px; display: grid; place-items: center; background: var(--red-fill); color: #fff; border-radius: 2px; font-size: .9rem; }
+.bt a:focus-visible, .bt summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* A classmate is waiting, or a fight is still on. */
+.bt-call {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; margin-top: 18px; padding: 12px 16px 12px 12px;
+  background: var(--slate); color: #fff; text-decoration: none; border-radius: 3px;
 }
-.d-main { flex: 1; min-width: 0; }
-.d-name { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.d-meta { font-size: .84rem; color: var(--ink-soft); font-weight: 600; }
-.d-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.d-write { margin-top: 12px; }
-.d-history { margin-top: 16px; }
-.q-history-list .q-h-coins.zero { color: var(--ink-soft); }
+.bt-call-face { display: grid; place-items: center; width: 60px; height: 60px; background: var(--surface); color: var(--red-ink); border-radius: 2px; overflow: hidden; }
+.bt-call b { display: block; font-family: var(--font-hud); font-size: 1.15rem; line-height: 1.3; }
+.bt-call small { font-size: .92rem; color: #d3dbe2; }
 
-/* ---------- the writing desk ---------- */
-.d-compose { max-width: 720px; margin: 0 auto; }
-.d-compose-head { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
-.d-compose-head h2 { margin: 0; font-size: 1.25rem; }
-
-/* The one rule a student has to know before they start typing, said once,
-   where they cannot miss it — Kru CJ rejects anything else. */
-.d-topic {
-  background: var(--surface-2); border-left: 5px solid var(--primary);
-  border-radius: 3px; padding: 10px 14px; margin: 12px 0 18px;
-  font-size: .92rem; font-weight: 600; line-height: 1.5;
+/* ---------- 1. pick your fight ---------- */
+.bt-pick .bt-title { text-align: center; margin: 30px 0 22px; }
+.bt-fights { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.bt-fight {
+  position: relative; display: grid; align-content: end; min-height: 390px; padding: 24px 26px; overflow: hidden; cursor: pointer;
+  background: var(--lv); color: #fff; isolation: isolate;
+  clip-path: polygon(0 0, calc(100% - 34px) 0, 100% 34px, 100% 100%, 34px 100%, 0 calc(100% - 34px));
+  transition: transform .16s ease, filter .16s ease;
 }
-
-.d-field { margin-bottom: 16px; }
-.d-label { display: block; font-weight: 800; font-size: .9rem; margin-bottom: 6px; }
-.d-hint { font-size: .82rem; color: var(--ink-soft); margin: 6px 0 0; line-height: 1.5; }
-.d-types { display: flex; gap: 8px; flex-wrap: wrap; }
-
-.d-choices { display: grid; gap: 8px; }
-.d-choice { display: flex; align-items: center; gap: 10px; }
-.d-choice input[type=radio], .d-choice input[type=checkbox] { width: 20px; height: 20px; flex: none; }
-.d-choice .ltr {
-  font-weight: 800; width: 26px; flex: none; text-align: center; color: var(--ink-soft);
+.bt-fight input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.bt-fight .rings { position: absolute; z-index: -1; top: -22px; right: -34px; width: 270px; height: 270px; color: rgba(255, 255, 255, .26); }
+.bt-fight-name { font-family: var(--font-display); font-size: clamp(3.6rem, 7vw, 5.6rem); line-height: .9; text-transform: uppercase; }
+:lang(th) .bt-fight-name { font-family: var(--font-hud); font-weight: 700; font-size: clamp(2.4rem, 4.6vw, 3.6rem); line-height: 1.25; }
+.bt-fight-stake { display: flex; align-items: center; gap: 9px; margin: 8px 0 10px; font-family: var(--font-hud); }
+.bt-fight-stake b { font-size: 2.2rem; line-height: 1; }
+.bt-fight-stake small { font-size: 1rem; font-weight: 600; }
+.bt-fight-facts { display: flex; align-items: center; gap: 7px; min-height: 28px; font-weight: 600; }
+.bt-fight:not(.closed):hover { transform: translateY(-5px); }
+/* Picked: a thick white frame inside the edge and a tick, and the other two step back. */
+.bt-fight:has(:checked)::before {
+  content: ''; position: absolute; inset: 9px; border: 4px solid #fff; pointer-events: none;
+  clip-path: polygon(0 0, calc(100% - 30px) 0, 100% 30px, 100% 100%, 30px 100%, 0 calc(100% - 30px));
 }
-.d-choice .ch-input { flex: 1; min-width: 0; }
-
-/* ---------- Kru CJ's verdict ---------- */
-.d-review {
-  display: flex; gap: 14px; align-items: flex-start;
-  border-radius: var(--radius); padding: 14px 16px; margin: 16px 0;
-  border: 3px solid var(--surface); background: var(--surface); box-shadow: var(--shadow-soft);
+.bt-fight:has(:checked)::after, .bt-foe:has(:checked)::after {
+  content: ''; position: absolute; top: 22px; left: 22px; width: 44px; height: 44px; background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f1923' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 5 5L19.5 7'/%3E%3C/svg%3E") center / 28px no-repeat;
 }
-.d-review.ok { border-color: var(--grass); background: #ecfbef; }
-.d-review.no { border-color: var(--secondary); background: #fbf6ec; }
-.d-review.thinking { border-color: var(--line); }
-.d-review-text { flex: 1; min-width: 0; line-height: 1.6; }
-.d-review-text p { margin: 4px 0 0; }
-.d-flags { margin: 8px 0 0; padding-left: 20px; font-size: .88rem; color: var(--ink-soft); }
-.d-flags li { margin-bottom: 3px; }
+.bt-fights:has(:checked) .bt-fight:not(:has(:checked)) { filter: saturate(.55) brightness(.82); }
+.bt-fight:has(:focus-visible) { filter: none; }
+.bt-fight:has(:focus-visible)::before { content: ''; position: absolute; inset: 9px; border: 4px solid #fff; outline: 3px solid var(--slate); }
+.bt-fight.closed { cursor: not-allowed; background: #5c6975; }
+.bt-broke { text-align: center; font-weight: 600; margin-top: 18px; }
+.bt-broke a { color: var(--ink); font-weight: 700; }
 
-.d-submit { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
-.d-send { border-top: 2px dashed var(--line-2); padding-top: 16px; margin-top: 8px; }
+/* ---------- the bar that appears once something is picked ---------- */
+/* No box of their own, so the bar can stick to the screen while the roster scrolls. */
+#btNext, #btVs { display: contents; }
+.bt-bar {
+  position: sticky; bottom: 16px; z-index: 20; display: flex; align-items: center; justify-content: flex-end; gap: 22px; margin-top: 20px; padding: 12px 12px 12px 22px;
+  background: var(--surface); border-left: 8px solid var(--lv); box-shadow: var(--float), 0 0 0 1px var(--line);
+  animation: bt-rise .22s ease-out;
+}
+@keyframes bt-rise { from { transform: translateY(26px); opacity: 0; } }
+.bt-bar p { flex: 1; min-width: 0; margin: 0; display: grid; }
+.bt-bar p b { font-family: var(--font-hud); font-size: 1.3rem; line-height: 1.25; overflow-wrap: anywhere; }
+.bt-bar p span { font-weight: 500; }
+.bt-vsface { display: flex; align-items: center; }
+.bt-vsface .avatar-img, .bt-vsface .avatar-emoji { display: grid; place-items: center; background: var(--surface-2); border-radius: 2px; }
+.bt-vsface i { z-index: 1; margin: 0 -8px; padding: 1px 9px; background: var(--red-fill); color: #fff; font: 400 1.35rem/1.2 'Bebas Neue', var(--font-display); }
+.bt-vsdo { display: flex; gap: 10px; }
+.bt-vsdo .btn.ghost { min-height: 62px; padding: 0 22px; }
+.bt-vsdo .bt-go { padding: 0 28px; }
 
-@media (max-width: 560px) {
-  .d-card { flex-wrap: wrap; }
-  .d-actions { width: 100%; }
-  .d-actions .btn { flex: 1; }
+/* ---------- 2. pick your opponent ---------- */
+.bt-headline { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 22px; }
+.bt-search { position: relative; display: block; width: min(300px, 100%); }
+.bt-search .ic { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--ink-soft); pointer-events: none; }
+.bt-search input { width: 100%; min-height: 48px; padding: 8px 14px 8px 42px; font: inherit; color: var(--ink); background: var(--surface); border: 2px solid var(--line-2); }
+.bt-roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+.bt-foe {
+  position: relative; display: grid; align-content: start; padding-bottom: 12px; background: var(--surface); cursor: pointer;
+  border: 1px solid var(--line); border-radius: 3px; overflow: hidden; transition: transform .14s ease;
+}
+.bt-foe input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.bt-foe-face { display: grid; place-items: center; aspect-ratio: 1; background: var(--surface-2); overflow: hidden; }
+.bt-foe-face .avatar-img { width: 100%; height: 100%; border-radius: 0; }
+.bt-foe-name { padding: 10px 12px 2px; font-family: var(--font-hud); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.bt-foe-coins { display: flex; align-items: center; gap: 5px; padding: 0 12px; margin-top: auto; color: var(--gold-ink); font-weight: 700; }
+.bt-foe:hover { transform: translateY(-4px); box-shadow: var(--float); }
+.bt-foe:has(:checked) { border-color: var(--lv); box-shadow: 0 0 0 4px var(--lv); }
+.bt-foe:has(:checked)::after { top: 0; left: 0; width: 38px; height: 38px; background-color: var(--lv); filter: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 5 5L19.5 7'/%3E%3C/svg%3E"); background-size: 24px; }
+.bt-foe:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 5px; }
+.bt-closed { margin-top: 26px; }
+.bt-closed summary { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--font-hud); font-weight: 700; }
+.bt-closed summary::before { content: '▸'; margin-right: 9px; }
+.bt-closed[open] summary::before { content: '▾'; }
+.bt-closed ul { list-style: none; margin: 4px 0 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 3px; }
+.bt-closed li { display: grid; grid-template-columns: 40px minmax(0, 200px) minmax(0, 1fr); align-items: center; gap: 12px; padding: 8px 14px; }
+.bt-closed li + li { border-top: 1px solid var(--line); }
+.bt-closed li span:last-child { color: var(--ink-soft); }
+
+/* ---------- 3. write a question ---------- */
+.bt-write .bt-title { font-size: clamp(2.6rem, 6vw, 4.4rem); margin-bottom: 22px; }
+:lang(th) .bt-write .bt-title { font-size: clamp(1.9rem, 4.6vw, 3rem); }
+.bt-desk { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 34px; align-items: start; }
+.bt-form { background: var(--surface); border: 1px solid var(--line); border-radius: 3px; padding: 26px; }
+.bt-form fieldset { border: 0; margin: 24px 0 0; padding: 0; min-width: 0; }
+.bt-label, .bt-form legend { display: block; font-family: var(--font-hud); font-weight: 700; font-size: 1.12rem; margin: 24px 0 9px; padding: 0; }
+.bt-form legend { margin-top: 0; }
+.bt-topic { margin: 0; line-height: 1.55; }
+.bt-help { margin: -3px 0 12px; color: var(--ink-soft); line-height: 1.5; }
+.bt-form .ch-input + .bt-help { margin: 8px 0 0; }
+.bt-types { display: flex; gap: 8px; flex-wrap: wrap; }
+.bt-types legend { float: left; width: 100%; }
+.bt-types label { position: relative; flex: 1 1 130px; }
+.bt-types input { position: absolute; opacity: 0; }
+.bt-types span { display: grid; place-items: center; min-height: 50px; padding: 6px 12px; text-align: center; border: 2px solid var(--line-2); border-radius: 2px; font-family: var(--font-hud); font-weight: 700; }
+.bt-types :checked + span { background: var(--slate); border-color: var(--slate); color: #fff; }
+.bt-types :focus-visible + span { outline: 2px solid var(--ink); outline-offset: 3px; }
+.bt-types :disabled:not(:checked) + span { opacity: .5; }
+.bt-form .ch-area, .bt-form .ch-input { font-size: 1.05rem; }
+.bt-form .ch-area:disabled, .bt-form .ch-input:disabled { opacity: 1; color: var(--ink); }
+.bt-choice { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px; margin-bottom: 10px; }
+.bt-right { position: relative; }
+.bt-right input { position: absolute; opacity: 0; }
+.bt-right span {
+  display: grid; place-items: center; height: 100%; min-height: 50px; border: 2px solid var(--line-2); border-radius: 2px; background: var(--surface);
+  font-family: var(--font-hud); font-weight: 700; font-size: 1.15rem;
+}
+.bt-right:hover span { border-color: var(--teal-deep); }
+.bt-right :checked + span { background: var(--teal-deep); border-color: var(--teal-deep); color: #fff; }
+.bt-right :checked + span::after { content: '✓'; position: absolute; right: 5px; top: 1px; font-size: .85rem; }
+.bt-right :focus-visible + span { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+.bt-see { position: sticky; top: 84px; }
+.bt-see > .bt-label { margin-top: 0; }
+.bt-card { background: var(--surface); border-radius: 3px; border: 1px solid var(--line); border-top: 8px solid var(--lv); overflow: hidden; }
+.bt-card-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--surface-2); }
+.bt-card .bt-vsface .avatar-img { background: var(--surface); }
+.bt-pot-coins { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-hud); font-weight: 700; font-size: 1.3rem; color: var(--gold-ink); }
+#btPreview { padding: 16px 18px 18px; }
+.bt-card-q { margin: 0; font-weight: 700; font-size: 1.12rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bt-card-q.empty { color: var(--ink-soft); font-weight: 500; }
+.bt-card ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 7px; }
+.bt-card li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: var(--surface-2); border-radius: 2px; overflow-wrap: anywhere; font-weight: 600; }
+.bt-card li > span:first-child { font-family: var(--font-hud); color: var(--ink-soft); }
+.bt-card li em { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; font-style: normal; font-size: .84rem; color: var(--teal-ink); white-space: nowrap; }
+.bt-card-line { margin: 14px 0 0; padding: 12px 14px; border: 2px dashed var(--line-2); color: var(--ink-soft); }
+.bt-verdict { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 14px; align-items: center; margin-top: 14px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 3px; line-height: 1.5; }
+.bt-verdict.ok { border: 2px solid var(--teal-deep); }
+.bt-verdict.no { border: 2px solid var(--gold-ink); }
+.bt-verdict p { margin: 2px 0 0; }
+.bt-verdict ul { margin: 6px 0 0; padding-left: 18px; }
+.bt-send { display: grid; gap: 10px; margin-top: 16px; }
+.bt-send .bt-go { padding: 8px 20px; line-height: 1.2; }
+.bt-no { margin: 0; padding: 14px 16px; background: var(--surface); border: 2px solid var(--gold-ink); border-radius: 3px; font-weight: 600; }
+
+/* ---------- questions for you, history ---------- */
+.bt-list .bt-title { margin-bottom: 24px; }
+.bt-calls { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
+.bt-callcard { display: grid; justify-items: center; align-content: start; gap: 8px; padding: 26px 22px 22px; text-align: center; background: var(--surface); border: 1px solid var(--line); border-top: 8px solid var(--lv); border-radius: 3px; }
+.bt-callcard h2 { font-family: var(--font-hud); font-size: 1.25rem; line-height: 1.3; margin: 6px 0 0; }
+.bt-callcard p { margin: 0; }
+.bt-callcard-stake { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-hud); font-weight: 700; font-size: 1.1rem; }
+.bt-callcard-do { display: grid; gap: 8px; width: 100%; margin-top: 10px; }
+.bt .btn.ghost.sure { box-shadow: inset 0 0 0 2px var(--red-fill); color: var(--red-ink); }
+.bt-rows { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 3px; }
+.bt-rows li { display: flex; align-items: center; gap: 14px; padding: 11px 16px; }
+.bt-rows li + li { border-top: 1px solid var(--line); }
+.bt-row-face { flex: none; display: grid; place-items: center; width: 48px; height: 48px; overflow: hidden; background: var(--surface-2); border-radius: 2px; }
+.bt-row-main { flex: 1; min-width: 0; display: grid; }
+.bt-row-main b { overflow-wrap: anywhere; }
+.bt-row-main small { color: var(--ink-soft); font-size: .9rem; overflow-wrap: anywhere; }
+.bt-row-coins { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-hud); font-weight: 700; font-size: 1.25rem; white-space: nowrap; color: var(--ink-soft); }
+.won .bt-row-coins { color: var(--teal-ink); }
+.lost .bt-row-coins { color: var(--red-ink); }
+
+/* ---------- the arena ---------- */
+.bt-portrait {
+  display: grid; width: 132px; aspect-ratio: .92; min-height: 0; padding: 6px; background: var(--slate); grid-template: minmax(0, 1fr) / minmax(0, 1fr); overflow: hidden;
+  clip-path: polygon(50% 0, 98% 24%, 98% 76%, 50% 100%, 2% 76%, 2% 24%);
+}
+.bt-portrait > * { width: 100% !important; height: 100% !important; border-radius: 0; background: var(--surface-2); clip-path: polygon(50% 0, 98% 24%, 98% 76%, 50% 100%, 2% 76%, 2% 24%); }
+.bt-portrait .avatar-emoji { display: grid; place-items: center; }
+.bt-arena { max-width: 860px; margin: 0 auto; }
+.bt-versus { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; }
+.bt-corner { display: grid; justify-items: center; gap: 8px; min-width: 0; text-align: center; }
+.bt-corner b { font-family: var(--font-hud); font-size: 1.15rem; line-height: 1.3; overflow-wrap: anywhere; }
+.bt-corner:not(.them) .bt-portrait { background: var(--red); }
+.bt-pot { display: grid; justify-items: center; gap: 6px; }
+.bt-clock, .bt-vsword { min-width: 150px; text-align: center; font: 400 6.6rem/.85 'Bebas Neue', var(--font-display); font-variant-numeric: tabular-nums; color: var(--ink); }
+.bt-clock.low { color: var(--red-ink); }
+.bt-line { text-align: center; font-weight: 600; margin: 18px 0; }
+.bt-steps { display: flex; gap: 6px; margin-bottom: 14px; }
+.bt-steps i { flex: 1; height: 8px; background: var(--surface-3); transform: skewX(-18deg); }
+.bt-steps .done { background: var(--teal-deep); }
+.bt-steps .on { background: var(--red); }
+.bt-q { padding: 26px; border: 1px solid var(--line); }
+.bt-q .ch-q-text { font-size: 1.35rem; line-height: 1.45; margin-bottom: 18px; overflow-wrap: anywhere; }
+.bt-q .ch-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.bt-q .ch-choice { min-height: 62px; font-size: 1.08rem; padding: 10px 14px; }
+.bt-q .ch-choice .ltr { border-radius: 2px; }
+.bt-q .ch-choice:has(:checked) { background: var(--slate); border-color: var(--slate); color: #fff; }
+.bt-q .ch-choice:has(:checked) .ltr { color: var(--ink); }
+.bt-q .ch-choice:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+.bt-do { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
+.bt-do .btn.ghost { min-height: 62px; padding: 0 24px; }
+.bt-go.sure.btn { background: var(--slate); }
+
+/* ---------- the result ---------- */
+.bt-end { max-width: 860px; margin: 0 auto; }
+.bt-end-top { display: grid; justify-items: center; text-align: center; padding: 34px 24px 38px; color: #fff; background: #44525f; clip-path: polygon(0 0, calc(100% - 40px) 0, 100% 40px, 100% 100%, 40px 100%, 0 calc(100% - 40px)); }
+.bt-end.won .bt-end-top, .bt-end.sent .bt-end-top { background: var(--teal-deep); }
+.bt-end-top .bt-portrait { width: 170px; background: #fff; }
+.bt-end-top h1 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: clamp(3.4rem, 9vw, 6.4rem); line-height: .95; margin: 14px 0 0; color: #fff; }
+:lang(th) .bt-end-top h1 { font-family: var(--font-hud); font-weight: 700; font-size: clamp(2.2rem, 6vw, 4rem); line-height: 1.25; }
+.bt-end-top p { margin: 6px 0 0; font-weight: 600; font-size: 1.1rem; max-width: 52ch; text-wrap: balance; }
+.bt-end-top .bt-end-coins { display: inline-flex; align-items: center; gap: 12px; font: 400 4rem/1 'Bebas Neue', var(--font-display); }
+.bt-end-qs { display: grid; gap: 12px; margin-top: 18px; }
+.bt-res { display: grid; grid-template-columns: 48px minmax(0, 1fr); background: var(--surface); border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+.bt-res > span { display: grid; place-items: center; background: var(--teal-deep); color: #fff; font-size: 1.3rem; font-weight: 700; }
+.bt-res.bad > span { background: var(--red-fill); }
+.bt-res > div { padding: 14px 18px; overflow-wrap: anywhere; }
+.bt-res p { margin: 4px 0 0; }
+.bt-res .key { color: var(--teal-ink); font-weight: 700; }
+
+@media (max-width: 1000px) {
+  .bt-desk { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .bt-see { position: static; }
+}
+@media (max-width: 760px) {
+  .bt-pick .bt-title { margin: 22px 0 16px; }
+  .bt-fights { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .bt-fight { min-height: 150px; padding: 20px 22px; align-content: center; clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 100%, 0 calc(100% - 24px)); }
+  .bt-fight .rings { width: 176px; height: 176px; top: -14px; right: -40px; }
+  .bt-fight-name { font-size: 3.6rem; }
+  .bt-fight-stake { margin: 2px 0 4px; }
+  .bt-fight-stake b { font-size: 1.7rem; }
+  .bt-fight-stake .ic { width: 26px; height: 26px; }
+  .bt-fight:has(:checked)::before { inset: 6px; }
+  .bt-fight:has(:checked)::after { top: auto; bottom: 18px; left: auto; right: 18px; width: 40px; height: 40px; }
+  .bt-stat { margin-right: 0; }
+  .bt-strip { gap: 8px 16px; }
+  .bt-side { flex: 1 1 40%; justify-content: center; padding: 0 10px; }
+  .bt-call { grid-template-columns: auto minmax(0, 1fr); }
+  .bt-call .btn { grid-column: 1 / -1; }
+  .bt-roster { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+  .bt-foe-name { padding: 8px 9px 2px; font-size: .92rem; }
+  .bt-foe-coins { padding: 0 9px; }
+  .bt-search { width: 100%; }
+  .bt-closed li { grid-template-columns: 40px minmax(0, 1fr); }
+  .bt-closed li span:last-child { grid-column: 2; }
+  .bt-bar { bottom: calc(var(--dock-h) + 8px); gap: 12px; padding: 10px 10px 10px 14px; }
+  .bt-bar .bt-go { padding: 0 30px; min-height: 56px; }
+  .bt-bar p span { font-size: .9rem; line-height: 1.4; }
+  .bt-vsbar { flex-wrap: wrap; }
+  .bt-vsbar p { flex: 1 1 130px; }
+  .bt-vsface .avatar-img { width: 46px; height: 46px; }
+  .bt-vsdo { width: 100%; }
+  .bt-vsdo .btn { flex: 1 1 0; padding: 6px 10px; font-size: 1rem; min-height: 54px; line-height: 1.2; }
+  .bt-vsdo .btn.bt-go { flex-grow: 1.4; font-size: 1.1rem; padding: 6px 10px; }
+  .bt-form { padding: 18px 16px; }
+  .bt-types label { flex: 1 1 0; }
+  .bt-types span { padding: 6px 4px; font-size: .92rem; line-height: 1.3; }
+  .bt-versus { gap: 6px; }
+  .bt-portrait { width: 92px; padding: 4px; }
+  .bt-clock, .bt-vsword { font-size: 4.6rem; min-width: 96px; }
+  .bt-corner b { font-size: .98rem; }
+  .bt-q { padding: 18px 16px; }
+  .bt-q .ch-q-text { font-size: 1.15rem; }
+  .bt-q .ch-choices { grid-template-columns: minmax(0, 1fr); }
+  .bt-do .btn { flex: 1 1 100%; }
+  .bt-do .bt-go { order: -1; }
+  .bt-rows li { flex-wrap: wrap; gap: 8px 12px; padding: 11px 12px; }
+  .bt-rows .btn { flex: 1 1 100%; }
+}
+/* The page is not tall enough for the dock on a wider phone turned sideways. */
+@media (min-width: 641px) and (max-width: 760px) { .bt-bar { bottom: 10px; } }
+@media (prefers-reduced-motion: reduce) {
+  .bt-bar { animation: none; }
+  .bt-fight, .bt-foe { transition: none; }
+  .bt-fight:not(.closed):hover, .bt-foe:hover { transform: none; }
 }

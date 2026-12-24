@@ -216,6 +216,27 @@ const ICON = (() => {
     /* a clipboard with a tick — attendance */
     checkin: make('<path fill-rule="evenodd" d="M9 1.8h6a1.5 1.5 0 0 1 1.5 1.5v.7h2A2.5 2.5 0 0 1 21 6.5v13a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 19.5v-13A2.5 2.5 0 0 1 5.5 4h2v-.7A1.5 1.5 0 0 1 9 1.8Zm7.6 8.3a1.2 1.2 0 0 0-1.7.1l-4 4.5-1.8-1.9a1.2 1.2 0 1 0-1.7 1.7l2.7 2.8a1.2 1.2 0 0 0 1.7 0l4.9-5.5a1.2 1.2 0 0 0-.1-1.7Z"/>'),
 
+    camera: make('<path fill-rule="evenodd" d="M9.3 3.2h5.4a1.6 1.6 0 0 1 1.4.8l1 1.7h2.6A2.3 2.3 0 0 1 22 8v10.3a2.3 2.3 0 0 1-2.3 2.3H4.3A2.3 2.3 0 0 1 2 18.3V8a2.3 2.3 0 0 1 2.3-2.3h2.6l1-1.7a1.6 1.6 0 0 1 1.4-.8ZM12 8.2a4.9 4.9 0 1 0 0 9.8 4.9 4.9 0 0 0 0-9.8Z"/><circle cx="12" cy="13.1" r="2.7" opacity=".55"/>'),
+    dice: make('<path fill-rule="evenodd" d="M5.2 2.6h13.6a2.6 2.6 0 0 1 2.6 2.6v13.6a2.6 2.6 0 0 1-2.6 2.6H5.2a2.6 2.6 0 0 1-2.6-2.6V5.2a2.6 2.6 0 0 1 2.6-2.6Zm2.7 3.7a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4Zm8.2 0a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4ZM12 10.3a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4Zm-4.1 4a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4Zm8.2 0a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4Z"/>'),
+    search: make('<path fill-rule="evenodd" d="M10.3 2.2a8.1 8.1 0 1 1-4.9 14.5 8.1 8.1 0 0 1 4.9-14.5Zm0 2.8a5.3 5.3 0 1 0 0 10.6 5.3 5.3 0 0 0 0-10.6Z"/><path d="m16.8 14.8 4.7 4.7a1.5 1.5 0 0 1-2.1 2.1l-4.7-4.7 2.1-2.1Z" opacity=".55"/>'),
+    /* three sliders — rules and limits */
+    sliders: make('<path d="M3.4 5h17.2a1.4 1.4 0 0 1 0 2.8H3.4a1.4 1.4 0 0 1 0-2.8ZM3.4 10.6h17.2a1.4 1.4 0 0 1 0 2.8H3.4a1.4 1.4 0 0 1 0-2.8ZM3.4 16.2h17.2a1.4 1.4 0 0 1 0 2.8H3.4a1.4 1.4 0 0 1 0-2.8Z" opacity=".45"/><path d="M13.5 3h3.2v6.8h-3.2V3ZM6.5 8.6h3.2v6.8H6.5V8.6Zm8.5 5.6h3.2V21H15v-6.8Z"/>'),
+    /* an envelope — a challenge someone sent you */
+    inbox: make('<path d="M4.3 4h15.4A2.3 2.3 0 0 1 22 6.3v.5l-10 6.4L2 6.8v-.5A2.3 2.3 0 0 1 4.3 4Z"/><path d="M2 9.4v8.3A2.3 2.3 0 0 0 4.3 20h15.4a2.3 2.3 0 0 0 2.3-2.3V9.4l-9.2 5.9a1.5 1.5 0 0 1-1.6 0L2 9.4Z" opacity=".55"/>'),
+
+    /* How hard a fight is, without a colour: one benzene ring for easy, two
+       fused for medium, three for hard. Big and thin, so not one of make()'s. */
+    rings: (n) => {
+      const hexagon = (cx, cy, r) => Array.from({ length: 6 }, (_, i) => {
+        const a = (Math.PI / 3) * i - Math.PI / 2;
+        return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+      }).join(' ');
+      const at = [[[50, 50]], [[31, 50], [69, 50]], [[31, 34], [69, 34], [50, 67]]][n - 1];
+      const r = n === 1 ? 34 : 22;
+      return `<svg class="rings" viewBox="0 0 100 100" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round">${
+        at.map(([x, y]) => `<polygon points="${hexagon(x, y, r)}"/><circle cx="${x}" cy="${y}" r="${(r * 0.48).toFixed(1)}" stroke-width="3.5"/>`).join('')}</svg>`;
+    },
+
     /* The BigBot Chem Arena mark: BigBot's head inside a hexagon.
 
        The hexagon is the benzene ring, the one shape the app already uses for

@@ -1,641 +1,338 @@
 /**
- * Duels — write your own question and send it to a classmate.
+ * Duels: write your own question and send it to a classmate.
  *
- * The other half of js/battle.js. A raid has you answering the teacher's
- * questions; a duel has you WRITING one, getting it past Kru CJ, and making a
- * classmate answer it. If they get it right they take your stake; if they get
- * it wrong you take theirs. Declining costs nobody anything.
+ * The other half of js/battle.js, which owns the page and the arena. A raid has
+ * you answering the teacher's questions; a duel has you WRITING one, getting it
+ * past Kru CJ, and making a classmate answer it. If they get it right they take
+ * your stake; if they get it wrong you take theirs. Declining costs nothing.
  *
- * Module shape follows js/tutor.js and js/feed.js: an IIFE on a top-level
- * const, module-scope state, full innerHTML re-render, inline onclick handlers
- * on `window.Duel`. It borrows battle.js's `#content` for its own screens and
- * calls back to the lobby when it is done, rather than owning a second page.
+ *   Duel.paintWrite(host, { foe, level, stake })   the writing screen
+ *   Duel.paintInbox(host)                          questions for me, and mine still waiting
  *
- * Question markup and answer collection come from js/qrender.js, so the answer
- * shape the server grades is the same one raids and quests produce. The compose
- * form's own fields reuse the same `.ch-input` / `.ch-area` classes rather than
- * inventing new ones — that is what the chemistry key bar (js/chemkey.js, on
- * the feat/chemistry-keys branch) hooks onto, so a student writing "Fe2(SO4)3"
- * gets the subscript pad here for free once that branch lands.
+ * The opponent and the stake are already chosen by the time the writing screen
+ * opens, so it asks for one thing only: the question.
  *
- * Load AFTER i18n.js, api.js, character.js and qrender.js.
+ * The form's fields reuse `.ch-input` / `.ch-area`: that is what the chemistry
+ * key bar (js/chemkey.js) hooks onto, so a student writing "Fe2(SO4)3" gets the
+ * subscript pad here for free.
+ *
+ * Load AFTER i18n.js, avatar.js, api.js, character.js and qrender.js, BEFORE battle.js.
  */
 const Duel = (() => {
   const TYPES = ['mcq', 'multi', 'short'];
-  const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+  const LETTERS = ['A', 'B', 'C', 'D', 'E'];
   const MAX_CHOICES = 5;
 
-  let host = null;        // battle.js's #content
-  let back = null;        // () => battle.js repaints its lobby
-  let rules = null;       // GET /api/battles/settings, handed over by battle.js
-  let opponents = [];
-
-  let data = { duels: [], draft: null, openSent: 0, maxOpen: 3 };
+  let data = { duels: [], openSent: 0, maxOpen: 3 };
+  let host = null;
+  let target = null;      // { foe, level, stake }
   let draft = null;       // the question being written
   let review = null;      // Kru CJ's verdict on it
   let draftId = null;     // set once approved, and what /duels is sent
-  let fight = null;       // an incoming duel being answered
-  let outcome = null;
   let busy = false;
-  let timerId = null;
-  let deadline = null;
 
-  /* -------------------------------- setup ------------------------------- */
-
-  /** battle.js hands over the page bits it owns. */
-  function init(opts) {
-    host = opts.content;
-    back = opts.back;
-    rules = opts.rules;
-    opponents = opts.opponents || [];
-  }
-
-  async function load() {
-    data = await API.get('/api/battles/duels');
-    return data;
-  }
+  async function load() { data = await API.get('/api/battles/duels'); return data; }
 
   const incoming = () => data.duels.filter((d) => d.direction === 'received' && d.status === 'pending');
   const sent = () => data.duels.filter((d) => d.direction === 'sent' && d.status === 'pending');
-  const settled = () => data.duels.filter((d) => d.status !== 'pending');
 
-  /* ------------------------- the lobby's own card ------------------------ */
-
-  /**
-   * The duels section of the battle lobby. Rendered by battle.js inside its own
-   * markup, so this returns a string rather than painting anything.
-   */
-  function sectionHtml() {
-    const waiting = incoming();
-    const mine = sent();
-
-    const waitingHtml = waiting.length ? `
-      <div class="d-incoming">
-        ${waiting.map((d) => `
-          <div class="d-card">
-            <div class="d-face">${avatarHtml(d.opponentAvatar, 42)}</div>
-            <div class="d-main">
-              <div class="d-name">${escapeHtml(t('duel.fromName', { name: d.opponentName }))}</div>
-              <div class="d-meta">${escapeHtml(tDiff(d.difficulty))} · ${t('duel.stake', { n: d.stake })}</div>
-            </div>
-            <div class="d-actions">
-              <button class="btn primary sm" onclick="Duel.answerDuel('${escapeHtml(d.id)}')">${t('duel.answerIt')}</button>
-              <button class="btn ghost sm" onclick="Duel.decline('${escapeHtml(d.id)}')">${t('duel.decline')}</button>
-            </div>
-          </div>`).join('')}
-      </div>` : `<p class="muted">${t('duel.noneIncoming')}</p>`;
-
-    const mineHtml = mine.length ? `
-      <div class="d-sent">
-        <h4>${t('duel.waitingTitle')}</h4>
-        ${mine.map((d) => `
-          <div class="d-card sent">
-            <div class="d-face">${avatarHtml(d.opponentAvatar, 34)}</div>
-            <div class="d-main">
-              <div class="d-name">${escapeHtml(t('duel.toName', { name: d.opponentName }))}</div>
-              <div class="d-meta">${escapeHtml(truncate(d.question, 70))}</div>
-            </div>
-            <button class="btn ghost sm" onclick="Duel.cancel('${escapeHtml(d.id)}')">${t('duel.cancel')}</button>
-          </div>`).join('')}
-      </div>` : '';
-
-    const room = data.openSent < data.maxOpen;
-
-    /* Writing one needs Kru CJ to check it, so with no key configured the
-       button is not offered at all. Duels already SENT still work — they carry
-       their own approved question, and it would be unfair to strand them. */
-    const writeHtml = data.aiEnabled === false
-      ? `<p class="muted">${t('duel.aiOff')}</p>`
-      : `<div class="d-write">
-           <button class="btn primary" onclick="Duel.compose()" ${room ? '' : 'disabled'}>
-             ${t('duel.write')}
-           </button>
-           ${room ? '' : `<p class="muted">${t('duel.tooMany', { n: data.maxOpen })}</p>`}
-         </div>`;
-
-    return `
-      <section class="b-section d-section">
-        <h3>${t('duel.title')}</h3>
-        <p class="muted d-blurb">${t('duel.blurb')}</p>
-        ${waitingHtml}
-        ${mineHtml}
-        ${writeHtml}
-        ${settledHtml()}
-      </section>`;
-  }
-
-  function settledHtml() {
-    const done = settled().slice(0, 8);
-    if (!done.length) return '';
-    return `
-      <div class="q-history d-history">
-        <h4>${t('duel.pastTitle')}</h4>
-        <ul class="q-history-list">
-          ${done.map((d) => {
-            const win = d.outcome === 'win';
-            return `
-              <li>
-                <span class="q-h-icon">${d.opponentAvatar ? avatarHtml(d.opponentAvatar, 28) : ICON.people(22)}</span>
-                <span class="q-h-title">${escapeHtml(duelLine(d))}</span>
-                <span class="q-h-when">${escapeHtml(fmtWhen(d.createdAt))}</span>
-                ${d.outcome
-                  ? `<span class="q-h-coins ${win ? '' : 'down'}">${win ? '+' : '−'}${d.coinsMoved}</span>`
-                  : '<span class="q-h-coins zero">0</span>'}
-              </li>`;
-          }).join('')}
-        </ul>
-      </div>`;
+  /** Finished duels, as rows for the history screen. */
+  function settledRows() {
+    return data.duels.filter((d) => d.status !== 'pending').map((d) => ({
+      at: d.createdAt, face: d.opponentAvatar, coins: d.coinsMoved, text: duelLine(d),
+      win: d.outcome ? d.outcome === 'win' : null,
+    }));
   }
 
   /** One line of history, written from this student's side. */
   function duelLine(d) {
-    if (d.status === 'declined') {
-      return t(d.direction === 'sent' ? 'duel.logTheyDeclined' : 'duel.logIDeclined', { name: d.opponentName });
-    }
-    if (d.status === 'cancelled') return t('duel.logCancelled', { name: d.opponentName });
-    if (d.status === 'expired') return t('duel.logExpired', { name: d.opponentName });
-    const key = d.direction === 'sent'
-      ? (d.outcome === 'win' ? 'duel.logSentWin' : 'duel.logSentLoss')
-      : (d.outcome === 'win' ? 'duel.logGotWin' : 'duel.logGotLoss');
-    return t(key, { name: d.opponentName });
+    const name = d.opponentName, mine = d.direction === 'sent';
+    if (d.status === 'declined') return t(mine ? 'duel.logTheyDeclined' : 'duel.logIDeclined', { name });
+    if (d.status === 'cancelled') return t('duel.logCancelled', { name });
+    if (d.status === 'expired') return t('duel.logExpired', { name });
+    return t(`duel.log${mine ? 'Sent' : 'Got'}${d.outcome === 'win' ? 'Win' : 'Loss'}`, { name });
   }
 
-  const truncate = (s, n) => {
-    const text = String(s || '');
-    return text.length > n ? text.slice(0, n - 1) + '…' : text;
-  };
+  /* --------------------------------- inbox --------------------------------- */
 
-  /* ------------------------------- writing ------------------------------ */
-
-  function blankDraft() {
-    return {
-      type: 'mcq',
-      question: '',
-      choices: ['', '', '', ''],
-      correctIndex: 0,
-      correctIndexes: [],
-      accepted: '',
-      opponentId: '',
-      // Difficulty here only sets the STAKE — a duel brings its own question,
-      // so unlike a raid it never depends on the teacher's bank being filled.
-      difficulty: 'easy',
-    };
-  }
-
-  function compose() {
-    draft = blankDraft();
-    review = null;
-    draftId = null;
-    paintCompose();
-  }
-
-  function paintCompose() {
-    const stake = (rules && rules.stakes && rules.stakes[draft.difficulty]) || 0;
-
+  function paintInbox(el) {
+    host = el;
+    const forMe = incoming(), mine = sent();
     host.innerHTML = `
-      <div class="d-compose">
-        <div class="d-compose-head">
-          <button class="btn ghost sm" onclick="Duel.exit()">${t('common.back')}</button>
-          <h2>${t('duel.writeTitle')}</h2>
-        </div>
-        <p class="muted">${t('duel.writeSub')}</p>
-        <div class="d-topic">${t('duel.topicNote')}</div>
-
-        <div class="d-field">
-          <label class="d-label">${t('duel.typeLabel')}</label>
-          <div class="d-types">
-            ${TYPES.map((ty) => `
-              <button class="btn ${draft.type === ty ? 'primary' : 'ghost'} sm"
-                      onclick="Duel.setType('${ty}')" ${locked() ? 'disabled' : ''}>
-                ${escapeHtml(t('duel.type.' + ty))}
-              </button>`).join('')}
-          </div>
-        </div>
-
-        <div class="d-field">
-          <label class="d-label" for="dq">${t('duel.questionLabel')}</label>
-          <textarea class="ch-area" id="dq" rows="3" placeholder="${escapeHtml(t('duel.questionPh'))}"
-                    ${locked() ? 'disabled' : ''}>${escapeHtml(draft.question)}</textarea>
-        </div>
-
-        ${bodyHtml()}
-        ${reviewHtml()}
-        ${review && review.ok ? sendHtml(stake) : checkHtml()}
+      <div class="bt bt-list">
+        <div class="bt-top">${Battle.backLink('#', t('bt.toArena'))}</div>
+        <h1 class="bt-title">${escapeHtml(t('bt.inbox'))}</h1>
+        ${forMe.length ? `
+          <div class="bt-calls">${forMe.map((d) => `
+            <article class="bt-callcard is-${d.difficulty}">
+              <span class="bt-portrait">${avatarHtml(d.opponentAvatar, 120)}</span>
+              <h2>${escapeHtml(t('duel.fromName', { name: d.opponentName }))}</h2>
+              <p class="bt-callcard-stake">${escapeHtml(tDiff(d.difficulty))} · ${ICON.coin(18)} ${d.stake}</p>
+              <p>${escapeHtml(t('bt.clockStarts'))}</p>
+              <div class="bt-callcard-do">
+                <button class="btn" data-open="${escapeHtml(d.id)}">${escapeHtml(t('duel.answerIt'))}</button>
+                ${twoTap('decline', d.id, 'duel.decline')}
+              </div>
+            </article>`).join('')}</div>`
+          : `<div class="q-empty"><div class="q-empty-ruby">${renderRuby('happy', { size: 120, float: true })}</div><p>${escapeHtml(t('duel.noneIncoming'))}</p></div>`}
+        ${mine.length ? `
+          <h2 class="bt-sub">${escapeHtml(t('duel.waitingTitle'))}</h2>
+          <ul class="bt-rows">${mine.map((d) => `
+            <li>
+              <span class="bt-row-face">${avatarHtml(d.opponentAvatar, 46)}</span>
+              <span class="bt-row-main"><b>${escapeHtml(t('duel.toName', { name: d.opponentName }))}</b><small>${chem(d.question)}</small></span>
+              <span class="bt-row-coins">${d.stake} ${ICON.coin(18)}</span>
+              ${twoTap('cancel', d.id, 'duel.cancel')}
+            </li>`).join('')}</ul>` : ''}
       </div>`;
+    host.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => open(b.dataset.open, b)));
+    host.querySelectorAll('[data-reply]').forEach((b) => b.addEventListener('click', () => {
+      // First tap asks, second does it. No browser box in the middle of a game.
+      if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = t('bt.sure'); return; }
+      reply(b.dataset.id, b.dataset.reply);
+    }));
   }
 
-  /** Once Kru CJ has approved it, the question is frozen — edit it and re-check. */
+  const twoTap = (kind, id, label) =>
+    `<button class="btn ghost" data-reply="${kind}" data-id="${escapeHtml(id)}">${escapeHtml(t(label))}</button>`;
+
+  async function open(id, btn) {
+    if (busy) return;
+    busy = true; btn.disabled = true;
+    try {
+      const { duel: d } = await API.post(`/api/battles/duels/${id}/open`, {});
+      Fight.set({
+        foe: { name: d.challengerName, avatar: d.challengerAvatar },
+        stake: d.stake,
+        deadline: d.answerBy ? Date.parse(d.answerBy) : null,
+        line: t('duel.answerSub', { name: d.challengerName, n: d.stake }),
+        questions: [d.question],
+        send: (answers) => API.post(`/api/battles/duels/${id}/answer`, { answers }),
+      });
+      Battle.go('#fight');
+    } catch (e) {
+      toast(Battle.reasonText(e.message), 'bad');
+      await Battle.refresh();
+      Battle.go('#inbox');
+    } finally { busy = false; }
+  }
+
+  async function reply(id, kind) {
+    if (busy) return;
+    busy = true;
+    try {
+      await API.post(`/api/battles/duels/${id}/${kind}`, {});
+      toast(t(kind === 'decline' ? 'duel.declined' : 'duel.cancelled'), 'good');
+    } catch (e) { toast(Battle.reasonText(e.message), 'bad'); }
+    finally { busy = false; await Battle.refresh(); Battle.go('#inbox'); }
+  }
+
+  /* --------------------------------- writing -------------------------------- */
+
+  const blank = () => ({ type: 'mcq', question: '', choices: ['', '', '', ''], correctIndex: -1, correctIndexes: [], accepted: '' });
+
+  /* The words survive a refresh, or going back to pick someone else. Kept for
+     this tab and this student only. */
+  const KEY = () => 'cq_duel_' + (API.user() || {}).id;
+  const keep = () => { try { sessionStorage.setItem(KEY(), JSON.stringify({ draft, review, draftId })); } catch { /* private mode */ } };
+  function recall() {
+    try { ({ draft, review, draftId } = JSON.parse(sessionStorage.getItem(KEY())) || {}); } catch { draft = null; }
+    if (!draft) reset();
+  }
+  function reset() { draft = blank(); review = null; draftId = null; sessionStorage.removeItem(KEY()); }
+
+  /** Once Kru CJ has approved it the question is frozen: change it and it is checked again. */
   const locked = () => !!(review && review.ok);
 
-  function bodyHtml() {
+  function paintWrite(el, to) {
+    host = el; target = to;
+    if (!draft) recall();
+    const { foe, level, stake } = target;
+    const why = foe.can[level].duel;
+    const lock = locked() || busy ? 'disabled' : '';
+    host.innerHTML = `
+      <div class="bt bt-write is-${level}">
+        <div class="bt-top">${Battle.backLink('#' + level, t('bt.changeFoe'))}
+          <span class="bt-chip">${escapeHtml(tDiff(level))} · ${ICON.coin(17)} ${stake}</span></div>
+        <h1 class="bt-title">${escapeHtml(t('duel.writeTitle'))}</h1>
+        <div class="bt-desk">
+          <form class="bt-form" id="btForm" autocomplete="off">
+            <p class="bt-topic">${escapeHtml(t('duel.topicNote'))}</p>
+            <fieldset class="bt-types">
+              <legend>${escapeHtml(t('duel.typeLabel'))}</legend>
+              ${TYPES.map((ty) => `<label><input type="radio" name="dtype" value="${ty}" ${draft.type === ty ? 'checked' : ''} ${lock}><span>${escapeHtml(t('duel.type.' + ty))}</span></label>`).join('')}
+            </fieldset>
+            <label class="bt-label" for="dq">${escapeHtml(t('duel.questionLabel'))}</label>
+            <textarea class="ch-area" id="dq" rows="4" placeholder="${escapeHtml(t('duel.questionPh'))}" ${lock}>${escapeHtml(draft.question)}</textarea>
+            ${answerFields(lock)}
+          </form>
+          <aside class="bt-see">
+            <h2 class="bt-label">${escapeHtml(t('bt.theySee', { name: foe.name }))}</h2>
+            <div class="bt-card">
+              <div class="bt-card-top"><span class="bt-vsface">${avatarHtml((API.user() || {}).avatar, 46)}<i>VS</i>${avatarHtml(foe.avatar, 46)}</span>
+                <span class="bt-pot-coins">${ICON.coin(20)} ${stake}</span></div>
+              <div id="btPreview"></div>
+            </div>
+            <div id="btVerdict">${verdictHtml()}</div>
+            <div class="bt-send">
+              ${why ? `<p class="bt-no">${escapeHtml(Battle.reasonText(why, foe, level))}</p>`
+                : locked()
+                  ? `<button class="btn bt-go" id="dSend" ${busy ? 'disabled' : ''}>${escapeHtml(t('bt.sendTo', { name: foe.name }))}</button>
+                     <button class="btn ghost" id="dEdit" ${busy ? 'disabled' : ''}>${escapeHtml(t('duel.editAgain'))}</button>`
+                  : `<button class="btn bt-go" id="dCheck" ${busy ? 'disabled' : ''}>${escapeHtml(t(busy ? 'duel.checking' : 'duel.check'))}</button>`}
+            </div>
+          </aside>
+        </div>
+      </div>`;
+    paintPreview();
+
+    const form = host.querySelector('#btForm');
+    form.addEventListener('submit', (e) => e.preventDefault());
+    form.addEventListener('input', () => { read(); keep(); paintPreview(); });
+    host.querySelectorAll('[name=dtype]').forEach((r) => r.addEventListener('change', () => {
+      read(); draft.type = r.value; keep(); repaint();
+      host.querySelector(`[name=dtype][value=${r.value}]`).focus({ preventScroll: true });
+    }));
+    on('#dAdd', () => { read(); draft.choices.push(''); keep(); repaint(); host.querySelector(`.bt-choice:last-child .ch-input`).focus(); });
+    on('#dCheck', check); on('#dSend', send);
+    on('#dEdit', () => { review = null; draftId = null; keep(); repaint(); host.querySelector('#dq').focus(); });
+  }
+  const repaint = () => paintWrite(host, target);
+  const on = (sel, fn) => { const el = host.querySelector(sel); if (el) el.addEventListener('click', fn); };
+
+  function answerFields(lock) {
     if (draft.type === 'short') {
       return `
-        <div class="d-field">
-          <label class="d-label" for="da">${t('duel.acceptedLabel')}</label>
-          <input class="ch-input" id="da" value="${escapeHtml(draft.accepted)}"
-                 placeholder="${escapeHtml(t('duel.acceptedPh'))}" ${locked() ? 'disabled' : ''}>
-          <p class="d-hint">${t('duel.acceptedHint')}</p>
-        </div>`;
+        <label class="bt-label" for="da">${escapeHtml(t('duel.acceptedLabel'))}</label>
+        <input class="ch-input" id="da" value="${escapeHtml(draft.accepted)}" placeholder="${escapeHtml(t('duel.acceptedPh'))}" ${lock}>
+        <p class="bt-help">${escapeHtml(t('duel.acceptedHint'))}</p>`;
     }
     const multi = draft.type === 'multi';
+    const right = (i) => (multi ? draft.correctIndexes.includes(i) : draft.correctIndex === i);
     return `
-      <div class="d-field">
-        <label class="d-label">${t('duel.choicesLabel')}</label>
-        <p class="d-hint">${multi ? t('duel.choicesHintMulti') : t('duel.choicesHint')}</p>
-        <div class="d-choices">
-          ${draft.choices.map((c, i) => `
-            <div class="d-choice">
-              <input type="${multi ? 'checkbox' : 'radio'}" name="dok" class="d-ok" data-i="${i}"
-                     ${multi ? (draft.correctIndexes.includes(i) ? 'checked' : '')
-                             : (draft.correctIndex === i ? 'checked' : '')}
-                     ${locked() ? 'disabled' : ''}>
-              <span class="ltr">${LETTERS[i]}</span>
-              <input class="ch-input d-choice-text" data-i="${i}" value="${escapeHtml(c)}"
-                     placeholder="${escapeHtml(t('duel.choicePh', { n: i + 1 }))}" ${locked() ? 'disabled' : ''}>
-            </div>`).join('')}
-        </div>
-        ${locked() || draft.choices.length >= MAX_CHOICES ? '' :
-          `<button class="btn ghost sm" onclick="Duel.addChoice()">${t('duel.addChoice')}</button>`}
-      </div>`;
+      <fieldset class="bt-choices">
+        <legend>${escapeHtml(t('duel.choicesLabel'))}</legend>
+        <p class="bt-help">${escapeHtml(t(multi ? 'duel.choicesHintMulti' : 'duel.choicesHint'))}</p>
+        ${draft.choices.map((c, i) => `
+          <div class="bt-choice">
+            <label class="bt-right"><input type="${multi ? 'checkbox' : 'radio'}" name="dok" data-i="${i}" ${right(i) ? 'checked' : ''} ${lock}
+              aria-label="${escapeHtml(t('bt.markRight', { l: LETTERS[i] }))}"><span>${LETTERS[i]}</span></label>
+            <input class="ch-input" data-choice="${i}" value="${escapeHtml(c)}" placeholder="${escapeHtml(t('duel.choicePh', { n: i + 1 }))}"
+              aria-label="${escapeHtml(t('duel.choicePh', { n: i + 1 }))}" ${lock}>
+          </div>`).join('')}
+      </fieldset>
+      ${lock || draft.choices.length >= MAX_CHOICES ? '' : `<button type="button" class="btn ghost" id="dAdd">${escapeHtml(t('duel.addChoice'))}</button>`}`;
   }
 
-  function reviewHtml() {
-    if (busy) {
-      return `<div class="d-review thinking">
-                ${renderRuby('happy', { size: 64 })}
-                <div class="d-review-text">${t('duel.checking')}</div>
-              </div>`;
+  /** The card as the classmate will get it, following every keystroke. */
+  function paintPreview() {
+    const filled = draft.choices.map((c, i) => ({ c, i })).filter((x) => x.c.trim());
+    const right = (i) => (draft.type === 'multi' ? draft.correctIndexes.includes(i) : draft.correctIndex === i);
+    host.querySelector('#btPreview').innerHTML = `
+      <p class="bt-card-q ${draft.question.trim() ? '' : 'empty'}">${draft.question.trim() ? chem(draft.question) : escapeHtml(t('bt.previewEmpty'))}</p>
+      ${draft.type === 'short' ? `<p class="bt-card-line">${escapeHtml(t('ch.shortPh'))}</p>`
+        : `<ul>${filled.map(({ c, i }) => `<li><span>${LETTERS[i]}</span>${chem(c)}${right(i) ? `<em>${ICON.check(16)} ${escapeHtml(t('bt.onlyYou'))}</em>` : ''}</li>`).join('')}</ul>`}`;
+  }
+
+  function verdictHtml() {
+    if (busy && !locked()) {
+      return `<div class="bt-verdict">${renderRuby('happy', { size: 70 })}<p>${escapeHtml(t('duel.checking'))}</p></div>`;
     }
     if (!review) return '';
+    const wrong = [['onTopic', review.onTopic], ['solvable', review.solvable], ['keyCorrect', review.keyCorrect], ['appropriate', review.appropriate]]
+      .filter(([, ok]) => !ok).map(([k]) => `<li>${escapeHtml(t('duel.flag.' + k))}</li>`).join('');
     return `
-      <div class="d-review ${review.ok ? 'ok' : 'no'}">
-        ${renderRuby(review.ok ? 'cheer' : 'shrug', { size: 64 })}
-        <div class="d-review-text">
-          <b>${review.ok ? t('duel.approved') : t('duel.rejected')}</b>
-          <p>${escapeHtml(review.feedback || '')}</p>
-          ${review.ok ? '' : `<ul class="d-flags">${flagList()}</ul>`}
-        </div>
+      <div class="bt-verdict ${review.ok ? 'ok' : 'no'}" role="status">
+        ${renderRuby(review.ok ? 'cheer' : 'shrug', { size: 70 })}
+        <div><b>${escapeHtml(t(review.ok ? 'duel.approved' : 'duel.rejected'))}</b>
+          <p>${escapeHtml(review.feedback || '')}</p>${review.ok || !wrong ? '' : `<ul>${wrong}</ul>`}</div>
       </div>`;
   }
 
-  /** Which of Kru CJ's four checks failed, as a plain list. */
-  function flagList() {
-    const flags = [];
-    if (!review.onTopic) flags.push(t('duel.flag.onTopic'));
-    if (!review.solvable) flags.push(t('duel.flag.solvable'));
-    if (!review.keyCorrect) flags.push(t('duel.flag.keyCorrect'));
-    if (!review.appropriate) flags.push(t('duel.flag.appropriate'));
-    return flags.map((f) => `<li>${escapeHtml(f)}</li>`).join('');
-  }
-
-  function checkHtml() {
-    return `
-      <div class="d-submit">
-        <button class="btn primary" onclick="Duel.check()" ${busy ? 'disabled' : ''}>
-          ${busy ? t('duel.checking') : t('duel.check')}
-        </button>
-      </div>`;
-  }
-
-  function sendHtml(stake) {
-    const canFight = opponents.filter((o) => o.attackable);
-    if (!canFight.length) {
-      return `<div class="d-submit"><p class="muted">${t('duel.noOpponents')}</p>
-        <button class="btn ghost" onclick="Duel.edit()">${t('duel.editAgain')}</button></div>`;
-    }
-    return `
-      <div class="d-send">
-        <div class="d-field">
-          <label class="d-label" for="dopp">${t('duel.sendTo')}</label>
-          <select class="ch-input" id="dopp">
-            ${canFight.map((o) =>
-              `<option value="${escapeHtml(o.id)}" ${o.id === draft.opponentId ? 'selected' : ''}>
-                 ${escapeHtml(o.name)} — ${escapeHtml(t('battle.coins', { n: o.coins }))}
-               </option>`).join('')}
-          </select>
-        </div>
-        <div class="d-field">
-          <label class="d-label" for="ddiff">${t('duel.stakeLevel')}</label>
-          <select class="ch-input" id="ddiff" onchange="Duel.setDifficulty(this.value)">
-            ${['easy', 'medium', 'hard'].map((d) =>
-              `<option value="${d}" ${d === draft.difficulty ? 'selected' : ''}>
-                 ${escapeHtml(tDiff(d))} — ${escapeHtml(t('duel.stake', { n: (rules.stakes || {})[d] || 0 }))}
-               </option>`).join('')}
-          </select>
-          <p class="d-hint">${t('duel.stakeHint', { n: stake })}</p>
-        </div>
-        <div class="d-submit">
-          <button class="btn ghost" onclick="Duel.edit()">${t('duel.editAgain')}</button>
-          <button class="btn primary" onclick="Duel.send()" ${busy ? 'disabled' : ''}>${t('duel.send')}</button>
-        </div>
-      </div>`;
-  }
-
-  /* ---- reading the compose form back into the draft ---- */
-
-  /** The pane repaints on every change, so read the DOM first. */
-  function syncDraft() {
-    const q = document.getElementById('dq');
-    if (q) draft.question = q.value;
-    const acc = document.getElementById('da');
-    if (acc) draft.accepted = acc.value;
-    const texts = [...document.querySelectorAll('.d-choice-text')];
-    if (texts.length) draft.choices = texts.map((i) => i.value);
-    const oks = [...document.querySelectorAll('.d-ok')];
-    if (oks.length) {
-      if (draft.type === 'multi') {
-        draft.correctIndexes = oks.map((i, idx) => (i.checked ? idx : -1)).filter((i) => i >= 0);
-      } else {
-        const picked = oks.findIndex((i) => i.checked);
-        draft.correctIndex = picked === -1 ? 0 : picked;
-      }
-    }
-    const opp = document.getElementById('dopp');
-    if (opp) draft.opponentId = opp.value;
-  }
-
-  function setType(ty) {
+  /** Read the form back into the draft: it repaints, so the page is read first. */
+  function read() {
     if (locked()) return;
-    syncDraft();
-    draft.type = ty;
-    paintCompose();
-  }
-
-  function addChoice() {
-    syncDraft();
-    if (draft.choices.length < MAX_CHOICES) draft.choices.push('');
-    paintCompose();
-  }
-
-  function setDifficulty(d) {
-    syncDraft();
-    draft.difficulty = d;
-    paintCompose();
-  }
-
-  /** Unfreeze an approved question so it can be changed — and re-checked. */
-  function edit() {
-    review = null;
-    draftId = null;
-    paintCompose();
+    draft.question = host.querySelector('#dq').value;
+    const acc = host.querySelector('#da');
+    if (acc) draft.accepted = acc.value;
+    const texts = [...host.querySelectorAll('[data-choice]')];
+    if (texts.length) {
+      draft.choices = texts.map((i) => i.value);
+      const ticked = [...host.querySelectorAll('[name=dok]:checked')].map((i) => Number(i.dataset.i));
+      if (draft.type === 'multi') draft.correctIndexes = ticked;
+      else draft.correctIndex = ticked.length ? ticked[0] : -1;
+    }
   }
 
   /** The draft in the shape the server's question normaliser expects. */
   function payload() {
     const out = { type: draft.type, question: draft.question, points: 1 };
-    if (draft.type === 'mcq') {
-      out.choices = draft.choices;
-      out.correctIndex = draft.correctIndex;
-    } else if (draft.type === 'multi') {
-      out.choices = draft.choices;
-      out.correctIndexes = draft.correctIndexes;
-    } else {
-      out.accepted = draft.accepted.split(',').map((s) => s.trim()).filter(Boolean);
-    }
+    if (draft.type === 'mcq') Object.assign(out, { choices: draft.choices, correctIndex: draft.correctIndex });
+    else if (draft.type === 'multi') Object.assign(out, { choices: draft.choices, correctIndexes: draft.correctIndexes });
+    else out.accepted = draft.accepted.split(',').map((s) => s.trim()).filter(Boolean);
     return out;
   }
 
-  /** Turn a server error code into a sentence. */
-  function messageFor(code) {
-    const key = 'duel.err.' + code;
-    const text = t(key);
-    if (text !== key) return text;
-    // Duels share the raid's blockers, so fall back to that dictionary.
-    const shared = 'battle.reason.' + code;
-    const alt = t(shared);
-    return alt === shared ? code : alt;
+  /** What is still missing, said before Kru CJ is asked: a check is worth something. */
+  function missing() {
+    if (!draft.question.trim()) return 'bt.missQuestion';
+    if (draft.type === 'short') return draft.accepted.trim() ? '' : 'bt.missAnswer';
+    if (draft.choices.filter((c) => c.trim()).length < 2) return 'bt.missChoices';
+    const marked = draft.type === 'multi' ? draft.correctIndexes : draft.correctIndex >= 0 ? [draft.correctIndex] : [];
+    return marked.length && marked.every((i) => (draft.choices[i] || '').trim()) ? '' : 'bt.missRight';
   }
 
   async function check() {
     if (busy) return;
-    syncDraft();
-    busy = true;
-    review = null;
-    paintCompose();
+    read();
+    const gap = missing();
+    if (gap) { toast(t(gap), 'bad'); return; }
+    busy = true; review = null;
+    repaint();
     try {
       const r = await API.post('/api/battles/duels/check', { question: payload(), lang: getLang() });
       review = r.review;
       draftId = r.ok ? r.draftId : null;
-    } catch (e) {
-      toast(messageFor(e.message), 'bad');
-    } finally {
-      busy = false;
-      paintCompose();
-    }
+    } catch (e) { toast(Battle.reasonText(e.message), 'bad'); }
+    finally { busy = false; keep(); repaintIfHere(); }
   }
+
+  /** The student may have gone to another screen while Kru CJ was reading. */
+  const repaintIfHere = () => { if (host.querySelector('.bt-write')) repaint(); };
 
   async function send() {
     if (busy || !draftId) return;
-    syncDraft();
-    busy = true;
-    paintCompose();
+    busy = true; repaint();
     try {
-      await API.post('/api/battles/duels', {
-        draftId,
-        opponentId: draft.opponentId || (opponents.find((o) => o.attackable) || {}).id,
-        difficulty: draft.difficulty,
-      });
-      toast(t('duel.sent'), 'good');
-      draft = null;
-      review = null;
-      draftId = null;
-      await exit();
-      return;
-    } catch (e) {
-      toast(messageFor(e.message), 'bad');
-    } finally {
+      await API.post('/api/battles/duels', { draftId, opponentId: target.foe.id, difficulty: target.level });
       busy = false;
-      if (draft) paintCompose();
+      reset();
+      await Battle.refresh();
+      paintSent();
+    } catch (e) {
+      busy = false;
+      // The approved copy is gone from the server: it has to be checked again.
+      if (e.message === 'DUEL_NOT_CHECKED') { review = null; draftId = null; keep(); }
+      toast(Battle.reasonText(e.message, target.foe, target.level), 'bad');
+      repaintIfHere();
     }
   }
 
-  /* ------------------------------ answering ----------------------------- */
-
-  async function answerDuel(id) {
-    if (busy) return;
-    busy = true;
-    try {
-      const r = await API.post(`/api/battles/duels/${id}/open`, {});
-      fight = r.duel;
-      outcome = null;
-      paintFight();
-    } catch (e) {
-      toast(messageFor(e.message), 'bad');
-      await exit();
-    } finally {
-      busy = false;
-    }
-  }
-
-  function paintFight() {
-    const d = fight;
-    const seconds = d.answerBy ? Math.round((Date.parse(d.answerBy) - Date.now()) / 1000) : 0;
-
+  function paintSent() {
+    const { foe, stake } = target;
+    window.sfx && sfx('correct');
     host.innerHTML = `
-      <div class="b-fight d-fight">
-        <div class="b-vs">
-          <div class="b-vs-side">
-            <div class="b-vs-face">${d.challengerAvatar ? avatarHtml(d.challengerAvatar, 56) : ICON.people(40)}</div>
-            <div class="b-vs-name">${escapeHtml(d.challengerName)}</div>
-          </div>
-          <div class="b-vs-mid">
-            <div class="b-vs-word">${t('duel.vsWord')}</div>
-            <div class="b-vs-stake">${ICON.coin(16)} ${d.stake}</div>
-            ${d.answerBy ? '<div class="b-timer" id="dTimer"></div>' : ''}
-          </div>
-          <div class="b-vs-side">
-            <div class="b-vs-face">${avatarHtml(API.user() && API.user().avatar, 54)}</div>
-            <div class="b-vs-name">${escapeHtml((API.user() && API.user().name) || '')}</div>
-          </div>
+      <div class="bt bt-end sent">
+        <div class="bt-end-top">
+          <span class="bt-portrait">${avatarHtml(foe.avatar, 170)}</span>
+          <h1>${escapeHtml(t('bt.sentTitle'))}</h1>
+          <p>${escapeHtml(t('bt.sentSub', { name: foe.name, n: stake }))}</p>
         </div>
-        <p class="muted b-fight-sub">${escapeHtml(t('duel.answerSub', { name: d.challengerName, n: d.stake }))}</p>
-        <section class="ch-q" data-qid="${escapeHtml(d.question.id)}" data-qtype="${d.question.type}">
-          <div class="ch-q-head"><span class="ch-q-n">${t('duel.theirQuestion')}</span></div>
-          <div class="ch-q-text">${chem(d.question.question)}</div>
-          ${QRender.answerHtml(d.question)}
-        </section>
-        <div class="q-submit-row">
-          <button class="btn primary" id="dSubmit">${t('duel.submit')}</button>
-        </div>
+        <div class="bt-do"><a class="btn ghost" href="#inbox">${escapeHtml(t('bt.sentSee'))}</a>
+          <a class="btn bt-go" href="#">${escapeHtml(t('battle.again'))}</a></div>
       </div>`;
-
-    const btn = document.getElementById('dSubmit');
-    if (btn) btn.addEventListener('click', () => submit(false));
-    if (d.answerBy) startTimer(Math.max(0, seconds));
+    window.scrollTo(0, 0);
   }
 
-  async function submit(auto) {
-    if (busy) return;
-    const answers = QRender.collectAnswers();
-    if (!auto) {
-      if (!Object.keys(answers).length) { toast(t('duel.required'), 'bad'); return; }
-      if (!confirm(t('duel.confirm'))) return;
-    }
-    busy = true;
-    const btn = document.getElementById('dSubmit');
-    if (btn) { btn.disabled = true; btn.textContent = t('battle.answering'); }
-    try {
-      outcome = await API.post(`/api/battles/duels/${fight.id}/answer`, { answers });
-      stopTimer();
-      setNavCoins(outcome.coins);
-      if (outcome.outcome === 'win') { confetti(110); window.sfx && sfx('coin'); }
-      else window.sfx && sfx('lose');
-      paintResult();
-    } catch (e) {
-      toast(messageFor(e.message), 'bad');
-      if (btn) { btn.disabled = false; btn.textContent = t('duel.submit'); }
-    } finally {
-      busy = false;
-    }
-  }
-
-  function paintResult() {
-    const r = outcome;
-    const win = r.outcome === 'win';
-    const moved = r.coinsMoved > 0
-      ? (win ? t('battle.wonCoins', { n: r.coinsMoved, name: r.opponentName })
-        : t('battle.lostCoins', { n: r.coinsMoved, name: r.opponentName }))
-      : t('battle.noCoinsMoved');
-    const res = (r.results || [])[0] || {};
-
-    host.innerHTML = `
-      <div class="b-result ${win ? 'win' : 'lose'}">
-        <div class="b-result-ruby">${renderRuby(win ? 'cheer' : 'sad', { size: 150, float: true })}</div>
-        <h2>${win ? t('duel.win') : t('duel.lose')}</h2>
-        <p class="b-result-coins">${escapeHtml(moved)}</p>
-        ${r.late ? `<p class="b-late">${t('battle.lateNote')}</p>` : ''}
-        <div class="b-result-wallet">${ICON.coin(22)} <b>${r.coins}</b></div>
-        <div class="ch-result">
-          <div class="ch-res ${res.correct ? 'good' : 'bad'}">
-            <div class="ch-res-q">${chem(r.review.question)}</div>
-            <div class="ch-res-a"><b>${t('battle.yourAnswer')}:</b> ${chem(r.review.mine || '—')}</div>
-            ${res.correct ? '' : `<div class="ch-res-a"><b>${t('battle.correctAnswer')}:</b> ${chem(r.review.expected || '—')}</div>`}
-            <div class="ch-res-badge">${res.correct ? t('quest.correct') : t('quest.wrong')}</div>
-          </div>
-        </div>
-        <div class="b-result-actions">
-          <button class="btn primary" onclick="Duel.exit()">${t('duel.backToLobby')}</button>
-        </div>
-      </div>`;
-  }
-
-  /* ------------------------------- replies ------------------------------ */
-
-  async function decline(id) {
-    if (busy) return;
-    if (!confirm(t('duel.declineConfirm'))) return;
-    busy = true;
-    try {
-      await API.post(`/api/battles/duels/${id}/decline`, {});
-      toast(t('duel.declined'), 'good');
-    } catch (e) {
-      toast(messageFor(e.message), 'bad');
-    } finally {
-      busy = false;
-      await exit();
-    }
-  }
-
-  async function cancel(id) {
-    if (busy) return;
-    if (!confirm(t('duel.cancelConfirm'))) return;
-    busy = true;
-    try {
-      await API.post(`/api/battles/duels/${id}/cancel`, {});
-      toast(t('duel.cancelled'), 'good');
-    } catch (e) {
-      toast(messageFor(e.message), 'bad');
-    } finally {
-      busy = false;
-      await exit();
-    }
-  }
-
-  /** Leave whatever duel screen is up and hand the page back to the lobby. */
-  async function exit() {
-    stopTimer();
-    fight = null;
-    outcome = null;
-    draft = null;
-    review = null;
-    draftId = null;
-    if (back) await back();
-  }
-
-  /* -------------------------------- timer ------------------------------- */
-
-  function startTimer(seconds) {
-    stopTimer();
-    deadline = Date.now() + seconds * 1000;
-    tick();
-    timerId = setInterval(tick, 1000);
-  }
-
-  function stopTimer() {
-    if (timerId) clearInterval(timerId);
-    timerId = null;
-    deadline = null;
-  }
-
-  function tick() {
-    const el = document.getElementById('dTimer');
-    if (!el || !deadline) return;
-    const left = Math.max(0, Math.round((deadline - Date.now()) / 1000));
-    const m = String(Math.floor(left / 60)).padStart(2, '0');
-    const s = String(left % 60).padStart(2, '0');
-    el.innerHTML = `${ICON.timer(16)} ${m}:${s}`;
-    el.classList.toggle('low', left <= 10);
-    if (left <= 0) {
-      stopTimer();
-      submit(true); // out of time hands in whatever is filled, same as a raid
-    }
-  }
-
-  const api = {
-    init, load, sectionHtml,
-    compose, setType, addChoice, setDifficulty, edit, check, send,
-    answerDuel, decline, cancel, exit,
-  };
-  window.Duel = api;
-  return api;
+  return { load, incoming, settledRows, paintInbox, paintWrite };
 })();

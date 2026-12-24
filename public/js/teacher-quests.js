@@ -299,7 +299,7 @@ const TQuests = (() => {
     if (q.type === 'short') {
       return `
         <label class="t-label">${t('t.chAccepted')}</label>
-        <input class="t-input q-accepted" value="${esc((q.accepted || []).join(', '))}" placeholder="${esc(t('t.chAcceptedPh'))}">
+        <textarea class="t-area q-accepted" rows="3" placeholder="${esc(t('t.chAcceptedPh'))}">${esc((q.accepted || []).join('\n'))}</textarea>
         <label class="t-check"><input type="checkbox" class="q-case" ${q.caseSensitive ? 'checked' : ''}> ${t('t.chCaseSensitive')}</label>`;
     }
     if (q.type === 'table') {
@@ -349,7 +349,7 @@ const TQuests = (() => {
         q.correctIndexes = oks.map((i, idx) => (i.checked ? idx : -1)).filter((i) => i >= 0);
       }
     } else if (q.type === 'short') {
-      q.accepted = el.querySelector(':scope .q-accepted').value.split(',').map((s) => s.trim()).filter(Boolean);
+      q.accepted = el.querySelector(':scope .q-accepted').value.split('\n').map((s) => s.trim()).filter(Boolean);
       q.caseSensitive = el.querySelector(':scope .q-case').checked;
     } else if (q.type === 'table') {
       q.table.columns = [...el.querySelectorAll(':scope .q-col')].map((i) => i.value);

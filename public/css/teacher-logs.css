@@ -42,7 +42,7 @@
 /* ---- one student ---- */
 .lg-profile { display: flex; gap: 16px; align-items: center; margin-bottom: 14px; }
 .lg-profile .av { line-height: 0; }
-.lg-profile .av img { border-radius: 50%; }
+.lg-profile .av .avatar-img { border-radius: 50%; }
 .lg-profile h2 { margin: 0 0 2px; font-size: 1.3rem; }
 .lg-profile-id > div { margin-top: 3px; }
 
@@ -76,7 +76,7 @@
 .lg-item { border: 1px solid var(--t-line); border-radius: 3px; padding: 12px 14px; margin-top: 10px; background: var(--surface); }
 .lg-item-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .lg-item-head .av { line-height: 0; }
-.lg-item-head .av img { border-radius: 50%; }
+.lg-item-head .av .avatar-img { border-radius: 50%; }
 .lg-item-acts { margin-top: 10px; display: flex; gap: 8px; }
 .lg-q { margin-top: 8px; font-size: .9rem; color: var(--t-soft); display: flex; gap: 6px; align-items: flex-start; }
 .lg-q .ic { flex: none; margin-top: 3px; }

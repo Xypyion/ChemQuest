@@ -6,7 +6,8 @@ Collections: `users`, `lessons`, `posts`, `submissions`, `gradebook`,
 `questSubmissions`, `storyAnswers`, `whiteboards`, `studentInsights`,
 `liveQuizzes`, `liveResults`, `attendance`, `settings` (and the battle, duel,
 Lab and tutor collections described below). Uploaded files live
-in `data/uploads/` and are referenced by URL.
+in `data/uploads/` and are referenced by URL. Profile photos live in
+`data/photos/`, or in the Postgres table `profile_photos`.
 
 ## Quest
 
@@ -206,7 +207,9 @@ plain counter with no coins involved.
   "name": "Somchai",
   "email": "somchai@skn.ac.th",      // stored lowercase; login is case-insensitive
   "passwordHash": "$2a$10$…",        // bcrypt; never sent to the client
-  "avatar": "🦊",
+  "avatar": "🦊",                    // emoji | "s1".."s8" | "m:0.1.5.…" (made) | "p:<key>.<v>" (photo)
+  "photo": "p:<key>.<v>",            // only while an uploaded photo exists, worn or not
+  "photoKey": "24 hex",              // stays the same for good; the bytes are in data/photos/ or profile_photos
   "progress": {                      // keyed by lesson id
     "<lessonId>": {
       "attempts": 2,

@@ -68,7 +68,8 @@ function render() {
             </div>
           </div>
           <div class="prof-actions">
-            ${p.isMe ? `<a class="btn ghost" href="/settings.html">${ICON.pen(16)} ${escapeHtml(t('prof.edit'))}</a>` : ''}
+            ${p.isMe ? `<a class="btn ghost" href="/settings.html#look">${ICON.camera(16)} ${escapeHtml(t('look.change'))}</a>
+              <a class="btn ghost" href="/settings.html">${ICON.pen(16)} ${escapeHtml(t('prof.edit'))}</a>` : ''}
           </div>
         </div>
 

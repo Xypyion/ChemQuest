@@ -32,6 +32,8 @@ No purple, no navy. A colour that is not one of these is a state colour (a green
 | **Bebas Neue for titles** | Tall condensed capitals are the voice of the menus the owner pointed at. Display sizes only. |
 | **Chakra Petch for labels and buttons** | A squared technical face that also has Thai, so both languages share one voice. **Thai text is never letter-spaced and never set in Bebas Neue** (it has no Thai); Thai titles use Chakra Petch bold. |
 | **Cut corner on buttons** | The cut corner means "this is an action". Content panels stay square so the two read differently. |
+| **One choice per screen** | Coin Battles goes fight, opponent, question, each a screen with one red button to the next. The teacher's side is a menu of pages, not one long form. |
+| **Each fight has its colour** | Easy is green, medium amber, hard red, everywhere that fight appears. The name is always printed too. |
 | **Hexagon as the motif** | A benzene ring: the one shape that says "chemistry". Level markers, badges, the stage a character stands on. |
 | **Diagonal slab** | The angular gesture of a game menu: behind every page, and on the profile banner. |
 | **A scene behind the lobby** | The main menu sits on the owner's detective-office picture (`public/assets/lobby-wallpaper.webp`) under a white wash, heaviest at the edges where the menu words and panels are. Every other page keeps the plain ground. |

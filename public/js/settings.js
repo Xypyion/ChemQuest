@@ -7,7 +7,8 @@
  * comment above the routes in src/routes/auth.routes.js.
  *
  * Each card saves on its own. One page-wide Save would mean a student who only
- * wanted a new avatar still has to look at the password fields first.
+ * wanted a new picture still has to look at the password fields first. The
+ * picture card is its own file, js/look.js.
  */
 
 const me = guard('student');
@@ -15,13 +16,11 @@ addClouds();
 mountLangSwitch();
 
 let profile = null;      // { user, avatars, stats }
-let pickedAvatar = null; // chosen but not yet saved
 
 (async () => {
   try {
     profile = await API.get('/api/auth/profile');
     API.updateUser(profile.user);
-    pickedAvatar = profile.user.avatar;
     render();
   } catch (e) {
     document.getElementById('content').innerHTML =
@@ -38,7 +37,7 @@ function render() {
     <div class="set-grid">
 
       <section class="set-card set-hero pop-in">
-        <div class="set-hero-face" id="heroFace">${avatarHtml(u.avatar, 76)}</div>
+        <div class="set-hero-face" id="heroFace">${avatarHtml(u.avatar, 92)}</div>
         <div class="set-hero-body">
           <h2 class="set-hero-name" id="heroName">${escapeHtml(u.name)}</h2>
           <p class="set-hero-mail">${escapeHtml(u.email)}</p>
@@ -56,29 +55,9 @@ function render() {
         </div>
       </section>
 
+      <section class="set-card set-look" id="look"></section>
+
       <section class="set-card pop-in" id="soundCard"></section>
-
-      <section class="set-card pop-in">
-        <h2 class="set-h">${ICON.people(19)} <span data-i18n="set.lookTitle">How you appear</span></h2>
-        <p class="set-note" data-i18n="set.lookNote">This is the name and face your classmates see on the leaderboard, in Coin Battles and on every post.</p>
-
-        <label class="set-label" for="nameInput" data-i18n="set.nameLabel">Display name</label>
-        <input id="nameInput" class="set-input" type="text" maxlength="40"
-               value="${escapeHtml(u.name)}" autocomplete="nickname" />
-
-        <span class="set-label" id="avatarLabel" data-i18n="set.avatarLabel">Avatar</span>
-        <div class="set-avatars" role="radiogroup" aria-labelledby="avatarLabel">
-          ${profile.avatars.map((a, i) => `
-            <button type="button" class="set-av${a === pickedAvatar ? ' picked' : ''}"
-                    role="radio" aria-checked="${a === pickedAvatar}"
-                    data-avatar="${escapeHtml(a)}" tabindex="${a === pickedAvatar ? 0 : -1}"
-                    onclick="pickAvatar(${i})">${avatarHtml(a, 52)}</button>`).join('')}
-        </div>
-
-        <div class="set-actions">
-          <button class="btn" id="saveLook" onclick="saveLook()" data-i18n="common.save">Save</button>
-        </div>
-      </section>
 
       <section class="set-card pop-in">
         <h2 class="set-h">${ICON.lock(19)} <span data-i18n="set.pwTitle">Password</span></h2>
@@ -110,6 +89,9 @@ function render() {
     </div>`;
 
   applyI18n();
+  Look.mount(document.getElementById('look'), profile, lookSaved);
+  // "Change my picture" links from the lobby and the profile land on the card.
+  if (location.hash === '#look') document.getElementById('look').scrollIntoView({ block: 'start' });
 
   // The sound card fills itself (js/sound.js); without that file it is removed.
   const sound = document.getElementById('soundCard');
@@ -123,62 +105,20 @@ function render() {
   if (pts) pts.textContent = s.points;
 }
 
-/* ---- avatar picking ---- */
-
-function pickAvatar(i) {
-  const a = profile.avatars[i];
-  if (!a) return;
-  pickedAvatar = a;
-  document.querySelectorAll('.set-av').forEach((b) => {
-    const on = b.dataset.avatar === a;
-    b.classList.toggle('picked', on);
-    b.setAttribute('aria-checked', on);
-    b.tabIndex = on ? 0 : -1;
-  });
-  /* Show it on the hero immediately. Nothing is saved until Save is pressed,
-     but watching the face change is the entire point of picking one. */
-  document.getElementById('heroFace').innerHTML = avatarHtml(a, 76);
+/** Look (js/look.js) saved a new name or picture: show it everywhere on this page. */
+function lookSaved(u) {
+  profile.user = u;
+  document.getElementById('heroName').textContent = u.name;
+  document.getElementById('heroFace').innerHTML = avatarHtml(u.avatar, 92);
+  /* The top bar shows the same pair and would keep the old one until the next page. */
+  const navAv = document.querySelector('.nav-av'), sheetAv = document.querySelector('.sheet-av');
+  const navName = document.getElementById('navUser');
+  if (navAv) navAv.innerHTML = avatarHtml(u.avatar, 26);
+  if (sheetAv) sheetAv.innerHTML = avatarHtml(u.avatar, 44);
+  if (navName) navName.textContent = u.name;
 }
 
-/* ---- saving ---- */
-
-async function saveLook() {
-  const btn = document.getElementById('saveLook');
-  const name = document.getElementById('nameInput').value.trim();
-  if (!name) { toast(t('set.nameEmpty'), 'bad'); return; }
-
-  btn.disabled = true;
-  try {
-    const { user } = await API.patch('/api/auth/me', { name, avatar: pickedAvatar });
-    profile.user = user;
-    API.updateUser(user);
-    document.getElementById('heroName').textContent = user.name;
-    /* innerHTML, not textContent: a drawn avatar is an <img>, and assigning the
-       value as text put the literal string "s3" on the page. */
-    document.getElementById('heroFace').innerHTML = avatarHtml(user.avatar, 76);
-    /* The topbar shows the same name and avatar and would otherwise keep the
-       old pair until the next navigation. */
-    const navAv = document.querySelector('.nav-av');
-    const navName = document.getElementById('navUser');
-    if (navAv) navAv.innerHTML = avatarHtml(user.avatar, 26);
-    if (navName) navName.textContent = user.name;
-    toast(t('set.lookSaved'), 'good');
-  } catch (e) {
-    toast(e.message, 'bad');
-    /* Put the controls back to what the server actually holds, so the page
-       never sits there displaying a value that was rejected. */
-    document.getElementById('nameInput').value = profile.user.name;
-    pickedAvatar = profile.user.avatar;
-    document.getElementById('heroFace').innerHTML = avatarHtml(profile.user.avatar, 76);
-    document.querySelectorAll('.set-av').forEach((b) => {
-      const on = b.dataset.avatar === pickedAvatar;
-      b.classList.toggle('picked', on);
-      b.setAttribute('aria-checked', on);
-    });
-  } finally {
-    btn.disabled = false;
-  }
-}
+/* ---- the password ---- */
 
 async function savePassword() {
   const btn = document.getElementById('savePw');

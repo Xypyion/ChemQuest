@@ -12,7 +12,8 @@
   `GEMINI_API_KEY` the three AI features switch themselves off and nothing else
   is affected.
 - **Front-end:** plain HTML, CSS and vanilla JavaScript — **no build step, no framework.**
-- **Assets:** uploaded assignment files saved to `data/uploads/`, served at `/uploads`.
+- **Assets:** uploaded assignment files saved to `data/uploads/`, served at `/uploads`; profile photos in `data/photos/`
+  (or the Postgres table `profile_photos`), served at `/photo/<key>`.
 
 ## Process / request flow
 

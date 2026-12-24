@@ -31,7 +31,7 @@
 3. **`git fetch` before you start.** This repo has more than one contributor.
    Check for new branches/commits and integrate them before doing new work.
 4. **Never commit `data/`.** `data/db.json` (the live database) and
-   `data/uploads/` (assignment files) are git-ignored on purpose — they hold real
+   `data/uploads/` (assignment files) and `data/photos/` (profile photos) are git-ignored on purpose — they hold real
    student data. Committing them would leak data and cause merge pain.
 5. **Verify before you claim done.** Run the app, exercise the change in the
    browser (or via the API), and confirm it works. Don't ask the user to test.
@@ -77,7 +77,7 @@ Implemented features:
 - **✨ AI question writing** in the teacher console: Kru CJ drafts stoichiometry
   questions with answer keys and worked solutions for a Daily Quest or a Coin
   Battles bank. Nothing saves until the teacher reads them and presses Save.
-- **Duels** on the battles page: a student writes their own stoichiometry
+- **Duels** (the "Write a question" screen of Coin Battles): a student writes their own stoichiometry
   question, Kru CJ checks it is on topic, solvable, correctly keyed and
   classroom-appropriate, and only then can it be sent to a classmate — who is
   the one who answers it.
@@ -235,7 +235,7 @@ step fail, the fill stops and prints the API's error.
 | Server | Express 4 |
 | Auth | `jsonwebtoken` (JWT) + `bcryptjs` (password hashing) |
 | Storage | Custom document store → `data/db.json` (atomic writes), **or Postgres when `DATABASE_URL` is set** |
-| Uploads | Files written to `data/uploads/`, served at `/uploads` |
+| Uploads | Files written to `data/uploads/`, served at `/uploads`; profile photos in `data/photos/` or the table `profile_photos`, served at `/photo/<key>` |
 | Front-end | Plain HTML + CSS + vanilla JS — **no framework, no bundler** |
 | Fonts | Google Fonts (**Rubik** + **Mitr** for Thai glyphs) |
 
@@ -292,10 +292,10 @@ chemquest/
     ├── level.html            # level board hub (start / assignments / post-test)
     ├── lesson.html           # storyboard + quiz player (mode=story | pre | post)
     ├── quests.html           # daily quests + coin wallet
-    ├── battle.html           # coin battles arena + duels
+    ├── battle.html           # coin battles: one shell, screens switched by the #hash
     ├── inventory.html        # certificate collection
     ├── leaderboard.html
-    ├── settings.html         # name, avatar, password
+    ├── settings.html         # name, picture, password
     ├── live.html             # Live Quiz on a student's phone
     ├── live-host.html        # Live Quiz on the projector (teacher)
     ├── checkin.html          # check in with the teacher's code + my attendance
@@ -305,21 +305,23 @@ chemquest/
     └── js/
         ├── i18n.js           # en/th dictionaries, t(), tDiff(), fmtWhen(), mountLangSwitch()  [load FIRST]
         ├── icons.js          # the inline SVG icon set  [load before i18n's consumers]
+        ├── avatar.js         # avatarHtml() and the avatar maker's art  [load BEFORE api.js]
         ├── api.js            # fetch wrapper (API.get/post/put/del), session guard, toast,
-        │                     #   confetti, chem()/toSubscript(), mountNav(), avatars
+        │                     #   confetti, chem()/toSubscript(), mountNav()
         ├── character.js      # Kru CJ mascot (original inline SVG) + moods, student avatars
         ├── welcome.js, dashboard.js, board.js, lesson.js, inventory.js, leaderboard.js, settings.js
+        ├── look.js           # Settings: "Your picture" (upload + crop, avatar maker, ready-made)
         ├── feed.js           # the assignment board, shared by student and teacher
         ├── qrender.js        # SHARED question markup + answer collection
         │                     #   (challenge + quest + battle + duel players)
         ├── challenge.js      # challenge player (all question types + sandboxed simulation)
         ├── quests.js         # daily quest page: list, player and wallet
-        ├── battle.js         # coin battles: lobby, raid, result
-        ├── duel.js           # duels: write a question, get it checked, send it, answer one
+        ├── battle.js         # coin battles: Battle (the screens) and Fight (the arena, raids + duels)
+        ├── duel.js           # duels: the inbox and the writing desk
         ├── tutor.js          # the Kru CJ help panel on the challenge player
         ├── teacher-ai.js     # teacher console: the ✨ AI question-writing dialog
         ├── teacher-quests.js # teacher console: the ⚔️ Daily Quests section
-        ├── teacher-battles.js# teacher console: the 🤺 Coin Battles section
+        ├── teacher-battles.js# teacher console: 🤺 Coin Battles, a menu and six sub pages (#battles/easy …)
         ├── teacher-challenges.js  # teacher console: the 🧩 Challenges section
         ├── teacher-logs.js   # teacher console: the 📋 Student Logs section
         ├── whiteboard.js     # the student's scratch whiteboard (shared by every player)
@@ -652,12 +654,12 @@ Not committed to, just ideas surfaced during development:
 
 ## Student Settings (`/settings.html`)
 
-Self-service account editing. Server side is three routes in
-`src/routes/auth.routes.js`; front end is `public/settings.html`,
+Self-service account editing. Server side is in
+`src/routes/auth.routes.js` and `src/photos.js`; front end is `public/settings.html`,
 `public/js/settings.js` and `public/css/settings.css`.
 
 What a student may change: **display name** and **avatar** (`PATCH
-/api/auth/me`), and their **password** (`POST /api/auth/password`). What they
+/api/auth/me`), their **photo** (`PUT` / `DELETE /api/auth/photo`), and their **password** (`POST /api/auth/password`). What they
 may not: `difficulty`, `points`, `coins` and `role` are never read off the
 request body, so posting them does nothing. Difficulty is rendered read-only
 on the page because it picks the question bank a graded quiz draws from.
@@ -669,6 +671,20 @@ Things worth knowing before changing this code:
   existed, and every account created back then stores one of them. The PATCH
   route validates against this same array, so removing or reordering the first
   twelve would make existing avatars fail their own picker.
+- **`user.avatar` is always a short string**, one of four kinds: an emoji, `s1`–`s8`
+  (a drawn student), `m:` + nine numbers joined by dots (a made avatar) or
+  `p:<key>.<version>` (an uploaded photo). `src/photos.js` checks them and
+  `public/js/avatar.js` draws them. `MADE_PARTS` in the first and `PARTS` in the
+  second must agree. **Only ever append to a part list**: a saved avatar stores
+  positions.
+- **Photos never go in the document store**, because every API request re-reads
+  all of it. The bytes live in `data/photos/`, or in the Postgres table
+  `profile_photos` (created on first use). `GET /photo/:key` needs no login, since
+  an `<img>` cannot send one: the key is random, but anyone who has a photo's
+  address can open it. A deleted photo redirects to a drawn face.
+- **The key stays the same for one student and only the version changes**, so old
+  posts that copied the avatar show the new photo, or the drawn face after a
+  removal. `user.photo` is set while a photo exists, worn or not.
 - **The wrong-current-password response is 403 on purpose.** `API.call()` in
   `public/js/api.js` treats *every* 401 as a dead session: it clears the token
   and redirects to `/`. Returning 401 here logged a student out for a typo.

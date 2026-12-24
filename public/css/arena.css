@@ -273,6 +273,16 @@ input:focus, select:focus, textarea:focus {
 .hero-figure { position: relative; z-index: 2; margin-bottom: 14px; width: 200px; height: 330px; display: grid; place-items: center; }
 .hero-figure .student-figure { height: 330px; filter: none; }
 .hero-plinth { display: none; }
+/* Their own photo or avatar fills the hexagon instead of standing in it. */
+.hero-stage:has(.student-pic) .hero-ring { display: none; }
+.hero-figure:has(.student-pic) { width: 330px; height: 360px; margin-bottom: 22px; }
+.hero-figure .student-pic { width: 100%; height: 100%; padding: 12px; }
+.hero-change {
+  position: absolute; z-index: 3; right: calc(50% - 158px); bottom: 34px; width: 44px; height: 44px; display: grid; place-items: center;
+  background: var(--slate); color: #fff; border-radius: 2px;
+}
+.hero-change:hover { background: var(--red-fill); }
+.hero-change:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 .hero-plate { text-align: center; width: min(460px, 100%); margin-top: 6px; }
 .hero-kicker { font-family: var(--font-hud); font-weight: 600; font-size: 1rem; color: var(--ink); }
@@ -348,6 +358,8 @@ input:focus, select:focus, textarea:focus {
   .hero-ring::after { inset: 9px; }
   .hero-figure { width: 150px; height: 240px; }
   .hero-figure .student-figure { height: 240px; }
+  .hero-figure:has(.student-pic) { width: 240px; height: 262px; }
+  .hero-change { right: calc(50% - 122px); bottom: 16px; }
   .hero-kru { position: static; flex-direction: row; align-items: center; max-width: none; width: 100%; margin-bottom: 4px; }
   .hero-kru .ruby { flex: none; }
 }
@@ -436,14 +448,14 @@ input:focus, select:focus, textarea:focus {
    ========================================================================= */
 
 /* Content panels: square, flat, on a line. Their own colours stay. */
-.stage-card, .board-hero, .q-wallet, .q-empty, .q-history, .b-result-wallet, .set-card,
+.stage-card, .board-hero, .q-wallet, .q-empty, .q-history, .set-card,
 .cert-featured, .post-card, .composer, .assign-banner, .class-banner, .feed-empty,
 .private-qs, .rating-block, .ask-teacher, .new-assign, .ch-res, .ch-sim, .ch-feedback,
 .ch-check-card, .flow-note, .pending-box, .cert-preview, .story-resume, .story-board-how,
 .video-frame, .story-img, .q-img, .ch-q-img, .att-img, .att-file, .file-chip, .comment,
 .composer textarea, .written-input, .set-input, .ch-input, .ch-area, .tutor-msg, .tutor-input,
 .login-card, .explain, .quiz-timer, .step, .board-item, .ch-group-title,
-.choice, .ch-choice, .b-diff, .b-opp, .q-card, .ch-card, .badge, .lb-row, .board-tabs button,
+.choice, .ch-choice, .q-card, .ch-card, .badge, .lb-row, .board-tabs button,
 .set-av, .like-btn, .shelf-progress .sp-bar, .shelf-progress .sp-bar > span, .set-hero-face,
 .set-progress-bar, .set-progress-bar span, .prof-badge, .prof-post, .prof-latest {
   border-radius: 3px;
@@ -451,7 +463,7 @@ input:focus, select:focus, textarea:focus {
 .stage-card, .board-hero, .set-card, .q-history, .q-empty, .post-card, .lb-row, .badge,
 .prof-badge, .prof-post, .q-card, .ch-card { border: 1px solid var(--line); }
 
-.q-section-title, .b-step-title, .ch-group-title, .set-card h2, .q-history h2, .q-history h3,
+.q-section-title, .ch-group-title, .set-card h2, .q-history h2, .q-history h3,
 .board-tabs button, .badge-name, .podium .pname { font-family: var(--font-hud); }
 
 /* ---------- level board ---------- */
@@ -486,7 +498,6 @@ input:focus, select:focus, textarea:focus {
 .speaker { color: var(--ruby-dark); }
 
 /* ---------- battle ---------- */
-.b-diff-stake { color: #7b4b0e; }
 .cert-preview { border: 1px solid var(--line); }
 
 /* ---------- leaderboard ---------- */

@@ -9,6 +9,8 @@ const config = require('../config');
 const aiLimit = require('../aiLimit');
 const ai = require('../aiQuestions');          // failureOf/describeFailure: one failure vocabulary
 const marking = require('../aiMarking');
+const photos = require('../photos');
+const { pickAvatar } = require('./auth.routes');
 const { authMiddleware, requireRole, publicUser, hashPassword, signViewAsToken } = require('../auth');
 
 const router = express.Router();
@@ -304,6 +306,7 @@ function studentSummary(u) {
     certificates: (u.certificates || []).length,
     levelsCompleted: completed,
     avatar: u.avatar || '🧑‍🎓',
+    photo: u.photo || null,           // set when they uploaded one, worn or not
     practice: !!u.practice,
     createdAt: u.createdAt,
   };
@@ -376,11 +379,24 @@ router.post('/practice-student', (req, res) => {
   res.json({ token: signViewAsToken(user, req.user), user: publicUser(user) });
 });
 
-router.delete('/students/:id', (req, res) => {
+router.delete('/students/:id', async (req, res, next) => {
   const user = db.findById('users', req.params.id);
   if (!user || user.role !== 'student') return res.status(404).json({ error: 'Student not found.' });
-  db.remove('users', req.params.id);
-  res.json({ ok: true });
+  try {
+    await photos.clearPhoto(user, 's1');
+    db.remove('users', req.params.id);
+    res.json({ ok: true });
+  } catch (err) { next(err); }
+});
+
+/** Take down a student's uploaded picture. Their classmates see it on the
+ *  leaderboard, in battles and on the board, so the teacher can remove it. */
+router.delete('/students/:id/photo', async (req, res, next) => {
+  const user = db.findById('users', req.params.id);
+  if (!user || user.role !== 'student') return res.status(404).json({ error: 'Student not found.' });
+  try {
+    res.json({ student: studentSummary(await photos.clearPhoto(user, pickAvatar(user.name))) });
+  } catch (err) { next(err); }
 });
 
 /* ------------------------------ Gradebook -------------------------------- */

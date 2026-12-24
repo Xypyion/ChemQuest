@@ -51,13 +51,13 @@ Built for **Suankularb Wittayalai Nonthaburi School**.
   teacher marks by hand, which come back with their comments.
 - 🧾 **Post-test** — a separate test the teacher opens when the class is ready; earns
   points (no certificate).
-- 🤺 **Coin Battles** — stake your coins against a classmate and answer your teacher's
-  questions. Win and you take their coins; lose and you pay up. Easy, medium and hard
-  each put a different amount on the line.
+- 🤺 **Coin Battles** — pick your fight (easy, medium or hard), pick your opponent, then
+  **write a question** for them. Kru CJ checks it before it goes out. Or fight right away
+  with your teacher's questions. Win and you take their coins; lose and you pay up.
 - 🎖️ **Certificates** — earn one for every level you pass; collect them in your inventory.
 - ⚙️ **Settings** — your own page, reached from your avatar in the top bar. Change
-  your **display name**, pick a new **avatar** from 24 characters, **change your
-  password**, see your points, coins, certificates and how many levels you have
+  your **display name** and **your picture** (upload a photo, make an avatar, or pick a
+  ready-made face), **change your password**, see your points, coins, certificates and how many levels you have
   finished — and log out. Your difficulty is shown here too, but only your
   teacher can change it.
 - 🏆 **Leaderboard** — see who has the highest (and lowest) points, with a podium for the top 3.
@@ -99,9 +99,9 @@ Built for **Suankularb Wittayalai Nonthaburi School**.
   beside anything they got wrong. One click exports the whole class set to **CSV**.
 - 📒 **Assignment board** — post the assignment for any level, and see **every student post,
   file, comment, and private question** in one place.
-- 🤺 **Coin Battles** — set the stake, timer, cooldown and daily limit, then fill three
-  question banks (easy / medium / hard). Students raid each other for coins by answering
-  them, and the battle log shows every fight.
+- 🤺 **Coin Battles** — one page per fight (easy / medium / hard) with its stake, timer and
+  questions, plus pages for the rules, the questions students wrote, and the latest fights.
+- 🖼️ **Student pictures** — remove an uploaded photo from the Students page.
 - 🔑 **Reset a student's password** — set a fresh password for any student from the Students tab.
 - 🔀 **Reorder levels** on the map.
 - 👩‍🎓 **Manage students** — rename, change difficulty, update ranking (points), or delete accounts.

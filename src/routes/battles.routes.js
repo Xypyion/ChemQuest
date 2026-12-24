@@ -147,27 +147,35 @@ studentRouter.get('/opponents', (req, res) => {
   const open = openBattleOf(req.user.id);
   const today = actionsToday(req.user.id);
 
+  const banks = bankCounts();
+  const openSent = pendingSentBy(req.user.id).length;
+  const aiOn = config.aiEnabled();
+
   const list = db
     .filter('users', (u) => u.role === 'student' && u.id !== req.user.id
       && !!u.practice === !!req.user.practice) // test accounts only meet test accounts
     .map((u) => {
       const last = lastAgainst(req.user.id, u.id);
-      // Reported against the cheapest difficulty, so a student is only shown as
-      // unattackable when no difficulty at all would work.
-      const check = bt.DIFFICULTIES
-        .map((d) => bt.canAttack(req.user, u, {
+      const pendingAgainst = pendingBetween(req.user.id, u.id);
+      /* For each fight, the two ways to have it: null means go ahead, anything
+         else is the reason code. The same checks run again on /start and
+         /duels, so the page can never offer what the server would refuse. */
+      const can = {};
+      let readyAt = null;
+      bt.DIFFICULTIES.forEach((d) => {
+        const raid = bt.canAttack(req.user, u, {
           settings: s, difficulty: d, battlesToday: today, lastAgainst: last, openBattle: open,
-        }))
-        .reduce((best, r) => (best && best.ok ? best : r), null);
-      return {
-        id: u.id,
-        name: u.name,
-        avatar: u.avatar || '🧑‍🎓',
-        coins: u.coins || 0,
-        attackable: !!(check && check.ok),
-        reason: check && check.ok ? null : (check ? check.reason : 'unavailable'),
-        readyAt: (check && check.readyAt) || null,
-      };
+        });
+        const duel = bt.canDuel(req.user, u, {
+          settings: s, difficulty: d, actionsToday: today, lastAgainst: last, openSent, pendingAgainst,
+        });
+        readyAt = readyAt || raid.readyAt || duel.readyAt || null;
+        can[d] = {
+          raid: raid.ok ? (banks[d] ? null : 'noQuestions') : raid.reason,
+          duel: duel.ok ? (aiOn ? null : 'AI_DISABLED') : duel.reason,
+        };
+      });
+      return { id: u.id, name: u.name, avatar: u.avatar || '🧑‍🎓', coins: u.coins || 0, can, readyAt };
     })
     .sort((a, b) => (b.coins - a.coins) || a.name.localeCompare(b.name));
 

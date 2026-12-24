@@ -206,6 +206,9 @@ app.get('/uploads/db/:id', async (req, res, next) => {
   }
 });
 
+// Profile pictures (src/photos.js).
+app.get('/photo/:key', require('./src/photos').serve);
+
 // Assignment attachments uploaded to the board (disk-backed hosts).
 app.use('/uploads', express.static(path.join(db.dataDir, 'uploads')));
 

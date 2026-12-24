@@ -606,6 +606,16 @@ sub {
   user-select: none;
 }
 
+/* A photo is a face already: no crop to the top third. */
+.avatar-photo { object-position: 50% 50%; background: var(--surface-2); }
+
+/* The student's own picture, standing where a drawn student would. */
+.student-pic {
+  display: block; height: var(--h); width: calc(var(--h) * .9); padding: 5px; background: var(--red);
+  clip-path: polygon(50% 0, 97% 24%, 97% 76%, 50% 100%, 3% 76%, 3% 24%);
+}
+.student-pic > .avatar-img { width: 100%; height: 100%; border-radius: 0; clip-path: polygon(50% 0, 97% 24%, 97% 76%, 50% 100%, 3% 76%, 3% 24%); }
+
 /* Links a teacher pasted into a storyboard or a question become real links
    that open a new tab (chemLinks() in js/api.js). */
 a.ext-link { color: var(--brand-blue, #1355d4); text-decoration: underline; overflow-wrap: anywhere; font-weight: 600; }

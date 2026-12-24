@@ -87,43 +87,93 @@
 
 .set-rule { border: none; border-top: 2px dashed var(--line-2); margin: 24px 0 20px; }
 
-/* ---------- avatar picker ---------- */
+/* ---------- how you look (js/look.js) ---------- */
 
-.set-avatars {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
-  gap: 8px;
+.set-look { grid-column: 1 / -1; display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 34px; align-items: start; scroll-margin-top: 90px; }
+.look-me { display: grid; justify-items: stretch; }
+.look-face {
+  width: 236px; aspect-ratio: 236 / 258; min-height: 0; margin: 0 auto 6px; padding: 9px; background: var(--red); display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); overflow: hidden;
+  clip-path: polygon(50% 0, 98% 24%, 98% 76%, 50% 100%, 2% 76%, 2% 24%);
 }
+.look-face > * { width: 100% !important; height: 100% !important; border-radius: 0; clip-path: polygon(50% 0, 98% 24%, 98% 76%, 50% 100%, 2% 76%, 2% 24%); background: var(--surface); }
+.look-face .avatar-emoji { display: grid; place-items: center; font-size: 6.6rem !important; }
+.look-me .btn { margin-top: 12px; }
+.look-me .set-note { margin: 14px 0 0; }
+.look-pick { min-width: 0; }
 
-.set-av {
-  aspect-ratio: 1; width: 100%;
-  display: grid; place-items: center;
-  font-size: 1.6rem; line-height: 1; cursor: pointer;
-  background: var(--surface-2); border: 2px solid transparent; border-radius: 3px;
-  transition: transform .12s, background .15s, border-color .15s;
+.look-tabs { display: flex; gap: 4px; margin-top: 10px; border-bottom: 1px solid var(--line-2); }
+.look-tabs button {
+  display: flex; align-items: center; justify-content: center; gap: 9px; flex: 1; min-height: 52px; padding: 8px 12px;
+  border: 0; background: none; color: var(--ink-soft); cursor: pointer; font-family: var(--font-hud); font-weight: 700; font-size: 1rem;
 }
-.set-av:hover { background: var(--surface-2); transform: translateY(-2px); }
-.set-av:focus-visible { outline: 3px solid var(--secondary); outline-offset: 2px; }
+.look-tabs button:hover { color: var(--ink); background: var(--surface-2); }
+.look-tabs button:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
+.look-tabs [aria-selected="true"] { color: var(--ink); box-shadow: inset 0 -4px 0 var(--red); }
+.look-tabs [aria-selected="true"] .ic { color: var(--red-ink); }
+.look-pane { padding-top: 20px; min-height: 360px; }
 
-/* The chosen one is stated three ways — fill, border and a lift — because
-   colour alone would not survive a colour-blind reader or a washed-out
-   projector, and this is the only control on the page with no text label. */
-.set-av.picked {
-  background: var(--surface-2);
-  border-color: var(--accent);
-  transform: translateY(-3px);
-  box-shadow: 0 5px 0 rgba(126, 69, 214, .3);
+.look-drop {
+  display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 250px; padding: 24px; text-align: center; cursor: pointer;
+  border: 2px dashed var(--line-2); border-radius: 3px; background: var(--surface-2); color: var(--ink);
 }
+.look-drop:hover, .look-drop.over { border-color: var(--red); }
+.look-drop:focus-within { outline: 2px solid var(--ink); outline-offset: 3px; }
+.look-drop .ic { color: var(--red-ink); }
+.look-drop b { font-family: var(--font-hud); font-size: 1.3rem; }
+.look-drop span { color: var(--ink-soft); }
+.look-drop + .set-note, .look-mine + .set-note { margin: 14px 0 0; }
+.look-mine { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
 
-/* ---------- read-only difficulty ---------- */
+.look-crop { display: grid; grid-template-columns: minmax(0, 340px) minmax(200px, 1fr); gap: 26px; align-items: center; }
+.look-crop canvas { width: 100%; aspect-ratio: 1; background: #fff; border: 1px solid var(--line-2); border-radius: 3px; cursor: grab; touch-action: none; }
+.look-crop canvas:active { cursor: grabbing; }
+.look-crop canvas:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.look-crop-side { display: grid; gap: 10px; }
+.look-crop-side p { margin: 0; }
+.look-crop-side input[type=range] { width: 100%; height: 32px; accent-color: var(--red-fill); padding: 0; }
 
-.set-diff-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.look-parts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+.look-parts button {
+  min-height: 44px; padding: 6px 14px; border: 1px solid var(--line-2); border-radius: 2px; background: var(--surface); color: var(--ink);
+  font-family: var(--font-hud); font-weight: 700; font-size: .92rem; cursor: pointer;
+}
+.look-parts button:not([aria-pressed="true"]):hover { background: var(--surface-2); }
+.look-parts [aria-pressed="true"] { background: var(--slate); border-color: var(--slate); color: #fff; }
+.look-parts .look-dice { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; border-style: dashed; }
+.look-parts button:focus-visible, .look-opt:focus-visible, .look-color:focus-visible, .set-av:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-/* The three sit greyed until one is yours. They are not buttons and must not
-   look like buttons — the teacher owns this value, and a control a student
-   can press but not change is worse than no control. */
-.set-diff { opacity: .38; filter: grayscale(.85); }
-.set-diff.on { opacity: 1; filter: none; box-shadow: 0 0 0 3px rgba(107, 63, 196, .16); }
+.look-opts, .set-avatars { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+.look-opt, .set-av {
+  position: relative; display: grid; place-items: center; aspect-ratio: 1; padding: 0; overflow: hidden; cursor: pointer;
+  background: var(--surface-2); border: 3px solid transparent; border-radius: 3px; transition: transform .12s ease;
+}
+.look-opt .avatar-img { width: 100%; height: 100%; border-radius: 0; }
+.set-av .avatar-img { width: 88%; height: 88%; background: none; }
+.look-opt:hover, .set-av:hover { transform: translateY(-2px); }
+/* The chosen one has a frame and a tick: colour alone would not survive a
+   washed-out projector or a colour-blind reader. */
+.look-opt[aria-checked="true"], .set-av[aria-checked="true"] { border-color: var(--red); }
+.look-opt[aria-checked="true"]::after, .set-av[aria-checked="true"]::after, .look-color[aria-checked="true"]::after {
+  content: ''; position: absolute; right: 0; top: 0; width: 26px; height: 26px; background: var(--red-fill)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 5 5L19.5 7'/%3E%3C/svg%3E") center / 16px no-repeat;
+}
+.look-colors { display: flex; flex-wrap: wrap; gap: 14px; }
+.look-color { position: relative; width: 68px; height: 68px; border: 3px solid #fff; border-radius: 3px; box-shadow: 0 0 0 1px var(--line-2); background: var(--c); cursor: pointer; }
+.look-color[aria-checked="true"] { box-shadow: 0 0 0 3px var(--red); }
+
+@media (max-width: 860px) {
+  .set-look { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .look-face { width: 190px; }
+  .look-crop { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .look-crop canvas { max-width: 320px; }
+  .look-crop-side { width: 100%; }
+}
+@media (max-width: 560px) {
+  .look-tabs button { flex-direction: column; gap: 3px; font-size: .84rem; padding: 8px 4px; line-height: 1.25; }
+  .look-opts, .set-avatars { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .look-parts .look-dice { margin-left: 0; }
+  .look-pane { min-height: 0; }
+}
 
 @media (max-width: 560px) {
   .set-card { padding: 18px 16px 16px; }

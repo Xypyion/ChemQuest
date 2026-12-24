@@ -279,7 +279,7 @@ const SFX = (() => {
 
   /* ---------- clicks and hovers, everywhere ---------- */
   const PRESSABLE = 'button, a[href], [role="button"], [role="tab"], label.switch, summary';
-  const HOVERABLE = '.btn, .nav-link, .lm-item, .node, .hub-node, .badge, .lb-row, .b-opp, .b-diff, .q-card, .ch-card, .dock-link, .board-tabs button';
+  const HOVERABLE = '.btn, .nav-link, .lm-item, .node, .hub-node, .badge, .lb-row, .bt-fight, .bt-foe, .q-card, .ch-card, .dock-link, .board-tabs button';
 
   document.addEventListener('click', (e) => {
     const el = e.target.closest && e.target.closest(PRESSABLE);

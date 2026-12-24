@@ -2,6 +2,7 @@ const express = require('express');
 const crypto = require('crypto');
 const db = require('../db');
 const game = require('../game');
+const photos = require('../photos');
 const {
   hashPassword,
   verifyPassword,
@@ -151,8 +152,10 @@ router.patch('/me', authMiddleware, (req, res) => {
   if (body.avatar !== undefined) {
     /* Whitelist, not a length check. This string is rendered straight into the
        leaderboard podium, the battle screen and every feed comment, so "one
-       emoji" is not a strong enough rule — it has to be one of ours. */
-    if (!AVATARS.includes(body.avatar)) {
+       emoji" is not a strong enough rule — it has to be one of ours, an avatar
+       made from our parts, or the photo already on this account. */
+    if (!AVATARS.includes(body.avatar) && !photos.isMade(body.avatar)
+      && !(user.photo && body.avatar === user.photo)) {
       return res.status(400).json({ error: 'Please choose one of the available avatars.' });
     }
     user.avatar = body.avatar;
@@ -160,6 +163,22 @@ router.patch('/me', authMiddleware, (req, res) => {
 
   db.save();
   res.json({ user: publicUser(user) });
+});
+
+/** PUT /api/auth/photo — upload a profile picture and wear it. Body: { image: data URL } */
+router.put('/photo', authMiddleware, async (req, res, next) => {
+  const photo = photos.decode((req.body || {}).image);
+  if (!photo) return res.status(400).json({ error: 'PHOTO_BAD' });
+  try {
+    res.json({ user: publicUser(await photos.setPhoto(req.user, photo)) });
+  } catch (err) { next(err); }
+});
+
+/** DELETE /api/auth/photo — take my picture down. */
+router.delete('/photo', authMiddleware, async (req, res, next) => {
+  try {
+    res.json({ user: publicUser(await photos.clearPhoto(req.user, pickAvatar(req.user.name))) });
+  } catch (err) { next(err); }
 });
 
 /** POST /api/auth/password — change your own password. */
@@ -208,4 +227,5 @@ function pickAvatar(name) {
   return STUDENT_AVATARS[hash];
 }
 
+router.pickAvatar = pickAvatar;
 module.exports = router;

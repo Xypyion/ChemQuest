@@ -86,18 +86,25 @@ finished.
   can attach a written comment to the score.
 
 ### Coin Battles 🤺
-- Stake coins against a classmate and answer questions your teacher wrote.
-  Get them right and you **take** the stake off them; get them wrong and you
+One step per screen, each with its own address, so Back and refresh work:
+
+1. **Pick your fight** — easy, medium or hard, each with its own stake and timer.
+   A fight the student cannot start is grey and says why. Then **Next**.
+2. **Pick your opponent** — every classmate they can battle, with a search box.
+   Classmates who cannot be fought now are listed last, with the reason.
+3. **Write a question** for that opponent (see Duels below), or **Fight now** and
+   answer the teacher's questions on the spot.
+
+- Get them right and you **take** the stake off them; get them wrong and you
   **pay** the same number over.
-- Three difficulties, each with its own stake and timer — hard is worth more.
-- The opponent list shows everyone's balance, and greys out anyone you are on
-  cooldown with, anyone with an empty purse, and anything you cannot afford.
 - Nobody can be pushed below zero: the win is capped at what the loser holds.
-- A battle log records both sides — the raids you made and the ones made on you.
+- **Challenges** holds the questions waiting for you, **History** both sides: the
+  fights you started and the ones started on you.
 
 ### Duels ✍️ — questions students write themselves
-- On the battles page a student can **write their own stoichiometry question**,
-  pick one / pick several / type the answer, and set its answer key.
+- The third Coin Battles screen: a student **writes their own stoichiometry question**,
+  pick one / pick several / type the answer, and sets its answer key, with a live
+  preview of what the classmate will see. The draft survives a refresh.
 - **Kru CJ checks it before anyone sees it.** He judges four things separately —
   is it stoichiometry, can a classmate solve it from what was written, is the
   answer key actually right, and is it fit for a classroom — and approves only
@@ -131,15 +138,19 @@ finished.
 ### ⚙️ Settings (per student)
 
 Reached from the account chip at the right of the topbar (the avatar stays
-visible on narrow screens, so it is reachable on a phone). Four cards, each
-saving independently:
+visible on narrow screens, so it is reachable on a phone). Each card
+saves independently:
 
 - **Profile summary** — avatar, name, email, points, coins,
   certificates earned, and levels finished out of the total.
-- **How you appear** — edit the display name (≤ 40 chars) and pick an avatar
-  from a 24-emoji set. This is the name and face shown on the leaderboard, in
-  Coin Battles and on every feed post, and before this the avatar was fixed
-  forever at whatever signup derived from the student's name.
+- **Your picture** — edit the display name (≤ 40 chars) and choose a picture. This
+  is the name and face shown in the lobby, on the leaderboard, in Coin Battles
+  and on every post. Three ways:
+  - **Upload a photo**: drag and zoom to crop it. It is cut to a 400px square in
+    the browser before it is sent. The student can delete it at any time.
+  - **Make an avatar**: hair, skin, eyes, mouth, extras, clothes and background,
+    or **Surprise me**.
+  - **Ready-made**: the eight drawn students and the emoji faces.
 - **Password** — change it with the current password as confirmation. The
   teacher's reset is still there for a forgotten one.
 - **This device** — Log out, with a note to use it on shared machines.
@@ -251,17 +262,25 @@ Gradebook, Students, Student Logs). **Play as student** is always in the bar.
 - A challenge's Responses screen can also be reached from its level's page.
 
 ### Coin Battles 🤺
-- **Battle rules**: coins at stake and a time limit for each difficulty, how many
-  questions a battle draws, the cooldown before the same student can be raided
-  again, a daily cap per student, and a switch that closes the arena entirely.
-- **Three question banks** — easy, medium, hard. Each battle draws at random from
-  the bank for the difficulty the student picked, so no two battles are alike.
-  Auto-marked types only (choice · choose-many · short answer · fill-in-the-table);
-  anything without an answer key is refused, and the teacher is told how many.
-- **Battle log**: who fought whom, at what difficulty, who won, and how many
+A menu with six pages behind it, and a switch that closes the arena without
+losing any questions.
+
+- **Easy, medium, hard** — one page each: the stake, the time limit and that
+  fight's questions, with a preview of what the student sees and one Save. Each
+  battle draws at random from the page's questions. Auto-marked types only
+  (choice · choose-many · short answer · fill-in-the-table). Saving with an
+  unfinished question opens that question and says what is missing.
+- **Rules** — how many questions a battle draws, the cooldown before the same
+  student can be fought again, and a daily cap per student.
+- **Written by students** — every question a student wrote for a classmate, its
+  answer key, and what Kru CJ said about it, with a way to delete one.
+- **Latest fights** — who fought whom, at what level, who won, and how many
   coins changed hands.
-- **Duel log**: every question a student wrote for a classmate, its answer key,
-  and what Kru CJ said about it — with a way to take one down.
+
+### Student pictures 🖼️
+- The Students page shows each student's picture. If they uploaded a photo, the
+  row's menu has **Remove photo**: it disappears everywhere, and a student who was
+  using it gets a drawn face instead.
 
 ### ✨ AI question writing
 In both the **Daily Quests** editor and each **Coin Battles** bank, a

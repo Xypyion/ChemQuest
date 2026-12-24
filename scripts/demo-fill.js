@@ -520,7 +520,7 @@ async function fill(base, log = console.log) {
       if (done >= 10) break;
       const { opponents, coins } = await attacker.call('GET', '/api/battles/opponents');
       if (coins < 5) continue;
-      const targets = opponents.filter((o) => o.attackable);
+      const targets = opponents.filter((o) => ['easy', 'medium', 'hard'].some((d) => !o.can[d].raid));
       if (!targets.length) continue;
       const target = pickOne(targets);
       // Stakes are easy 5 / medium 15 (battles.js DEFAULTS): only pick what this student can pay.
