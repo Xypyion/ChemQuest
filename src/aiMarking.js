@@ -58,6 +58,7 @@
    harness can stub `askJson` and drive these three calls without a live key. */
 const ai = require('./aiQuestions');
 const { LANGS } = ai;
+const config = require('./config');
 const credit = require('./tutorCredit');
 
 /** Checks one student gets on one question per school day. See the header. */
@@ -87,8 +88,9 @@ function checkMap(user) {
   return user.aiUsage.checkQ;
 }
 
-/** How many checks this student has left on this question today. */
+/** How many checks this student has left on this question today. null = no limit. */
 function checksLeft(user, questionId) {
+  if (config.aiUnlimited(user)) return null;
   return Math.max(0, MAX_CHECKS - (checkMap(user)[questionId] || 0));
 }
 
@@ -102,6 +104,7 @@ function checksLeft(user, questionId) {
  * @throws {Error} code 'CHECK_LIMIT' when this question is used up
  */
 function takeCheck(user, questionId) {
+  if (config.aiUnlimited(user)) return { used: 0, left: null };
   const map = checkMap(user);
   const used = map[questionId] || 0;
   if (used >= MAX_CHECKS) {
@@ -115,6 +118,7 @@ function takeCheck(user, questionId) {
 
 /** Give a check back when the model produced nothing. */
 function refundCheck(user, questionId) {
+  if (config.aiUnlimited(user)) return;
   const map = checkMap(user);
   map[questionId] = Math.max(0, (map[questionId] || 0) - 1);
 }

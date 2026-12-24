@@ -35,6 +35,9 @@ function schoolDay(now) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: TIMEZONE }).format(now || new Date());
 }
 
+/** Hints cost this student nothing: the whole server is in testing, or their account is. */
+const isFree = (user) => config.tutorUnlimited() || config.aiUnlimited(user);
+
 /** The student's tutor counter, reset when the day rolled over. */
 function counterOf(user) {
   const day = schoolDay();
@@ -49,7 +52,7 @@ function counterOf(user) {
  * costs, and whether they can afford to ask right now.
  */
 function statusOf(user) {
-  if (config.tutorUnlimited()) {
+  if (isFree(user)) {
     return {
       freeLeft: FREE_PER_DAY, freePerDay: FREE_PER_DAY, coins: user.coins || 0,
       price: PRICE, canAsk: true, nextIsFree: true, unlimited: true,
@@ -80,7 +83,7 @@ function statusOf(user) {
  * @throws  {Error} with code 'INSUFFICIENT_COINS' when they cannot pay
  */
 function charge(user) {
-  if (config.tutorUnlimited()) return { kind: 'free', charged: 0, unlimited: true };
+  if (isFree(user)) return { kind: 'free', charged: 0, unlimited: true };
 
   const c = counterOf(user);
 

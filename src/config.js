@@ -152,6 +152,10 @@ function rejectsThinking(err) {
  * A guard rail for a free API tier, not a game rule: the point is that one
  * enthusiastic student cannot burn the whole school's quota before lunch. See
  * src/aiLimit.js. Zero means unlimited.
+ *
+ * Only the purposes a STUDENT spends are listed. The teacher's two, `generate`
+ * and `mark`, have no cap: the owner asked for that. What still stops a teacher
+ * is the AI provider's own quota, which comes back as AI_BUSY.
  */
 function aiLimits() {
   load();
@@ -160,13 +164,8 @@ function aiLimits() {
     return Number.isFinite(n) && n >= 0 ? n : fallback;
   };
   return {
-    // one teacher, generating a bank: generous
-    generate: num(process.env.AI_GENERATE_LIMIT, 60),
     // every student, checking their own duel question: tighter
     review: num(process.env.AI_REVIEW_LIMIT, 20),
-    // one teacher, marking class sets: one call per student's paper plus one
-    // per class report, so a 40-student class costs 41. Enough for a day of it.
-    mark: num(process.env.AI_MARK_LIMIT, 200),
     // every student, checking their own written answer while they work. The
     // real guard is the per-question cap in aiMarking.js; this is the bill.
     check: num(process.env.AI_CHECK_LIMIT, 30),
@@ -175,6 +174,20 @@ function aiLimits() {
     // analysis later from Student Logs.
     diagnose: num(process.env.AI_DIAGNOSE_LIMIT, 40),
   };
+}
+
+/**
+ * Is this student account free of every AI limit: the daily caps, the checks
+ * per question and the tutor's coin price? For the school's own test account,
+ * so whoever is trying things out is never rationed.
+ *
+ * `AI_UNLIMITED_EMAILS` is a comma-separated list that replaces the default.
+ * Set it to `none` for nobody.
+ */
+function aiUnlimited(user) {
+  load();
+  const list = (process.env.AI_UNLIMITED_EMAILS || 'test@skn.ac.th').toLowerCase().split(',').map((e) => e.trim());
+  return !!(user && user.email && list.includes(user.email));
 }
 
 /**
@@ -206,6 +219,6 @@ function teacherSeed() {
 }
 
 module.exports = {
-  load, apiKey, aiEnabled, aiFake, demoMode, isProductionLike, aiModel, aiLimits, tutorUnlimited, teacherSeed,
+  load, apiKey, aiEnabled, aiFake, demoMode, isProductionLike, aiModel, aiLimits, aiUnlimited, tutorUnlimited, teacherSeed,
   thinkingFor, noteThinkingUnsupported, rejectsThinking,
 };

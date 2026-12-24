@@ -514,8 +514,9 @@ Collections in `data/db.json`: **`users`, `lessons`, `posts`, `submissions`,
   `JSON_LIMIT` (default `16mb`), `GEMINI_API_KEY` (all three AI features),
   `GEMINI_MODEL` (which model all three use; blank = the built-in default,
   `gemini-3.1-flash-lite`),
-  `AI_GENERATE_LIMIT` / `AI_REVIEW_LIMIT` (daily AI calls per person, 0 =
-  unlimited), `TUTOR_UNLIMITED=1` (testing only — makes tutor hints free).
+  `AI_REVIEW_LIMIT` / `AI_CHECK_LIMIT` / `AI_DIAGNOSE_LIMIT` (daily AI calls per
+  student, 0 = unlimited; teachers have no limit), `AI_UNLIMITED_EMAILS` (student
+  accounts with no AI limit at all; default `test@skn.ac.th`), `TUTOR_UNLIMITED=1` (testing only — makes tutor hints free).
   `.env.example` documents all of them; copy it to `.env`, which is git-ignored.
 - **Real student accounts:** this list kept going stale, so it is no longer
   kept here. Read the database instead — the accounts on the school machine at

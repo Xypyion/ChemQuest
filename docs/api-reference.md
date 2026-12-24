@@ -345,7 +345,7 @@ auto-markable checks as a hand-typed question (`challenges.normalizeQuestion` +
 rather than surfacing later as a quest that cannot pay out. `dropped` says how
 many went.
 
-Error codes: `AI_DISABLED`, `AI_DAILY_LIMIT` (our own per-teacher daily cap),
+Error codes: `AI_DISABLED`, `AI_DAILY_LIMIT` (our own daily cap; teachers have none, so it does not happen here now),
 `AI_BUSY` (the model provider's rate limit — routine on a free tier),
 `AI_FAILED`, `AI_NOTHING_USABLE`.
 

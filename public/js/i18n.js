@@ -789,6 +789,7 @@ const I18N = {
     /* Student: checking your own written answer before handing in. */
     'ch.checkBtn': 'Check my answer',
     'ch.checkLeft': '{n} left',
+    'ch.checkUnlimited': 'Unlimited',
     'ch.checkWorking': 'Kru CJ is reading…',
     'ch.checkHead': 'What Kru CJ noticed',
     'ch.checkNotAMark': 'This is not a score. Your teacher marks your work.',
@@ -2660,6 +2661,7 @@ const I18N = {
     /* นักเรียน: ให้ครูซีเจช่วยดูคำตอบก่อนส่ง */
     'ch.checkBtn': 'ตรวจคำตอบของฉัน',
     'ch.checkLeft': 'เหลือ {n} ครั้ง',
+    'ch.checkUnlimited': 'ไม่จำกัด',
     'ch.checkWorking': 'ครูซีเจกำลังอ่าน…',
     'ch.checkHead': 'สิ่งที่ครูซีเจสังเกตเห็น',
     'ch.checkNotAMark': 'นี่ไม่ใช่คะแนน คุณครูเป็นผู้ให้คะแนนงานของคุณ',

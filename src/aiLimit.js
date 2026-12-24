@@ -21,9 +21,9 @@ const credit = require('./tutorCredit');
 /**
  * The purposes we count separately.
  *
- *   generate - a teacher writing a question bank
+ *   generate - a teacher writing a question bank (no cap)
  *   review   - a student having their own duel question checked
- *   mark     - a teacher marking a class set against their rubric
+ *   mark     - a teacher marking a class set against their rubric (no cap)
  *   check    - a student checking their own written answer while working
  *   diagnose - a storyboard answer or a whiteboard read for the teacher
  */
@@ -38,8 +38,9 @@ function counterOf(user) {
   return user.aiUsage;
 }
 
-/** The cap for one purpose. 0 means unlimited. */
-function limitFor(purpose) {
+/** This person's cap for one purpose. 0 means unlimited. */
+function limitFor(user, purpose) {
+  if (config.aiUnlimited(user)) return 0;
   const limits = config.aiLimits();
   return limits[purpose] == null ? 0 : limits[purpose];
 }
@@ -54,7 +55,7 @@ function limitFor(purpose) {
  * came back looking approved. Different questions, different names.
  */
 function statusOf(user, purpose) {
-  const limit = limitFor(purpose);
+  const limit = limitFor(user, purpose);
   if (!limit) return { used: 0, limit: 0, left: null, allowed: true, unlimited: true };
   const used = counterOf(user)[purpose] || 0;
   return { used, limit, left: Math.max(0, limit - used), allowed: used < limit, unlimited: false };
@@ -71,7 +72,7 @@ function statusOf(user, purpose) {
  * @throws  {Error} with code 'AI_DAILY_LIMIT' when they have run out
  */
 function take(user, purpose) {
-  const limit = limitFor(purpose);
+  const limit = limitFor(user, purpose);
   if (!limit) return { ok: true, unlimited: true };
 
   const c = counterOf(user);
@@ -87,7 +88,7 @@ function take(user, purpose) {
 
 /** Give a call back — used when the model failed and produced nothing usable. */
 function refund(user, purpose) {
-  if (!limitFor(purpose)) return;
+  if (!limitFor(user, purpose)) return;
   const c = counterOf(user);
   c[purpose] = Math.max(0, (c[purpose] || 0) - 1);
 }

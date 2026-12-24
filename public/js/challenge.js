@@ -229,15 +229,19 @@ function openBoard(qid) {
  * It never returns a score: a mark is the teacher's to give.
  * ------------------------------------------------------------------------- */
 
+/** Checks left on one question. null = this account has no limit. */
+const checksLeftOn = (qid) => (CHECKS[qid] === undefined ? MAX_CHECKS : CHECKS[qid]);
+const checksLabel = (left) => (left === null ? t('ch.checkUnlimited') : t('ch.checkLeft', { n: left }));
+
 /** The check row under one answer, or nothing at all. */
 function checkRow(q) {
   if (reviewing || !AI_ENABLED || !q.canCheck) return '';
-  const left = CHECKS[q.id] == null ? MAX_CHECKS : CHECKS[q.id];
+  const left = checksLeftOn(q.id);
   return `
     <div class="ch-check" data-check="${escapeHtml(q.id)}">
-      <button type="button" class="ch-check-btn" onclick="checkMyAnswer('${q.id}')" ${left ? '' : 'disabled'}>
+      <button type="button" class="ch-check-btn" onclick="checkMyAnswer('${q.id}')" ${left === 0 ? 'disabled' : ''}>
         ${ICON.chat(15)} <span>${escapeHtml(t('ch.checkBtn'))}</span>
-        <span class="ch-check-left">${escapeHtml(t('ch.checkLeft', { n: left }))}</span>
+        <span class="ch-check-left">${escapeHtml(checksLabel(left))}</span>
       </button>
       <div class="ch-check-out" hidden></div>
     </div>`;
@@ -289,10 +293,10 @@ async function checkMyAnswer(qid) {
     if (e.message === 'CHECK_LIMIT') CHECKS[qid] = 0;
   } finally {
     label.textContent = wasLabel;
-    const left = CHECKS[qid] == null ? MAX_CHECKS : CHECKS[qid];
+    const left = checksLeftOn(qid);
     const pill = row.querySelector('.ch-check-left');
-    if (pill) pill.textContent = t('ch.checkLeft', { n: left });
-    btn.disabled = !left;
+    if (pill) pill.textContent = checksLabel(left);
+    btn.disabled = left === 0;
   }
 }
 

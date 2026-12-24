@@ -271,7 +271,7 @@ Environment Variables), for Production *and* Preview:
 | `GEMINI_API_KEY` | required for the AI tutor, AI question writing and student duels. Without it all three switch themselves off; the rest of the app is fine |
 | `GEMINI_MODEL` | optional; blank uses `gemini-3.1-flash-lite` |
 | `GEMINI_THINKING` | optional; blank is fine. Set `low` or `off` only if AI calls are being cut off by the function timeout |
-| `AI_GENERATE_LIMIT` | daily AI question batches per teacher (default 60) |
+| `AI_UNLIMITED_EMAILS` | optional; student accounts with no AI limit, comma-separated (default `test@skn.ac.th`, `none` = nobody). Teachers never have a daily limit |
 | `AI_REVIEW_LIMIT` | daily duel-question checks per student (default 20). **0 means unlimited** — do not use 0 with a class on a free tier |
 
 > `.env` is git-ignored and therefore **not deployed**. Anything you set locally

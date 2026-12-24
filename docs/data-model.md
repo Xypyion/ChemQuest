@@ -185,12 +185,13 @@ fields reach the client with no change to `auth.js`.
 `user.aiUsage` is added lazily, like `user.tutor`:
 
 ```jsonc
-{ "day": "2026-08-28", "generate": 4, "review": 2 }   // Bangkok day key
+{ "day": "2026-08-28", "review": 2, "check": 1 }   // Bangkok day key
 ```
 
 A per-person daily counter for AI calls, reset when the school day rolls over
-(`src/aiLimit.js`). `generate` counts teacher question batches, `review` counts
-students having a duel question checked.
+(`src/aiLimit.js`). `review` counts students having a duel question checked, `check`
+a look at their own written answer, `diagnose` storyboard answers and whiteboards.
+Teachers, and the accounts in `AI_UNLIMITED_EMAILS`, have no cap and are not counted.
 
 This is **not** a game currency. `user.tutor` / `src/tutorCredit.js` prices a
 tutor hint in free questions and then coins, because asking for a hint is a move
