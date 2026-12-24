@@ -6,14 +6,19 @@
 // which comes first, and the server keeps the other one locked until the first
 // is finished. Quizzes honour an optional countdown timer.
 
-guard('student');
+const params = new URLSearchParams(location.search);
+/* Inside the teacher's level studio this same page is the live preview: it is
+   framed, asks the server for nothing, and draws the unsaved draft the studio
+   sends it. Everything for that is in lesson-preview.js. */
+const PREVIEW = params.has('preview') && window.parent !== window;
+
+if (!PREVIEW) guard('student');
 addClouds();
 mountLangSwitch();
 
-const params = new URLSearchParams(location.search);
 const LESSON_ID = params.get('id');
 const RAW_MODE = params.get('mode');
-const MODE = RAW_MODE === 'post' ? 'post' : RAW_MODE === 'story' ? 'story' : 'pre';
+let MODE = RAW_MODE === 'post' ? 'post' : RAW_MODE === 'story' ? 'story' : 'pre';
 const card = document.getElementById('stageCard');
 
 const BOARD_URL = '/level.html?id=' + encodeURIComponent(LESSON_ID || '');
@@ -47,9 +52,9 @@ let storyDrafts = {};   // stepId -> text typed but not sent yet
 // "picking up where you left off" note is still showing.
 let savedStoryAt = -1;
 let resumedNote = false;
-const WB_KIND = MODE === 'post' ? 'post' : MODE === 'story' ? 'story' : 'pre';
+const wbKind = () => (MODE === 'post' ? 'post' : MODE === 'story' ? 'story' : 'pre');
 
-start();
+if (!PREVIEW) start();
 
 async function start() {
   if (!LESSON_ID) { card.innerHTML = errorBox(t('lesson.noLevel')); return; }
@@ -373,9 +378,9 @@ function openQuizBoard(qid) {
   if (!q) return;
   const i = lesson.questions.indexOf(q);
   Whiteboard.open({
-    key: `${WB_KIND}:${LESSON_ID}:${qid}`,
+    key: `${wbKind()}:${LESSON_ID}:${qid}`,
     question: q.question,
-    payload: { kind: WB_KIND, lessonId: LESSON_ID, questionId: qid },
+    payload: { kind: wbKind(), lessonId: LESSON_ID, questionId: qid },
     getAnswer: () => {
       const a = answers[i];
       if (a == null) return '';
@@ -387,7 +392,7 @@ function openQuizBoard(qid) {
 /** Point the bottom-left whiteboard button at the quiz question on screen (or hide it). */
 function dockQuizBoard(q, n) {
   Whiteboard.dock(q.whiteboard && q.id
-    ? { key: `${WB_KIND}:${LESSON_ID}:${q.id}`, label: t('lesson.question', { n, total: lesson.questions.length }), open: () => openQuizBoard(q.id) }
+    ? { key: `${wbKind()}:${LESSON_ID}:${q.id}`, label: t('lesson.question', { n, total: lesson.questions.length }), open: () => openQuizBoard(q.id) }
     : null);
 }
 
@@ -592,7 +597,7 @@ async function showResult() {
       <div>${renderRuby(r.passed ? 'cheer' : 'happy', { size: 160, float: true })}</div>
       <h2>${heading}</h2>
       ${timeExpired ? `<p class="muted">${t('lesson.timesUpSaved')}</p>` : ''}
-      <div class="score-ring" style="--p:${pct}%; background:conic-gradient(${ringColor} ${pct}%, #ececf5 0)">
+      <div class="score-ring" style="--p:${pct}%; background:conic-gradient(${ringColor} ${pct}%, var(--surface-3) 0)">
         <div class="inner"><div class="pct">${pct}%</div><div class="sub">${t('lesson.correctCount', { c: r.correct, t: r.total })}</div></div>
       </div>
       <p style="font-weight:700;font-size:1.1rem">${scoreLine}</p>

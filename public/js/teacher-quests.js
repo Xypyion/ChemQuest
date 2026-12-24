@@ -59,7 +59,6 @@ const TQuests = (() => {
   async function render(el) {
     if (el) host = el;
     if (!host) return;
-    document.querySelectorAll('.t-nav button[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === 'quests'));
     if (!loaded) {
       host.innerHTML = `<div class="t-card empty">${t('common.loading')}</div>`;
       try { await load(); } catch (e) { host.innerHTML = `<div class="t-card empty">${esc(e.message)}</div>`; return; }
@@ -85,18 +84,20 @@ const TQuests = (() => {
 
   function questRow(q) {
     return `
-      <div class="lesson-row">
-        <div class="lr-icon">${esc(q.icon || '⚔️')}</div>
-        <div class="lr-main">
-          <div class="lr-title">${esc(q.title)} ${statePill(q)}</div>
-          <div class="lr-sub">
-            ${ICON.coin(14)} ${q.reward} · ${t('t.qQuestionCount', { n: q.questionCount })} · ${t('t.qResponseCount', { n: q.responses })}
-            ${q.opensAt ? ` · ${t('t.qOpens')} ${esc(fmtWhen(q.opensAt))}` : ''}
-            ${q.closesAt ? ` · ${t('t.qCloses')} ${esc(fmtWhen(q.closesAt))}` : ''}
-          </div>
+      <article class="gcard">
+        <header>
+          <span class="hexa">${esc(q.icon || '⚔️')}</span>
+          <div><h2>${esc(q.title)}</h2>${statePill(q)}</div>
+          <span class="gcard-coin" title="${esc(t('t.qReward'))}">${ICON.coin(20)}<b>${q.reward}</b></span>
+        </header>
+        <div class="lr-meta">
+          <i>${ICON.question(15)} ${t('t.qQuestionCount', { n: q.questionCount })}</i>
+          <i>${ICON.people(15)} ${t('t.qResponseCount', { n: q.responses })}</i>
+          ${q.opensAt ? `<i>${ICON.calendar(15)} ${t('t.qOpens')} ${esc(fmtWhen(q.opensAt))}</i>` : ''}
+          ${q.closesAt ? `<i>${ICON.calendar(15)} ${t('t.qCloses')} ${esc(fmtWhen(q.closesAt))}</i>` : ''}
         </div>
-        <div class="lr-actions">
-          <button class="tbtn sm ${q.responses ? '' : 'ghost'}" onclick="TQ.openResponses('${esc(q.id)}')">${esc(t('t.qResponses'))}${q.responses ? ` <span class="t-badge">${q.responses}</span>` : ''}</button>
+        <div class="gcard-acts">
+          <button class="tbtn ${q.responses ? 'indigo' : 'ghost'}" onclick="TQ.openResponses('${esc(q.id)}')">${esc(t('t.qResponses'))}</button>
           ${TMenu.html('quest-' + q.id, [
             { label: t('t.edit'), action: `TQ.edit('${esc(q.id)}')`, icon: 'pencil' },
             { label: t('t.qAssign'), action: `TQ.openAssign('${esc(q.id)}')`, icon: 'people' },
@@ -108,7 +109,7 @@ const TQuests = (() => {
             { label: t('common.delete'), action: `TQ.confirmDelete('${esc(q.id)}')`, icon: 'trash', danger: true },
           ], t('t.rowActions', { title: q.title }))}
         </div>
-      </div>`;
+      </article>`;
   }
 
   function paintList() {
@@ -118,11 +119,10 @@ const TQuests = (() => {
           <h1>${t('t.qTitle')}</h1>
           <div class="sub">${t('t.qSub')}</div>
         </div>
-        <button class="tbtn indigo" onclick="TQ.newQuest()">${t('t.qNew')}</button>
+        <button class="tbtn" onclick="TQ.newQuest()">${t('t.qNew')}</button>
       </div>
-      <div class="t-card">
-        ${list.length ? list.map(questRow).join('') : `<div class="empty">${t('t.qNone')}</div>`}
-      </div>`;
+      ${list.length ? `<div class="gcards">${list.map(questRow).join('')}</div>`
+        : `<div class="t-card empty">${t('t.qNone')}</div>`}`;
   }
 
   /* -------------------------------- editor ------------------------------- */
@@ -198,7 +198,7 @@ const TQuests = (() => {
     host.innerHTML = `
       <div class="t-head">
         <div>
-          <h1>${draft.id ? t('t.edit') : t('t.qNew')}</h1>
+          <h1>${draft.id ? t('t.edit') : t('t.qNew').replace('＋ ', '')}</h1>
           <div class="sub">${t('t.qSub')}</div>
         </div>
         <button class="tbtn ghost" onclick="TQ.backToList()">${t('t.qBack')}</button>
@@ -521,7 +521,7 @@ const TQuests = (() => {
     const r = responses;
     const rows = r.responses.map((s) => `
       <tr>
-        <td><span class="av">${avatarHtml(s.userAvatar, 26)}</span> ${esc(s.userName)}</td>
+        <td><span class="tl-who"><span class="av">${avatarHtml(s.userAvatar, 26)}</span> ${esc(s.userName)}</span></td>
         <td>${s.earned} / ${s.maxPoints}</td>
         <td><b class="coin-num">${ICON.coin(14)} ${s.coinsAwarded}</b></td>
         <td>${esc(fmtWhen(s.createdAt))}</td>
@@ -538,12 +538,12 @@ const TQuests = (() => {
 
       <div class="t-card">
         ${r.responses.length ? `
-          <table class="t-table">
+          <div class="t-tablewrap"><table class="t-table">
             <thead><tr>
               <th>${t('t.gbStudent')}</th><th>${t('t.qRespScore')}</th><th>${t('t.qRespCoins')}</th><th>${t('t.csvSubmitted')}</th>
             </tr></thead>
             <tbody>${rows}</tbody>
-          </table>` : `<div class="empty">${t('t.qRespNone')}</div>`}
+          </table></div>` : `<div class="empty">${t('t.qRespNone')}</div>`}
       </div>
 
       ${r.missing.length ? `
@@ -554,7 +554,7 @@ const TQuests = (() => {
 
       <div class="t-card">
         <div class="t-label">${t('t.qExpected')}</div>
-        <table class="t-table">
+        <div class="t-tablewrap"><table class="t-table">
           <tbody>
             ${r.quest.questions.map((q, i) => `
               <tr>
@@ -563,7 +563,7 @@ const TQuests = (() => {
                 <td>${q.points}</td>
               </tr>`).join('')}
           </tbody>
-        </table>
+        </table></div>
       </div>`;
   }
 

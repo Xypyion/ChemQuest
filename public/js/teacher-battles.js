@@ -90,63 +90,51 @@ const TBattles = (() => {
   }
 
   function settingsCard() {
-    const rows = DIFFS.map((d) => `
-      <tr>
-        <td><b>${esc(tDiff(d))}</b></td>
-        <td><input class="t-input b-stake" data-d="${d}" type="number" min="1" value="${settings.stakes[d]}"></td>
-        <td><input class="t-input b-time" data-d="${d}" type="number" min="0" value="${settings.timeLimits[d]}"></td>
-        <td class="sub">${t('t.bBankCount', { n: banks[d] || 0 })}</td>
-      </tr>`).join('');
+    const cards = DIFFS.map((d, i) => `
+      <article class="gcard b-diff b-${d}${d === tab ? ' on' : ''}">
+        <header>
+          <span class="hexa">${'<i></i>'.repeat(i + 1)}</span>
+          <div><h2>${esc(tDiff(d))}</h2><span class="sub">${t('t.bBankCount', { n: banks[d] || 0 })}</span></div>
+        </header>
+        <div class="b-set">
+          <label><span>${ICON.coin(16)} ${t('t.bStakeCol')}</span>
+            <input class="t-input b-stake" data-d="${d}" type="number" min="1" value="${settings.stakes[d]}"></label>
+          <label><span>${ICON.timer(16)} ${t('t.bTimeCol')}</span>
+            <input class="t-input b-time" data-d="${d}" type="number" min="0" value="${settings.timeLimits[d]}"></label>
+        </div>
+        <div class="gcard-acts"><button class="tbtn ghost" onclick="TB.openBank('${d}')">${t('t.bOpenBank')}</button></div>
+      </article>`).join('');
+    const rule = (id, name, hint, value, attrs) => `
+      <label class="b-rule"><span class="t-label">${t(name)}</span>
+        <input class="t-input" id="${id}" type="number" ${attrs} value="${value}">
+        <span class="sub">${t(hint)}</span></label>`;
 
     return `
-      <div class="t-card">
-        <h3 style="margin-top:0">${t('t.bSettings')}</h3>
-        <label class="t-check" style="margin-bottom:10px">
-          <input type="checkbox" id="b-enabled" ${settings.enabled ? 'checked' : ''}> ${t('t.bEnabled')}
+      <div class="gcards gcards-3">${cards}</div>
+      <p class="sub b-note">${t('t.bStakeHint')}</p>
+      <div class="t-card b-rules">
+        <label class="b-switch">
+          <input type="checkbox" id="b-enabled" ${settings.enabled ? 'checked' : ''}><i aria-hidden="true"></i>
+          <span><b>${t('t.bEnabled')}</b><small>${t('t.bEnabledHint')}</small></span>
         </label>
-        <div class="sub" style="margin-bottom:12px">${t('t.bEnabledHint')}</div>
-
-        <table class="t-table b-rules">
-          <thead><tr>
-            <th></th><th>${t('t.bStakeCol')}</th><th>${t('t.bTimeCol')}</th><th>${t('t.bBank')}</th>
-          </tr></thead>
-          <tbody>${rows}</tbody>
-        </table>
-        <div class="sub" style="margin-top:6px">${t('t.bStakeHint')}</div>
-
-        <div class="t-grid-2" style="margin-top:14px">
-          <div>
-            <label class="t-label">${t('t.bPerBattle')}</label>
-            <input class="t-input" id="b-per" type="number" min="1" max="5" value="${settings.questionsPerBattle}">
-            <div class="sub">${t('t.bPerBattleHint')}</div>
-          </div>
-          <div>
-            <label class="t-label">${t('t.bCooldown')}</label>
-            <input class="t-input" id="b-cooldown" type="number" min="0" value="${settings.cooldownMinutes}">
-            <div class="sub">${t('t.bCooldownHint')}</div>
-          </div>
+        <div class="b-ruleset">
+          ${rule('b-per', 't.bPerBattle', 't.bPerBattleHint', settings.questionsPerBattle, 'min="1" max="5"')}
+          ${rule('b-cooldown', 't.bCooldown', 't.bCooldownHint', settings.cooldownMinutes, 'min="0"')}
+          ${rule('b-daily', 't.bDailyLimit', 't.bDailyLimitHint', settings.dailyLimit, 'min="0"')}
         </div>
-        <div class="t-grid-2">
-          <div>
-            <label class="t-label">${t('t.bDailyLimit')}</label>
-            <input class="t-input" id="b-daily" type="number" min="0" value="${settings.dailyLimit}">
-            <div class="sub">${t('t.bDailyLimitHint')}</div>
-          </div>
-          <div></div>
-        </div>
-        <div style="margin-top:12px"><button class="tbtn indigo" onclick="TB.saveSettings()">${t('t.bSaveSettings')}</button></div>
+        <button class="tbtn" onclick="TB.saveSettings()">${t('t.bSaveSettings')}</button>
       </div>`;
   }
 
   function bankCard() {
     const tabs = DIFFS.map((d) =>
       `<button class="tbtn sm ${d === tab ? 'indigo' : 'ghost'}" onclick="TB.setTab('${d}')">
-         ${esc(tDiff(d))} <span class="t-badge">${banks[d] || 0}</span>
+         ${esc(tDiff(d))} <span class="t-count">${banks[d] || 0}</span>
        </button>`).join('');
 
     return `
-      <div class="t-card">
-        <div class="t-head" style="margin:0 0 8px">
+      <div class="t-card" id="bBank">
+        <div class="t-head" style="margin:0 0 8px;align-items:center">
           <h3 style="margin:0">${t('t.bBank')} — ${esc(tDiff(tab))}</h3>
           <div class="q-types">${tabs}</div>
         </div>
@@ -175,7 +163,7 @@ const TBattles = (() => {
       const tag = b.status === 'open' ? t('t.bOpen') : b.status === 'won' ? t('t.bWon') : t('t.bLost');
       return `
         <tr>
-          <td><span class="av">${avatarHtml(b.attackerAvatar, 26)}</span> ${line}</td>
+          <td><span class="tl-who"><span class="av">${avatarHtml(b.attackerAvatar, 26)}</span> ${line}</span></td>
           <td>${esc(tDiff(b.difficulty))}</td>
           <td><span class="t-pill ${b.status === 'won' ? 'pub' : 'draft'}">${esc(tag)}</span></td>
           <td>${t('t.bCoinsMoved', { n: b.coinsMoved })}</td>
@@ -185,7 +173,7 @@ const TBattles = (() => {
     return `
       <div class="t-card">
         <h3 style="margin-top:0">${t('t.bLog')}</h3>
-        <table class="t-table"><tbody>${rows}</tbody></table>
+        <div class="t-tablewrap"><table class="t-table"><tbody>${rows}</tbody></table></div>
       </div>`;
   }
 
@@ -415,6 +403,12 @@ const TBattles = (() => {
   /* ------------------------------- actions ------------------------------ */
 
   /** Switching difficulty saves nothing — load that bank fresh. */
+  /** From a difficulty card: that bank, brought into view. */
+  async function openBank(d) {
+    await setTab(d);
+    if (tab === d) document.getElementById('bBank').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+
   async function setTab(d) {
     syncSettings();
     if (d === tab) return;
@@ -482,7 +476,7 @@ const TBattles = (() => {
   }
 
   const api = {
-    setTab, saveSettings, saveBank, aiGenerate,
+    setTab, openBank, saveSettings, saveBank, aiGenerate,
     addQuestion, removeQuestion, setType, addChoice, removeChoice, addCol, addRow, removeRow,
   };
   window.TB = api;

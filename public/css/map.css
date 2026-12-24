@@ -41,7 +41,7 @@
      landscape sat on top of it; on its own that read as an empty swimming
      pool. This is the same off-white the rest of the game's cards sit on, so
      the discs are the only colour on the board. */
-  background: #0f171f;
+  background: var(--surface-2);
 }
 /* One layer, holding the buttons. It may not scroll - a scroll container here
    clips the student figure, who stands deliberately taller than the level he
@@ -68,7 +68,7 @@
 /* a soft top-left glint, so the disc reads as an object rather than a swatch */
 .node-disc::after {
   content: ''; position: absolute; inset: 0; border-radius: 50%;
-  background: linear-gradient(150deg, rgba(236, 232, 225, 0.21), rgba(236, 232, 225, 0.04) 58%);
+  background: linear-gradient(150deg, rgba(15, 25, 35, 0.21), rgba(15, 25, 35, 0.04) 58%);
   pointer-events: none;
 }
 .node-face { position: relative; z-index: 1; display: grid; place-items: center; color: var(--ink); }
@@ -99,8 +99,8 @@
   --face: #c1cdd9; --edge: #9fa9b2;
   cursor: not-allowed;
 }
-.node.is-locked .node-face { color: #b6c1cc; }
-.node.is-locked .node-title { color: var(--ink-soft); background: #131c26; }
+.node.is-locked .node-face { color: var(--ink-soft); }
+.node.is-locked .node-title { color: var(--ink-soft); background: var(--surface-2); }
 .node.is-locked:hover .node-disc { transform: none; filter: none; }
 .node.is-locked:active .node-disc { transform: none; box-shadow: 0 7px 0 var(--edge); }
 

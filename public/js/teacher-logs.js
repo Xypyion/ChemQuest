@@ -12,7 +12,7 @@
  *
  * Sub-views: 'students' (the class) → 'student' (one record), plus two class
  * views across students: 'story' (every storyboard question and its answers)
- * and 'boards' (every whiteboard sent). Inline handlers call `TL`.
+ * and 'boards' (every whiteboard sent). Inline handlers call `TLogs`.
  *
  * Whiteboard pictures are never in the list payloads (src/routes/work.routes.js
  * explains why); `loadImages()` fetches them one by one after a paint.
@@ -37,7 +37,6 @@ const TLogs = (() => {
 
   async function render(el) {
     host = el || host;
-    document.querySelectorAll('.t-nav button[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === 'logs'));
     try {
       if (mode === 'student' && record) return paintStudent();
       if (mode === 'story') {
@@ -71,7 +70,7 @@ const TLogs = (() => {
 
   function tabs() {
     const tab = (key, label, icon) =>
-      `<button class="${mode === key ? 'active' : ''}" onclick="TL.setTab('${key}')">${ICON[icon](15)} ${esc(label)}</button>`;
+      `<button class="${mode === key ? 'active' : ''}" onclick="TLogs.setTab('${key}')">${ICON[icon](15)} ${esc(label)}</button>`;
     return `
       <div class="lg-tabs" role="tablist">
         ${tab('students', t('lg.tabStudents'), 'people')}
@@ -84,7 +83,7 @@ const TLogs = (() => {
     return `
       <div class="t-head">
         <div><h1>${esc(t('lg.title'))}</h1><div class="sub">${esc(sub)}</div></div>
-        <button class="tbtn ghost" onclick="TL.refresh()">${ICON.timer(15)} ${esc(t('t.refresh'))}</button>
+        <button class="tbtn ghost" onclick="TLogs.refresh()">${ICON.timer(15)} ${esc(t('t.refresh'))}</button>
       </div>`;
   }
 
@@ -144,7 +143,7 @@ const TLogs = (() => {
 
   function analyzeBtn(kind, id, has) {
     if (!aiEnabled) return `<span class="lg-muted">${esc(t('t.aiDisabled'))}</span>`;
-    return `<button class="tbtn ${has ? 'ghost' : 'blue'} sm" data-an="${esc(id)}" onclick="TL.analyze('${kind}','${esc(id)}', this)">
+    return `<button class="tbtn ${has ? 'ghost' : 'blue'} sm" data-an="${esc(id)}" onclick="TLogs.analyze('${kind}','${esc(id)}', this)">
       ${ICON.chat(14)} ${esc(has ? t('lg.reanalyze') : t('lg.analyze'))}</button>`;
   }
 
@@ -173,8 +172,8 @@ const TLogs = (() => {
     const list = filtered();
     if (!list.length) return `<tr><td colspan="9" class="empty">${esc(students.length ? t('t.noStudentMatch') : t('t.noStudents'))}</td></tr>`;
     return list.map((s) => `
-      <tr class="lg-click" onclick="TL.openStudent('${esc(s.id)}')" tabindex="0"
-          onkeydown="if(event.key==='Enter')TL.openStudent('${esc(s.id)}')">
+      <tr class="lg-click" onclick="TLogs.openStudent('${esc(s.id)}')" tabindex="0"
+          onkeydown="if(event.key==='Enter')TLogs.openStudent('${esc(s.id)}')">
         <td class="st-who">
           <span class="av">${avatarHtml(s.avatar, 30)}</span>
           <span class="st-id"><b>${esc(s.name)}</b><span class="st-mail">${esc(s.email)}</span></span>
@@ -196,7 +195,7 @@ const TLogs = (() => {
       ${tabs()}
       <div class="lg-toolbar">
         <input class="t-input t-search" type="search" placeholder="${esc(t('t.studentSearchPh'))}"
-               aria-label="${esc(t('t.studentSearchPh'))}" value="${esc(query)}" oninput="TL.setQuery(this.value)">
+               aria-label="${esc(t('t.studentSearchPh'))}" value="${esc(query)}" oninput="TLogs.setQuery(this.value)">
       </div>
       <div class="t-card t-tablewrap">
         <table class="t-table lg-table">
@@ -249,7 +248,7 @@ const TLogs = (() => {
   function insightHtml() {
     const ins = record.insight;
     const btn = aiEnabled
-      ? `<button class="tbtn ${ins ? 'ghost' : 'blue'}" id="lgInsightBtn" onclick="TL.summarize()">${ICON.chat(15)} ${esc(ins ? t('lg.reSummarize') : t('lg.summarize'))}</button>`
+      ? `<button class="tbtn ${ins ? 'ghost' : 'blue'}" id="lgInsightBtn" onclick="TLogs.summarize()">${ICON.chat(15)} ${esc(ins ? t('lg.reSummarize') : t('lg.summarize'))}</button>`
       : `<span class="lg-muted">${esc(t('t.aiDisabled'))}</span>`;
     if (!ins) {
       return `
@@ -339,7 +338,7 @@ const TLogs = (() => {
         ${w.question ? `<div class="lg-q">${ICON.question(14)} ${chemLinks(w.question)}</div>` : ''}
         ${w.answer ? `<div class="lg-muted lg-final">${esc(t('lg.finalAnswer'))}: ${esc(w.answer)}</div>` : ''}
         <div class="lg-board-body">
-          <button class="lg-board-img" onclick="TL.zoomBoard('${esc(w.id)}')" aria-label="${esc(t('lg.zoom'))}">
+          <button class="lg-board-img" onclick="TLogs.zoomBoard('${esc(w.id)}')" aria-label="${esc(t('lg.zoom'))}">
             <img data-wb="${esc(w.id)}" alt="${esc(t('lg.boardAlt', { name: w.userName }))}">
           </button>
           <div class="lg-board-ai">${boardAiHtml(w.ai) || `<p class="lg-muted">${esc(t('lg.boardNoAi'))}</p>`}
@@ -472,8 +471,8 @@ const TLogs = (() => {
       <div class="t-head">
         <div><h1>${esc(t('lg.title'))}</h1><div class="sub">${esc(t('lg.studentSub'))}</div></div>
         <div class="row" style="gap:8px">
-          <button class="tbtn ghost" onclick="TL.refresh()">${ICON.timer(15)} ${esc(t('t.refresh'))}</button>
-          <button class="tbtn ghost" onclick="TL.backToList()">${esc(t('common.back'))}</button>
+          <button class="tbtn ghost" onclick="TLogs.refresh()">${ICON.timer(15)} ${esc(t('t.refresh'))}</button>
+          <button class="tbtn ghost" onclick="TLogs.backToList()">${esc(t('common.back'))}</button>
         </div>
       </div>
 
@@ -646,6 +645,6 @@ const TLogs = (() => {
   }
 
   const api = { setTab, setQuery, refresh, openStudent, backToList, analyze, summarize, zoomBoard };
-  window.TL = api;
+  // Inline handlers call TLogs.*; TL is the Live Quiz (teacher-live.js).
   return { render, reset, openTab, ...api };
 })();

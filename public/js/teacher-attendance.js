@@ -36,6 +36,14 @@ const TAttend = (() => {
     return new Date(y, m - 1, d).toLocaleDateString(getLang() === 'th' ? 'th-TH' : undefined,
       { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
   };
+  /* a register's day as a calendar leaf: weekday, number, month */
+  const dayTile = (ymd) => {
+    const [y, m, d] = String(ymd).split('-').map(Number);
+    if (!y) return '';
+    const on = new Date(y, m - 1, d);
+    const part = (o) => esc(on.toLocaleDateString(getLang() === 'th' ? 'th-TH' : undefined, o));
+    return `<span class="ta-day" aria-hidden="true"><i>${part({ weekday: 'short' })}</i><b>${d}</b><i>${part({ month: 'short' })}</i></span>`;
+  };
   const fmtTime = (iso) => (iso ? new Date(iso).toLocaleTimeString(getLang() === 'th' ? 'th-TH' : undefined,
     { hour: '2-digit', minute: '2-digit' }) : '');
 
@@ -68,13 +76,14 @@ const TAttend = (() => {
     const regRows = sessions.length ? sessions.map((s) => {
       const marked = STATUSES.reduce((n, k) => n + (s.counts[k] || 0), 0);
       return `
-      <div class="tl-row">
-        <span class="tl-ic">${ICON.calendar(20)}</span>
+      <div class="tl-row ta-reg">
+        ${dayTile(s.date)}
         <div class="tl-main"><b>${esc(fmtDay(s.date))}${s.note ? ` · ${esc(s.note)}` : ''}
           ${s.check && s.check.open ? ` <span class="t-pill pub">${T('ta.checkOpen', { code: s.check.code })}</span>` : ''}</b>
           ${countChips(s.counts, Math.max(0, total - marked))}</div>
+        <span class="ta-bar" aria-hidden="true">${STATUSES.map((k) => (s.counts[k] ? `<i class="${k}" style="flex:${s.counts[k]}"></i>` : '')).join('')}${total > marked ? `<i style="flex:${total - marked}"></i>` : ''}</span>
         <div class="tl-acts">
-          <button class="tbtn sm" onclick="TA.open('${esc(s.id)}')">${T('ta.openRegister')}</button>
+          <button class="tbtn sm ghost" onclick="TA.open('${esc(s.id)}')">${T('ta.openRegister')}</button>
           ${TMenu.html('att-' + s.id, [
             { label: t('ta.editDay'), action: `TA.editDay('${esc(s.id)}')`, icon: 'pencil' },
             { label: t('common.delete'), action: `TA.remove('${esc(s.id)}')`, icon: 'trash', danger: true },

@@ -352,7 +352,7 @@ const TChallenges = (() => {
 
     host.innerHTML = `
       <div class="t-head">
-        <div><h1>${draft.id ? t('t.edit') : t('t.chNew')} — ${t('t.chTitle')}</h1><div class="sub">${t('t.chSub')}</div></div>
+        <div><h1>${draft.id ? t('t.edit') : t('t.chNew').replace('＋ ', '')}</h1><div class="sub">${t('t.chSub')}</div></div>
         <button class="tbtn ghost" onclick="TC.cancelEdit()">${t('common.back')}</button>
       </div>
 
@@ -1099,7 +1099,7 @@ const TChallenges = (() => {
     return `
       <div class="t-card grade-card" data-sid="${r.id}" data-auto="${r.autoEarned}" data-max="${r.maxPoints}">
         <div class="grade-head">
-          <span class="av">${r.userAvatar}</span>
+          <span class="av">${avatarHtml(r.userAvatar, 40)}</span>
           <div>
             <div class="grade-name">${esc(r.userName)}</div>
             <div class="sub" style="color:var(--t-soft)">${esc(r.userEmail || '')} · ${fmtWhen(r.createdAt)} ·

@@ -88,11 +88,16 @@ const TLive = (() => {
       </div>` : '';
 
     const quizRows = quizzes.length ? quizzes.map((q) => `
-      <div class="tl-row">
-        <span class="tl-ic">${ICON.live(20)}</span>
-        <div class="tl-main"><b>${esc(q.title)}</b>
-          <span class="sub">${T('tl.quizMeta', { n: q.count, min: Math.max(1, Math.round(q.seconds / 60)) })}${q.plays ? ' · ' + T('tl.played', { n: q.plays }) : ''}</span></div>
-        <div class="tl-acts">
+      <article class="gcard gcard-dark">
+        <header>
+          <span class="hexa">${ICON.live(24)}</span>
+          <div><h2>${esc(q.title)}</h2></div>
+        </header>
+        <div class="lr-meta">
+          <i>${ICON.question(15)} ${T('tl.quizMeta', { n: q.count, min: Math.max(1, Math.round(q.seconds / 60)) })}</i>
+          ${q.plays ? `<i>${ICON.play(15)} ${T('tl.played', { n: q.plays })}</i>` : ''}
+        </div>
+        <div class="gcard-acts">
           <button class="tbtn" onclick="TL.host('${esc(q.id)}')">${ICON.play(16)} ${T('tl.host')}</button>
           ${TMenu.html('live-' + q.id, [
             { label: t('t.edit'), action: `TL.edit('${esc(q.id)}')`, icon: 'pencil' },
@@ -100,8 +105,7 @@ const TLive = (() => {
             { label: t('common.delete'), action: `TL.remove('${esc(q.id)}')`, icon: 'trash', danger: true },
           ], t('t.rowActions', { title: q.title }))}
         </div>
-      </div>`).join('')
-      : `<div class="empty">${T('tl.noQuizzes')}</div>`;
+      </article>`).join('') : '';
 
     const resultRows = results.length ? `
       <div class="t-tablewrap"><table class="t-table tl-results">
@@ -115,7 +119,7 @@ const TLive = (() => {
             <td class="num">${r.players}</td>
             <td class="num"><span class="tl-acc${r.accuracy < 50 ? ' low' : ''}">${r.accuracy}%</span></td>
             <td>${r.winner ? `<span class="tl-who">${avatarHtml(r.winner.avatar, 22)} ${esc(r.winner.name)}</span>` : '—'}</td>
-            <td class="tl-td-act"><button class="tbtn sm" onclick="TL.openResult('${esc(r.id)}')">${T('tl.answers')}</button></td>
+            <td class="tl-td-act"><button class="tbtn sm ghost" onclick="TL.openResult('${esc(r.id)}')">${T('tl.answers')}</button></td>
           </tr>`).join('')}</tbody></table></div>`
       : `<div class="empty">${T('tl.noResults')}</div>`;
 
@@ -125,10 +129,8 @@ const TLive = (() => {
         <div class="row" style="gap:8px"><button class="tbtn" onclick="TL.newQuiz()">${ICON.plus(16)} ${T('tl.newQuiz')}</button></div>
       </div>
       ${runningCard}
-      <div class="t-card">
-        <h3 style="margin-top:0">${T('tl.quizSets')}</h3>
-        ${quizRows}
-      </div>
+      <h2 class="t-h2">${T('tl.quizSets')}</h2>
+      ${quizRows ? `<div class="gcards">${quizRows}</div>` : `<div class="t-card empty">${T('tl.noQuizzes')}</div>`}
       <div class="t-card">
         <h3 style="margin-top:0">${T('tl.results')}</h3>
         <p class="sub" style="margin-top:-4px">${T('tl.resultsHint')}</p>

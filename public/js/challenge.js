@@ -424,7 +424,7 @@ function resultHtml() {
       <div class="center">
         <div>${renderRuby(pct >= 60 ? 'cheer' : 'happy', { size: 140, float: true })}</div>
         <h2>${t('ch.resultTitle')}</h2>
-        <div class="score-ring" style="--p:${pct}%; background:conic-gradient(var(--grass) ${pct}%, #ececf5 0)">
+        <div class="score-ring" style="--p:${pct}%; background:conic-gradient(var(--grass) ${pct}%, var(--surface-3) 0)">
           <div class="inner"><div class="pct">${pct}%</div><div class="sub">${earned}/${r.maxPoints}</div></div>
         </div>
         <p>${pending ? t('ch.autoOnly', { e: r.autoEarned, m: r.maxPoints }) : t('ch.scoreLine', { e: earned, m: r.maxPoints })}</p>

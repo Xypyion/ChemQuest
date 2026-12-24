@@ -1,7 +1,7 @@
 # 🧪 BigBot Chem Arena — A Chemistry Learning Adventure
 
 A chemistry game for the classroom, dressed like a tactical shooter's menus:
-dark slate, one red accent, condensed capitals. Students work through an adventure
+white, one red accent, condensed capitals. Students work through an adventure
 map of levels, guided by **Kru CJ**, a friendly mascot who tells a story, shows a
 video, and quizzes them at every level. Pass a level to earn a **badge** and climb
 the **leaderboard**.
@@ -19,7 +19,7 @@ Built for **Suankularb Wittayalai Nonthaburi School**.
 
 ### 🌐 Thai / English
 - The **entire UI** switches between **English and ไทย** with one accessible toggle
-  (top-right on most pages, in the sidebar of the Teacher Console). Your choice is
+  (top-right on every page). Your choice is
   remembered, and the page `lang` attribute updates for screen readers.
 
 ### For Students
@@ -68,9 +68,14 @@ Built for **Suankularb Wittayalai Nonthaburi School**.
   yourself present. Your own attendance record shows your rate against the minimum.
 
 ### For Teachers (separate console UI)
+- 🏠 **Home screen** — your missions (answers to mark, today's register, a game still running),
+  the top of the class, and one card for each part of the game.
+- 🎬 **Level studio with a live preview** — the real student page sits beside the editor and
+  changes as you type, at phone or computer size. Drag scenes into order, pick Kru CJ's pose
+  from pictures, drop images in, undo a delete.
 - 📚 **Build levels** — title, icon, terrain zone (which biome it appears in), description.
 - 📖 **Storyboard editor** — an **ordered list of steps**: dialogue lines (with mood/expression)
-  and videos, freely **reordered with ↑ ↓**. Drop a video before any line, or last so it plays
+  and videos, **reordered by dragging** or with the arrows. Drop a video before any line, or last so it plays
   right before the quiz.
 - 🖼️ **Images in stories** — add a picture to any line by **URL or upload from your computer**.
 - 🎬 **Add YouTube videos** — paste any YouTube link or ID as a storyboard step.
@@ -200,7 +205,7 @@ chemquest/
 ## 🛠️ Tech
 - **Backend:** Node.js + Express, JSON file storage (no database server to install).
 - **Auth:** JWT (stored in the browser), passwords hashed with bcrypt.
-- **Frontend:** plain HTML/CSS/JavaScript — no build tools. A dark tactical look
+- **Frontend:** plain HTML/CSS/JavaScript — no build tools. A white tactical-game look
   (see `DESIGN.md`), an original mascot, and CSS animations that respect reduced motion.
 
 ## 📝 Notes

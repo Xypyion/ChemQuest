@@ -43,7 +43,7 @@
 ## 1. What BigBot Chem Arena is
 
 A **bilingual (ไทย / English)** web game that teaches chemistry, dressed like a
-tactical shooter's menus (dark slate, one red accent, condensed capitals: see
+tactical shooter's menus (white, one red accent, condensed capitals: see
 [`DESIGN.md`](../DESIGN.md)). Students work through an adventure map, learn from
 storyboards narrated by the mascot **Kru CJ**, take pre-tests and teacher-gated
 post-tests, submit work on a class feed, rate each other's work, and earn
@@ -172,9 +172,9 @@ Implemented features:
   builder (MCQ + written, per-question points), post-test open/close, per-level
   **access gate** (auto / locked / scheduled), assignment board view, writing
   grading, Live Quiz, attendance, gradebook, student management incl.
-  **password reset**, and a read-only "Play as student" preview. The sidebar is
-  grouped Teach / Class / Check, and the URL hash remembers the section
-  (`teacher.html#gradebook`).
+  **password reset**, and a read-only "Play as student" preview. The top bar has
+  four places (Home / Levels / Arena / Class, `SECTIONS` in `js/teacher.js`), and the
+  URL hash remembers the screen (`#gradebook`, `#level=<id>`, `#studio=<id>`).
 - **Access gate & progression**: a level unlocks only when the teacher's gate is
   open **and** the previous level is "done" (its post-test passed, if it has one).
 - **i18n**: full Thai/English switch on every page.
@@ -323,7 +323,10 @@ chemquest/
         ├── teacher-challenges.js  # teacher console: the 🧩 Challenges section
         ├── teacher-logs.js   # teacher console: the 📋 Student Logs section
         ├── whiteboard.js     # the student's scratch whiteboard (shared by every player)
-        └── teacher.js        # the rest of the teacher console (single file)
+        ├── teacher-studio.js # teacher console: the level studio (TStudio)
+        ├── teacher-preview.js# teacher console: the framed student page beside it (TPreview)
+        ├── lesson-preview.js # inside that frame: lesson.html fed by messages, saving nothing
+        └── teacher.js        # the rest of the teacher console
 ```
 
 `js/mapart.js` used to hold the map's scenery props. The map no longer paints a
@@ -469,8 +472,13 @@ Collections in `data/db.json`: **`users`, `lessons`, `posts`, `submissions`,
   `guard('student'|'teacher')` redirects if wrong role; a 401 clears the session.
 - **Shared feed** (`js/feed.js`) powers the assignment board for both the student
   board and the teacher console (`Feed.mount(el, lessonId, {teacher})`).
-- **Teacher console** is one big file (`js/teacher.js`) with a `view` switch
-  (lessons / editor / board / grading / gradebook / students / preview).
+- **Teacher console** is `js/teacher.js` with a `view` switch, plus one file per section.
+  Inline handlers call each section's global: `TC` challenges, `TQ` quests, `TB` battles,
+  `TA` attendance, `TS` studio, `TL` **Live Quiz**, `TLogs` student logs. Two sections once
+  shared the name `TL` and every Student Logs button died, so keep them distinct.
+- **Live preview:** the studio posts `{target:'lesson-preview', level, mode, index}` to a
+  same-origin iframe of `lesson.html?preview=1`. There `lesson-preview.js` replaces
+  `API.call`, so nothing a teacher clicks in the frame reaches the server.
 - **Mascot** "Kru CJ" is an **original inline SVG** in `js/character.js` — not based
   on any existing IP. Keep it that way.
 - **Chemical formulas** have two halves, and they are easy to confuse:

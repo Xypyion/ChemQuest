@@ -50,7 +50,7 @@
   content: '';
   position: absolute; left: 50%; top: -18px;
   width: 15px; height: 52px;
-  background: #4c3a16;
+  background: #f6ebd6;
   border-left: 3px solid #d9bb87; border-right: 3px solid #d9bb87;
   border-radius: 3px;
   transform: translateX(-50%);
@@ -76,7 +76,7 @@
 /* the same top-left glint the course map's discs carry */
 .hub-disc::after {
   content: ''; position: absolute; inset: 0; border-radius: 50%;
-  background: linear-gradient(150deg, rgba(236, 232, 225, 0.21), rgba(236, 232, 225, 0.04) 58%);
+  background: linear-gradient(150deg, rgba(15, 25, 35, 0.21), rgba(15, 25, 35, 0.04) 58%);
   pointer-events: none;
 }
 .hub-face {
@@ -104,14 +104,14 @@
 .hub-node.is-done { --face: var(--grass); --edge: var(--grass-dark); }
 .hub-node.is-open { --face: var(--sun);   --edge: #dfa900; }
 .hub-node.is-locked { --face: #c1cdd9; --edge: #9fa9b2; cursor: not-allowed; }
-.hub-node.is-locked .hub-face { color: #b6c1cc; }
-.hub-node.is-locked .hub-name { color: var(--ink-soft); background: #131c26; }
+.hub-node.is-locked .hub-face { color: var(--ink-soft); }
+.hub-node.is-locked .hub-name { color: var(--ink-soft); background: var(--surface-2); }
 .hub-node.is-locked:hover .hub-disc { transform: none; filter: none; }
 .hub-node.is-locked:active .hub-disc { transform: none; box-shadow: 0 7px 0 var(--edge); }
 /* nothing built here yet — present, but not a thing to press */
 .hub-node.is-empty { --face: #e6e1f0; --edge: #bfcbd7; cursor: default; }
 .hub-node.is-empty .hub-face { color: #6b6488; }
-.hub-node.is-empty .hub-name { color: var(--ink-soft); background: #141d27; }
+.hub-node.is-empty .hub-name { color: var(--ink-soft); background: var(--surface-2); }
 .hub-node.is-empty:hover .hub-disc { transform: none; filter: none; }
 .hub-node.is-empty:active .hub-disc { transform: none; box-shadow: 0 7px 0 var(--edge); }
 
@@ -137,7 +137,7 @@
 .hub-tag {
   display: inline-flex; align-items: center; gap: 5px;
   font-size: .7rem; font-weight: 800; color: #5b3fa8;
-  background: #121b24; border-radius: 2px; padding: 3px 10px;
+  background: var(--surface-2); border-radius: 2px; padding: 3px 10px;
 }
 
 /* ---------- the assignment board, off to one side ---------- */
@@ -168,7 +168,7 @@
   content: '';
   position: absolute; left: 50%; top: 0;
   width: 15px; height: 56px;
-  background: #4c3a16;
+  background: #f6ebd6;
   border-left: 3px solid #d9bb87; border-right: 3px solid #d9bb87;
   border-radius: 3px;
   transform: translateX(-50%);
@@ -186,11 +186,11 @@
   margin-bottom: 10px;
   font-size: .7rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
   border-radius: 2px; padding: 5px 14px;
-  background: #3b1711; color: #e99a94;
+  background: #fbeeec; color: #721e17;
 }
 .hub-node.is-final.is-locked .hub-eyebrow,
-.hub-node.is-final.is-empty .hub-eyebrow { background: #151f2a; color: var(--ink-soft); }
-.hub-node.is-final.is-done .hub-eyebrow { background: #123b1f; color: #a3eabb; }
+.hub-node.is-final.is-empty .hub-eyebrow { background: var(--surface-2); color: var(--ink-soft); }
+.hub-node.is-final.is-done .hub-eyebrow { background: #ecfbf1; color: #1a7037; }
 
 @media (max-width: 620px) {
   .hub-node { width: 148px; }

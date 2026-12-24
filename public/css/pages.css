@@ -9,21 +9,21 @@
 .shelf-progress .sp-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
 .shelf-progress .sp-label { font-weight: 700; color: var(--ink); }
 .shelf-progress .sp-count { font-weight: 800; color: var(--ink-soft); font-size: .9rem; }
-.shelf-progress .sp-bar { height: 12px; background: #141e28; border-radius: 2px; overflow: hidden; box-shadow: inset 0 2px 4px rgba(60,40,120,.1); }
+.shelf-progress .sp-bar { height: 12px; background: var(--surface-2); border-radius: 2px; overflow: hidden; box-shadow: inset 0 2px 4px rgba(60,40,120,.1); }
 .shelf-progress .sp-bar > span { display: block; height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--grass), var(--sun)); transition: width .8s ease; }
 
 /* featured latest certificate */
 .cert-featured {
   max-width: 680px; margin: 0 auto 22px; display: flex; align-items: center; gap: 16px;
-  background: linear-gradient(120deg, #373010, #3f3312); border: 3px solid var(--sun);
+  background: linear-gradient(120deg, #fbf8ec, #fbf7ec); border: 3px solid var(--sun);
   border-radius: 3px; padding: 16px 18px; box-shadow: var(--shadow-soft);
 }
 .cert-featured .cf-medal {
   flex: 0 0 62px; width: 62px; height: 62px; border-radius: 50%; background: var(--surface); border: 3px solid var(--sun);
-  display: grid; place-items: center; font-size: 1.8rem; box-shadow: 0 5px 0 #f0d98a; color: #efd593;
+  display: grid; place-items: center; font-size: 1.8rem; box-shadow: 0 5px 0 #f0d98a; color: #785b12;
 }
 .cert-featured .cf-body { flex: 1; min-width: 0; }
-.cert-featured .cf-label { font-size: .68rem; letter-spacing: .12em; font-weight: 800; color: #efd593; }
+.cert-featured .cf-label { font-size: .68rem; letter-spacing: .12em; font-weight: 800; color: #785b12; }
 .cert-featured .cf-title { font-weight: 800; font-size: 1.15rem; margin: 1px 0; }
 .cert-featured .cf-meta { font-size: .82rem; color: var(--ink-soft); }
 
@@ -39,26 +39,26 @@ a.badge:hover { transform: translateY(-4px); }
   width: 56px; height: 56px; margin: 0 auto 10px; border-radius: 50%;
   display: grid; place-items: center; font-size: 1.6rem;
 }
-.badge-medal.gold { background: var(--surface); border: 3px solid var(--sun); box-shadow: 0 5px 0 #f0d98a; color: #efd593; }
-.badge-medal.lock { background: #141f29; border: 2px dashed #1c2b39; font-size: 1.3rem; color: var(--ink-soft); }
-.badge-medal.ring { background: #141e28; padding: 4px; }
+.badge-medal.gold { background: var(--surface); border: 3px solid var(--sun); box-shadow: 0 5px 0 #f0d98a; color: #785b12; }
+.badge-medal.lock { background: var(--surface-2); border: 2px dashed var(--line-2); font-size: 1.3rem; color: var(--ink-soft); }
+.badge-medal.ring { background: var(--surface-2); padding: 4px; }
 .badge-medal.ring .ring-ic {
   width: 100%; height: 100%; border-radius: 50%; background: var(--surface); display: grid; place-items: center; font-size: 1.4rem;
   color: var(--ink-soft);
 }
 .badge-name { font-weight: 700; font-size: .9rem; line-height: 1.2; }
 .badge-meta { font-size: .74rem; color: var(--ink-soft); margin-top: 3px; }
-.badge-meta.earned-meta { color: #efd593; font-weight: 800; }
-.badge.earned { border-color: var(--sun); background: linear-gradient(160deg, #373010, #3a2f11); }
-.badge.locked { opacity: .78; border-color: #151f2a; }
-.badge.avail { border-color: #123d16; }
+.badge-meta.earned-meta { color: #785b12; font-weight: 800; }
+.badge.earned { border-color: var(--sun); background: linear-gradient(160deg, #fbf8ec, #fbf7ec); }
+.badge.locked { opacity: .78; border-color: var(--line); }
+.badge.avail { border-color: #9aeaa5; }
 
 .empty-state { text-align: center; padding: 30px; }
 .empty-state .ruby { margin: 0 auto; }
 
 /* ---------------- Leaderboard (Kahoot-style) ---------------- */
 /* segmented All-Time / This-Week control, sits under the page title */
-.lb-seg { display: inline-flex; background: #121a23; border-radius: 2px; padding: 4px; gap: 2px; margin-top: 10px; }
+.lb-seg { display: inline-flex; background: var(--surface-2); border-radius: 2px; padding: 4px; gap: 2px; margin-top: 10px; }
 .lb-seg button {
   border: none; background: transparent; font-family: var(--font); font-weight: 700; font-size: .82rem;
   padding: 6px 16px; border-radius: 2px; cursor: pointer; color: var(--ink-soft);
@@ -69,19 +69,19 @@ a.badge:hover { transform: translateY(-4px); }
 /* podium */
 .podium { display: flex; justify-content: center; align-items: flex-end; gap: 12px; margin: 14px 0 28px; }
 .podium .col { width: 150px; max-width: 32%; text-align: center; }
-.podium .crown { height: 30px; line-height: 0; color: #efd593; }
+.podium .crown { height: 30px; line-height: 0; color: #785b12; }
 /* Top three in the list: a rosette in gold, silver and bronze. */
 .lb-row .medal { display: inline-grid; place-items: center; }
-.lb-row .medal.m1 { color: #efd593; }
+.lb-row .medal.m1 { color: #785b12; }
 .lb-row .medal.m2 { color: var(--ink-soft); }
 .lb-row .medal.m3 { color: var(--primary-dark); }
 .podium .pav {
   width: 62px; height: 62px; margin: 0 auto; border-radius: 50%; background: var(--surface);
-  display: grid; place-items: center; font-size: 2rem; border: 3px solid #151f29; box-shadow: var(--shadow-soft);
+  display: grid; place-items: center; font-size: 2rem; border: 3px solid var(--line); box-shadow: var(--shadow-soft);
 }
 .podium .c1 .pav { width: 74px; height: 74px; font-size: 2.4rem; border-color: var(--sun); box-shadow: 0 6px 0 #f0d98a; }
-.podium .c2 .pav { border-color: #212d3c; }
-.podium .c3 .pav { border-color: #49331c; }
+.podium .c2 .pav { border-color: var(--line); }
+.podium .c3 .pav { border-color: #e0c3a4; }
 .podium .pav.me { outline: 3px solid var(--red); outline-offset: 2px; }
 .podium .pname { font-weight: 700; margin: 8px 0 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .podium .ppts { font-weight: 800; color: var(--ink-soft); font-size: .85rem; }
@@ -91,7 +91,7 @@ a.badge:hover { transform: translateY(-4px); }
 }
 .podium .stand .stand-num { font-size: 1.9rem; text-shadow: none; }
 .podium .c1 .stand { height: 108px; background: linear-gradient(180deg, #ffe27a, #f0a500); }
-.podium .c2 .stand { height: 82px; background: linear-gradient(180deg, #1d2a38, #9aa7b8); }
+.podium .c2 .stand { height: 82px; background: linear-gradient(180deg, #ecf0f5, #9aa7b8); }
 .podium .c3 .stand { height: 62px; background: linear-gradient(180deg, #eeb98a, #c97f3e); }
 .podium .c1 { order: 2; } .podium .c2 { order: 1; } .podium .c3 { order: 3; }
 
@@ -104,18 +104,18 @@ a.badge:hover { transform: translateY(-4px); }
 .lb-row .rank { font-weight: 800; min-width: 40px; text-align: center; color: var(--ink-soft); font-size: 1rem; }
 .lb-row.top3 .rank { font-size: 1.35rem; }
 .lb-row .av {
-  font-size: 1.4rem; width: 42px; height: 42px; border-radius: 50%; background: #121b24;
+  font-size: 1.4rem; width: 42px; height: 42px; border-radius: 50%; background: var(--surface-2);
   display: grid; place-items: center; flex: 0 0 42px;
 }
 .lb-row .who { flex: 1; min-width: 0; }
 .lb-row .who .n { font-weight: 700; display: flex; align-items: center; gap: 6px; }
 .lb-row .who .s { font-size: .78rem; color: var(--ink-soft); }
-.lb-row .pts { font-weight: 800; color: var(--primary); font-size: 1.15rem; white-space: nowrap; }
-.lb-row.me { border-color: var(--secondary); background: #102838; box-shadow: 0 6px 0 #1c2b39; }
-.lb-row.me .av { background: #122d3e; }
+.lb-row .pts { font-weight: 800; color: var(--red-ink); font-size: 1.15rem; white-space: nowrap; }
+.lb-row.me { border-color: var(--secondary); background: #ecf5fb; box-shadow: 0 6px 0 rgba(15, 25, 35, .14); }
+.lb-row.me .av { background: #ecf5fb; }
 .you-tag { font-size: .66rem; font-weight: 800; background: var(--secondary); color: #fff; padding: 2px 8px; border-radius: 2px; }
-.lb-row.lowest { border-color: #40121c; }
-.cheer-tag { font-size: .7rem; background: #3c1118; color: #d83a55; padding: 2px 8px; border-radius: 2px; font-weight: 700; }
+.lb-row.lowest { border-color: #eb99a8; }
+.cheer-tag { font-size: .7rem; background: #fbecee; color: #d83a55; padding: 2px 8px; border-radius: 2px; font-weight: 700; }
 
 /* sticky "your rank" bar */
 .your-rank {
@@ -133,4 +133,4 @@ a.badge:hover { transform: translateY(-4px); }
 }
 .your-rank .yr-rank { font-weight: 800; font-size: 1.15rem; }
 .your-rank .yr-msg { flex: 1; font-size: .85rem; opacity: .9; line-height: 1.35; }
-.your-rank .yr-pts { font-weight: 800; color: #8fe04a; white-space: nowrap; }
+.your-rank .yr-pts { font-weight: 800; color: var(--teal); white-space: nowrap; }

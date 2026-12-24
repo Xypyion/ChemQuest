@@ -231,7 +231,7 @@
     return `<div class="lvp-stand">
         <div><b>#${st.rank || '–'}</b><small>${T('live.ofN', { n: st.players })}</small></div>
         <div><b>${st.score.toLocaleString()}</b><small>${T('live.pts')}</small></div>
-        <div><b style="color:var(--gold)">${LIVE.flame(22)}${st.streak}</b><small>${T('live.streakLabel')}</small></div>
+        <div><b style="color:var(--gold-ink)">${LIVE.flame(22)}${st.streak}</b><small>${T('live.streakLabel')}</small></div>
       </div>`;
   }
 
@@ -255,7 +255,7 @@
       <div class="lvp-result ${ok ? 'ok' : 'no'}">
         <h1>${T(ok ? 'live.right' : none ? 'live.noAnswerMe' : 'live.wrongMe')}</h1>
         <div class="lvp-gain">+${(last.points || 0).toLocaleString()}</div>
-        ${ok && st.streak > 1 ? `<p style="color:var(--gold);font-weight:700">${LIVE.flame(18)} ${T('live.streak', { n: st.streak })}</p>` : ''}
+        ${ok && st.streak > 1 ? `<p style="color:var(--gold-ink);font-weight:700">${LIVE.flame(18)} ${T('live.streak', { n: st.streak })}</p>` : ''}
       </div>
       ${ok ? '' : `<p>${T('live.answerWas')}</p>${keyTile(q.correctIndex, q.choices[q.correctIndex] || '')}`}
       ${standingGrid(st)}
@@ -275,7 +275,7 @@
     center(`
       <div class="lv-kicker">${T('live.matchDone')}</div>
       ${avatarHtml(user.avatar, 88)}
-      <div class="lvp-big"${podium ? ' style="color:var(--gold)"' : ''}>#${st.rank}</div>
+      <div class="lvp-big"${podium ? ' style="color:var(--gold-ink)"' : ''}>#${st.rank}</div>
       <h2>${T('live.ofPlayers', { n: st.players })}</h2>
       ${standingGrid(st)}
       <p>${T('live.finalLine', { right: st.correct, n: st.correct + st.wrong })}</p>

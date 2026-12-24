@@ -404,9 +404,9 @@ const SFX = (() => {
       box-shadow: inset 0 0 0 1px var(--line-2); border-radius: 2px; }
     .snd-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 12px 0; font-weight: 700; color: var(--ink); }
     .snd-switch { appearance: none; -webkit-appearance: none; width: 48px; height: 28px; padding: 0; flex: none; border: none;
-      border-radius: 2px; background: var(--surface-3); position: relative; cursor: pointer; transition: background .15s; }
+      border-radius: 2px; background: #7b8894; position: relative; cursor: pointer; transition: background .15s; }
     .snd-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 2px;
-      background: var(--ink); transition: transform .15s; }
+      background: #fff; transition: transform .15s; }
     .snd-switch:checked { background: var(--teal-deep); }
     .snd-switch:checked::after { transform: translateX(20px); }
     .snd-switch:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; box-shadow: none; }

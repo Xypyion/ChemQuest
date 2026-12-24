@@ -56,7 +56,9 @@ function openBrowser(url) {
   const [cmd, cmdArgs] = process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]]
     : process.platform === 'darwin' ? ['open', [url]]
       : ['xdg-open', [url]];
-  spawn(cmd, cmdArgs, { stdio: 'ignore', detached: true }).unref();
+  const child = spawn(cmd, cmdArgs, { stdio: 'ignore', detached: true });
+  child.on('error', () => say('Could not open a browser. Open the address above yourself.'));
+  child.unref();
 }
 
 /** Pass the server's output through, minus the one-line-per-request log. */

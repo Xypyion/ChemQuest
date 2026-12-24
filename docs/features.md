@@ -187,19 +187,33 @@ saving independently:
 - **Challenges in this level** — each one with its hand-in count and **Mark answers (n)**,
   which opens its Responses screen; Back returns to the level.
 
-There is no separate "To mark" menu any more. The sidebar badge on **Lessons & Levels**
-counts test answers waiting, the one on **Challenges** counts challenge answers waiting,
-and a level's row shows an orange **n to mark** chip. The open level is kept in the
+There is no separate "To mark" menu any more. The badge on **Levels** in the top bar counts
+every answer waiting, the home screen lists them as missions, and a level's card shows a red
+**n to mark** tag. The open level is kept in the
 address (`#level=<id>`), so a refresh or a language switch comes back to it.
 
-### Level builder
+### Console home
+The first screen after signing in. **Your missions** lists what is waiting: a live game still
+running, answers to mark, today's register, a level with no pre-test. Next to it, the top five
+students, and a card for each part of the console. The top bar has four places: **Home**,
+**Levels**, **Arena** (Live Quiz, Coin Battles, Daily Quests) and **Class** (Attendance,
+Gradebook, Students, Student Logs). **Play as student** is always in the bar.
+
+### Level builder (the level studio)
+- **Live preview:** the real student page beside the editor, at phone or computer size. It
+  changes as the teacher types, follows the scene or question being edited, and can be clicked
+  through. It sends and saves nothing.
+- Every scene is a tile in a strip, every question a number. Click one to edit it, drag it to
+  move it. Deleting can be undone.
+- **Save** keeps the studio open (Ctrl/⌘+S works too). Leaving with unsaved work asks first. A
+  half-written question stops the save and is marked in red.
 - Title, emoji icon, description.
 - **Order of activities:** choose whether students meet the **storyboard first**
   (then the pre-test) or the **pre-test first** (then the storyboard) — useful for
   measuring what the class already knows before teaching it. The second activity
   is locked, server-side, until the first one is done.
 - **Storyboard editor:** ordered list of dialogue lines (character + mood + text + optional
-  image by URL or upload) and videos, reorderable with ↑ ↓.
+  image by URL, upload or drag and drop) and videos. Large pictures are shrunk to fit.
 - **Pre-test builder:** questions, answer choices, correct answer, explanation — a separate
   one set for the whole class.
 - **Post-test builder:** a second question set, built the same way, kept locked until opened.

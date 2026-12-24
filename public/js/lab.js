@@ -284,7 +284,7 @@ function showResult(round, r, data) {
 
   const actions = HOST.querySelector('.play-actions');
   actions.insertAdjacentHTML('afterbegin',
-    `<button class="lab-btn primary lab-glow-grass" type="button" id="again">
+    `<button class="lab-btn primary" type="button" id="again">
        ${escapeHtml(t('lab.playAgain'))}</button>`);
   document.getElementById('again').addEventListener('click', () => startRound(round.game));
 

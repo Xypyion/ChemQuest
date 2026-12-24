@@ -5,63 +5,71 @@
    ========================================================================= */
 
 :root {
-  /* ---- BigBot Chem Arena: the tactical palette ----
-     A dark match-lobby ground, one hot red for action and "this is you",
-     teal for right/done, gold for the top of a board. The direction and the
-     reason for each value are in DESIGN.md. */
-  --bg: #0f1923;              /* the ground */
-  --bg-deep: #0a1118;         /* the HUD bar, behind the ground */
-  --surface: #16212c;         /* a panel on the ground */
-  --surface-2: #1d2a36;       /* a field, a hovered row, a panel inside a panel */
-  --surface-3: #263544;       /* pressed, selected */
-  --line: rgba(236, 232, 225, .12);
-  --line-2: rgba(236, 232, 225, .26);
+  /* ---- BigBot Chem Arena: the tactical palette, on white ----
+     White panels on a cool near-white ground, ink type, one hot red for action
+     and "this is you", teal for right/done, gold for the top of a board. The
+     direction and the reason for each value are in DESIGN.md. */
+  --bg: #f3f5f8;              /* the ground */
+  --bg-deep: #ffffff;         /* the HUD: the top bar, code boxes, status strips */
+  --surface: #ffffff;         /* a panel on the ground */
+  --surface-2: #eff2f5;       /* a field, a hovered row, a panel inside a panel */
+  --surface-3: #e1e7ec;       /* pressed, selected */
+  --line: rgba(15, 25, 35, .13);
+  --line-2: rgba(15, 25, 35, .28);
 
-  --red: #ff4655;             /* lines, marks, display type: 5.3:1 on the ground */
+  /* Each bright colour has an "-ink" twin. The bright one is a fill, a line or
+     large display type; the twin is for words on white (all 5:1 or better). */
+  --red: #ff4655;             /* lines, marks, display type */
+  --red-ink: #c8202f;         /* red words: 5.7:1 on white */
   --red-fill: #da3140;        /* behind white text: 4.7:1 */
   --red-deep: #a8202d;
-  --teal: #2bd8b0;            /* right, done, online */
-  --teal-deep: #0f8f72;
-  --gold: #f5c451;
-  --blue: #4f8dff;
+  --teal: #1cc7a0;            /* right, done, online: dark text on it */
+  --teal-ink: #08735a;        /* 5.8:1 */
+  --teal-deep: #0b7d62;       /* behind white text: 5.1:1 */
+  --gold: #f5c451;            /* dark text on it */
+  --gold-ink: #855700;        /* 6.3:1 */
+  --blue: #2f6fe0;
+  --blue-ink: #1f5fcc;        /* 5.9:1 */
+  --slate: #0f1923;           /* the one dark fill: name tags, second buttons, toasts */
+  --on-bright: #0f1923;       /* text on teal and gold */
 
   /* The old names, re-pointed: every page still reads them. */
   --sky-top: var(--bg);
   --sky-mid: var(--bg);
   --sky-bottom: var(--bg);
 
-  --grass: #2bd8b0;
-  --grass-dark: #0f8f72;
-  --rock: #8f8577;
-  --rock-dark: #5e574d;
-  --snow: #d6e4ef;
+  --grass: #1cc7a0;
+  --grass-dark: #0b7d62;
+  --rock: #a59a8a;
+  --rock-dark: #766d60;
+  --snow: #ffffff;
 
   --primary: var(--red-fill);
   --primary-dark: var(--red-deep);
   --secondary: #2f6fe0;
   --secondary-dark: #1f4fa8;
-  --accent: #f5c451;         /* gold: highlights, focus rings, categories */
+  --accent: #f5c451;         /* gold: highlights, categories */
   --link: var(--ink);        /* text links and small live readouts; links keep their underline */
   --pink: #ff6b7a;
   --sun: #f5c451;
   --ruby: #ff4655;          /* Kru CJ's red */
-  --ruby-dark: #da3140;
+  --ruby-dark: #c8202f;
 
-  --ink: #ece8e1;           /* text: 13.9:1 on a panel */
-  --ink-soft: #a3adb7;      /* quiet text: 6.9:1 on a panel */
+  --ink: #14202b;           /* text: 16.5:1 on a panel */
+  --ink-soft: #55636f;      /* quiet text: 6.2:1 on a panel, 5.7:1 on the ground */
   --card: var(--surface);
-  --good: #2bd8b0;
-  --bad: #ff4655;
+  --good: #1cc7a0;
+  --bad: #e02d3c;
 
   /* The brand: the BigBot mark and the wordmark. */
   --brand-pink: #ff4655;
-  --brand-pink-dark: #da3140;
-  --brand-blue: #ece8e1;
-  --brand-blue-dark: #c9c3b8;
+  --brand-pink-dark: #c8202f;
+  --brand-blue: #14202b;
+  --brand-blue-dark: #000000;
 
   --shadow: none;
   --shadow-soft: none;
-  --float: 0 18px 40px -14px rgba(0, 0, 0, .7);
+  --float: 0 18px 40px -16px rgba(15, 25, 35, .32);
   --radius: 3px;
   --cut: 12px;
   /* Chakra Petch is a squared technical face with Thai, so both languages share
@@ -69,7 +77,7 @@
   --font: 'Chakra Petch', 'Mitr', 'Rubik', 'Segoe UI', system-ui, sans-serif;
   --font-hud: 'Chakra Petch', 'Mitr', 'Rubik', system-ui, sans-serif;
   --font-display: 'Bebas Neue', 'Chakra Petch', 'Mitr', system-ui, sans-serif;
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 /* ---------- Language switch (EN | ไทย) ---------- */
@@ -170,8 +178,8 @@ svg.ic { flex: none; vertical-align: -0.18em; }
 .btn.green:active { box-shadow: 0 1px 0 var(--grass-dark); }
 .btn.danger { background: var(--bad); box-shadow: 0 6px 0 #cc3450; }
 .btn.danger:active { box-shadow: 0 1px 0 #cc3450; }
-.btn.ghost { background: var(--surface); color: var(--ink); box-shadow: 0 6px 0 #18232f; }
-.btn.ghost:active { box-shadow: 0 1px 0 #18232f; }
+.btn.ghost { background: var(--surface); color: var(--ink); box-shadow: 0 6px 0 rgba(15, 25, 35, .14); }
+.btn.ghost:active { box-shadow: 0 1px 0 rgba(15, 25, 35, .14); }
 .btn.big { font-size: 1.25rem; padding: 18px 30px; border-radius: 3px; }
 .btn.block { width: 100%; }
 
@@ -179,8 +187,8 @@ svg.ic { flex: none; vertical-align: -0.18em; }
 label { font-weight: 600; font-size: .95rem; color: var(--ink-soft); display: block; margin: 14px 0 6px; }
 input, select, textarea {
   font-family: var(--font); font-size: 1rem; width: 100%;
-  padding: 13px 16px; border: 3px solid #151f29; border-radius: 3px;
-  background: #0f171f; color: var(--ink); transition: border-color .15s, box-shadow .15s;
+  padding: 13px 16px; border: 3px solid var(--line-2); border-radius: 3px;
+  background: var(--surface); color: var(--ink); transition: border-color .15s, box-shadow .15s;
 }
 input:focus, select:focus, textarea:focus {
   outline: none; border-color: var(--red); box-shadow: 0 0 0 3px rgba(255, 70, 85, .2);
@@ -197,10 +205,10 @@ textarea { resize: vertical; min-height: 90px; }
   background: var(--surface-2); color: var(--ink);
 }
 .pill[hidden] { display: none; }
-.pill.easy { background: #123d16; color: #aceab4; }    /* 4.89 */
-.pill.medium { background: #3e3012; color: #f4cfa1; }  /* 5.15 */
-.pill.hard { background: #3c1118; color: #e895a4; }    /* 5.53 */
-.pill.points { background: #3f3512; color: #f5e0a7; }  /* 4.97 */
+.pill.easy { background: #ecfbee; color: #1c6e26; }    /* 4.89 */
+.pill.medium { background: #fbf6ec; color: #7b4b0e; }  /* 5.15 */
+.pill.hard { background: #fbecee; color: #711929; }    /* 5.53 */
+.pill.points { background: #fbf8ec; color: #7c5e0e; }  /* 4.97 */
 
 /* ---------- Top navigation bar ---------- *
 
@@ -226,7 +234,7 @@ textarea { resize: vertical; min-height: 90px; }
   font-weight: 800; font-size: 1.2rem; color: var(--ink);
   text-decoration: none; letter-spacing: -.01em;
 }
-.brand .ic { color: var(--grass-dark); }
+.brand .ic { color: var(--teal-ink); }
 /* ...but never the logo. The mark carries its own two colours; letting the
    green in here would repaint half of it and leave the other half pink. */
 .brand .brand-mark { color: inherit; }
@@ -272,13 +280,13 @@ textarea { resize: vertical; min-height: 90px; }
   font-family: var(--font); font-size: .92rem; font-weight: 700;
   color: var(--ink); text-decoration: none; white-space: nowrap;
   background: var(--surface); border-radius: 2px; padding: 8px 15px;
-  box-shadow: 0 4px 0 #18232f;
+  box-shadow: 0 4px 0 rgba(15, 25, 35, .14);
   transition: transform .08s ease, box-shadow .08s ease, filter .15s ease;
 }
 .nav-link .ic { color: var(--ink-soft); transition: color .15s ease; }
 .nav-link:hover { filter: brightness(1.03); }
 .nav-link:hover .ic { color: var(--link); }
-.nav-link:active { transform: translateY(3px); box-shadow: 0 1px 0 #18232f; }
+.nav-link:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(15, 25, 35, .14); }
 /* The page you are on is filled and NOT pressable — but it stays in the row.
    Removing it is what made the row change length between pages. */
 /* Dark ink, not white. White on this blue measures 2.20:1; the ink the map's
@@ -372,9 +380,9 @@ html { scrollbar-gutter: stable; }
   .nav-back {
     display: grid; place-items: center; flex: none;
     width: 40px; height: 40px; border-radius: 50%;
-    color: var(--ink); background: var(--surface); box-shadow: 0 3px 0 #18232f;
+    color: var(--ink); background: var(--surface); box-shadow: 0 3px 0 rgba(15, 25, 35, .14);
   }
-  .nav-back:active { transform: translateY(2px); box-shadow: 0 1px 0 #18232f; }
+  .nav-back:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(15, 25, 35, .14); }
   /* In a quiz the back button is the way out; the logo would be a second
      one, so it shrinks to the mark alone and leaves the room to the title. */
   body[data-nav-flow] .wordmark { display: none; }
@@ -428,7 +436,7 @@ html { scrollbar-gutter: stable; }
   .sheet-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
   .sheet-who {
     flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px;
-    padding: 10px 12px; border-radius: 3px; background: #111921;
+    padding: 10px 12px; border-radius: 3px; background: var(--surface-2);
     color: var(--ink); text-decoration: none;
   }
   .sheet-who.is-current { box-shadow: inset 0 0 0 2px var(--secondary); }
@@ -439,7 +447,7 @@ html { scrollbar-gutter: stable; }
   .sheet-id span { font-size: .82rem; font-weight: 600; color: var(--ink-soft); }
   .sheet-close {
     flex: none; display: grid; place-items: center; width: 44px; height: 44px;
-    border: none; border-radius: 50%; background: #131d27; color: var(--ink-soft); cursor: pointer;
+    border: none; border-radius: 50%; background: var(--surface-2); color: var(--ink-soft); cursor: pointer;
   }
 
   .sheet-link {
@@ -447,23 +455,23 @@ html { scrollbar-gutter: stable; }
     border-radius: 3px; font-weight: 700; font-size: 1rem; color: var(--ink); text-decoration: none;
   }
   .sheet-link .ic { color: var(--ink-soft); }
-  .sheet-link:active { background: #111921; }
-  .sheet-link.is-current { background: #112b3a; }
+  .sheet-link:active { background: var(--surface-2); }
+  .sheet-link.is-current { background: #ecf5fb; }
   .sheet-link.is-current .ic { color: var(--link); }
 
   .sheet-lang {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     min-height: 56px; padding: 0 12px; margin-top: 6px;
-    border-top: 1px solid #141e28; font-weight: 700; color: var(--ink-soft);
+    border-top: 1px solid var(--line); font-weight: 700; color: var(--ink-soft);
   }
-  .sheet-lang .lang-switch { box-shadow: inset 0 0 0 2px #131d27; background: #111921; }
+  .sheet-lang .lang-switch { box-shadow: inset 0 0 0 2px rgba(15, 25, 35, .14); background: var(--surface-2); }
   .sheet-lang .lang-switch button { padding: 8px 16px; font-size: .9rem; }
 
   .sheet-out {
     width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px;
     min-height: 52px; margin-top: 8px; border: none; border-radius: 3px; cursor: pointer;
     font-family: var(--font); font-size: 1rem; font-weight: 700;
-    background: #371016; color: #e895a4;
+    background: #fbecee; color: #711929;
   }
 
   /* Anything else pinned to the bottom edge sits on top of the tab bar. */
@@ -540,7 +548,7 @@ body.has-viewas-bar { padding-bottom: 72px; }
 .stack > * + * { margin-top: 14px; }
 .grid { display: grid; gap: 16px; }
 .title-xl { font-size: clamp(2rem, 5vw, 3.4rem); }
-hr.soft { border: none; border-top: 3px dashed #151f29; margin: 22px 0; }
+hr.soft { border: none; border-top: 3px dashed var(--line-2); margin: 22px 0; }
 
 @media (max-width: 640px) {
   .card { padding: 20px; }
@@ -601,7 +609,7 @@ sub {
 /* Links a teacher pasted into a storyboard or a question become real links
    that open a new tab (chemLinks() in js/api.js). */
 a.ext-link { color: var(--brand-blue, #1355d4); text-decoration: underline; overflow-wrap: anywhere; font-weight: 600; }
-a.ext-link:hover { color: var(--brand-blue-dark, #9ab6ee); }
+a.ext-link:hover { color: var(--brand-blue-dark, #143576); }
 
 /* Text for screen readers only. */
 .sr-only {

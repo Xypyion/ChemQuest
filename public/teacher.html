@@ -12,38 +12,25 @@
   <link rel="stylesheet" href="/css/feed.css" />
   <link rel="stylesheet" href="/css/chemkey.css" />
   <link rel="stylesheet" href="/css/teacher-logs.css" />
+  <link rel="stylesheet" href="/css/teacher-hq.css" />
 </head>
 <body class="teacher">
-  <div class="t-shell">
-    <aside class="t-side" id="side">
-      <div class="t-brand"><span class="t-mark" id="brandMark"></span><span class="wordmark">BigBot<b>Chem Arena</b></span></div>
-      <div class="t-role" data-i18n="t.console">Teacher Console</div>
-      <nav class="t-nav">
-        <div class="t-nav-group" data-i18n="t.navGroupTeach">Teach</div>
-        <button data-view="lessons" data-icon="book" class="active" onclick="setView('lessons')" data-i18n="t.navLessons">Lessons &amp; Levels</button>
-        <button data-view="quests" data-icon="quests" onclick="setView('quests')" data-i18n="t.navQuests">Daily Quests</button>
-        <button data-view="battles" data-icon="battle" onclick="setView('battles')" data-i18n="t.navBattles">Coin Battles</button>
-        <button data-view="live" data-icon="live" onclick="setView('live')" data-i18n="tl.nav">Live Quiz</button>
-        <div class="t-nav-group" data-i18n="t.navGroupClass">Class</div>
-        <button data-view="attendance" data-icon="checkin" onclick="setView('attendance')" data-i18n="ta.nav">Attendance</button>
-        <button data-view="gradebook" data-icon="table" onclick="setView('gradebook')" data-i18n="t.navGradebook">Gradebook</button>
-        <button data-view="students" data-icon="people" onclick="setView('students')" data-i18n="t.navStudents">Students</button>
-        <button data-view="logs" data-icon="logs" onclick="setView('logs')" data-i18n="t.navLogs">Student Logs</button>
-        <div class="t-nav-group" data-i18n="t.navGroupCheck">Check</div>
-        <button data-view="preview" data-icon="play" onclick="setView('preview')" data-i18n="t.playAsStudent">Play as student</button>
-      </nav>
-      <div id="langHost" style="margin:10px 0"></div>
-      <div class="t-foot">
-        <span data-i18n="t.signedInAs">Signed in as</span><br><b id="teacherName">Teacher</b>
-        <button class="tbtn ghost t-logout" onclick="logout()" data-i18n="nav.logout">Log out</button>
-      </div>
-    </aside>
+  <header class="hud">
+    <button type="button" class="hud-brand" onclick="openSection('home')" aria-label="BigBot Chem Arena">
+      <span id="brandMark"></span><span class="wordmark">BigBot<b>Chem Arena</b></span></button>
+    <nav class="hud-tabs" id="hudTabs" aria-label="Teacher Console" data-i18n-aria="t.console"></nav>
+    <div class="hud-you">
+      <button type="button" class="hud-play" id="hudPlay" onclick="setView('preview')"></button>
+      <span id="langHost"></span>
+      <span class="hud-name" id="teacherName"></span>
+      <button type="button" class="hud-out" id="hudOut" onclick="logout()"></button>
+    </div>
+  </header>
+  <nav class="hud-sub" id="hudSub" aria-label="Section" data-i18n-aria="th.sub" hidden></nav>
 
-    <main class="t-main">
-      <button class="tbtn ghost sm menu-toggle" onclick="document.getElementById('side').classList.toggle('open')" id="menuToggle"></button>
-      <div id="view"></div>
-    </main>
-  </div>
+  <main class="t-main"><div id="view"></div></main>
+
+  <nav class="hud-dock" id="hudDock" aria-label="Teacher Console" data-i18n-aria="t.console"></nav>
 
   <div id="modalHost"></div>
 
@@ -61,6 +48,8 @@
   <script src="/js/vendor/qrcode.js"></script>
   <script src="/js/teacher-live.js"></script>
   <script src="/js/teacher-attendance.js"></script>
+  <script src="/js/teacher-preview.js"></script>
+  <script src="/js/teacher-studio.js"></script>
   <script src="/js/teacher.js"></script>
 </body>
 </html>

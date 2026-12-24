@@ -32,7 +32,7 @@
   width: 92px; height: 92px; flex: none;
   display: grid; place-items: center;
   font-size: 3rem; line-height: 1;
-  background: linear-gradient(160deg, #121b24, #192632);
+  background: var(--surface-2);
   border-radius: 3px;
   box-shadow: inset 0 -4px 0 rgba(107, 63, 196, .12);
 }
@@ -47,7 +47,7 @@
 .set-progress { display: flex; align-items: center; gap: 11px; flex-wrap: wrap; }
 .set-progress-bar {
   flex: 1; min-width: 160px; height: 14px;
-  background: #141e28; border-radius: 2px; overflow: hidden;
+  background: var(--surface-2); border-radius: 2px; overflow: hidden;
 }
 .set-progress-bar span {
   display: block; height: 100%; border-radius: 2px;
@@ -63,7 +63,7 @@
   display: flex; align-items: center; gap: 9px;
   margin: 0 0 6px; font-size: 1.15rem; color: var(--ink);
 }
-.set-h .ic { color: var(--accent); flex: none; }
+.set-h .ic { color: var(--gold-ink); flex: none; }
 .set-note { margin: 0 0 16px; font-size: .87rem; color: var(--ink-soft); line-height: 1.5; }
 .set-hint { margin: 6px 0 0; font-size: .78rem; color: var(--ink-soft); }
 
@@ -75,8 +75,8 @@
 .set-input {
   width: 100%; box-sizing: border-box;
   font-family: var(--font); font-size: 1rem; color: var(--ink);
-  padding: 12px 14px; border: 2px solid #151f2a; border-radius: 3px;
-  background: #0f171f; transition: border-color .15s, background .15s;
+  padding: 12px 14px; border: 2px solid var(--line-2); border-radius: 3px;
+  background: var(--surface); transition: border-color .15s, background .15s;
 }
 .set-input:focus {
   outline: none; border-color: var(--red); background: var(--surface);
@@ -85,7 +85,7 @@
 
 .set-actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
 
-.set-rule { border: none; border-top: 2px dashed #131d27; margin: 24px 0 20px; }
+.set-rule { border: none; border-top: 2px dashed var(--line-2); margin: 24px 0 20px; }
 
 /* ---------- avatar picker ---------- */
 
@@ -99,17 +99,17 @@
   aspect-ratio: 1; width: 100%;
   display: grid; place-items: center;
   font-size: 1.6rem; line-height: 1; cursor: pointer;
-  background: #111921; border: 2px solid transparent; border-radius: 3px;
+  background: var(--surface-2); border: 2px solid transparent; border-radius: 3px;
   transition: transform .12s, background .15s, border-color .15s;
 }
-.set-av:hover { background: #111a22; transform: translateY(-2px); }
+.set-av:hover { background: var(--surface-2); transform: translateY(-2px); }
 .set-av:focus-visible { outline: 3px solid var(--secondary); outline-offset: 2px; }
 
 /* The chosen one is stated three ways — fill, border and a lift — because
    colour alone would not survive a colour-blind reader or a washed-out
    projector, and this is the only control on the page with no text label. */
 .set-av.picked {
-  background: #131c26;
+  background: var(--surface-2);
   border-color: var(--accent);
   transform: translateY(-3px);
   box-shadow: 0 5px 0 rgba(126, 69, 214, .3);
